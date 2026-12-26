@@ -69,6 +69,9 @@
 ...and appears beside real findings (plugin)
 ...and asmbuild names the pinned one
 ...and asmbuild says how to install it
+...and asmbuild.py has something to say (flat)
+...and asmbuild.py has something to say (nested)
+...and asmbuild.py has something to say (plugin)
 ...and at an odd last byte
 ...and banked nothing
 ...and banked the real ones
@@ -81,8 +84,14 @@
 ...and checkdraft says how to install it
 ...and citeaddr names the pinned one
 ...and citeaddr says how to install it
+...and citeaddr.py has something to say (flat)
+...and citeaddr.py has something to say (nested)
+...and citeaddr.py has something to say (plugin)
 ...and citecheck names the pinned one
 ...and citecheck says how to install it
+...and citecheck.py has something to say (flat)
+...and citecheck.py has something to say (nested)
+...and citecheck.py has something to say (plugin)
 ...and clr as a write
 ...and commentlint names the pinned one
 ...and commentlint refuses the same seed, asm decoded and all
@@ -440,6 +449,9 @@ asmbuild reports a matching module (plugin mount)
 asmbuild resolves each original against the repository root
 asmbuild skips green with no assembler
 asmbuild skips green with no module list
+asmbuild.py reads its campaign, whatever GIT_DIR names (flat)
+asmbuild.py reads its campaign, whatever GIT_DIR names (nested)
+asmbuild.py reads its campaign, whatever GIT_DIR names (plugin)
 checkdraft passes a clean draft (flat)
 checkdraft passes a clean draft (nested)
 checkdraft passes a clean draft (plugin)
@@ -593,6 +605,9 @@ citeaddr refuses an anchor regex with no addr group
 citeaddr refuses anchors that run backwards
 citeaddr says nothing of ignored files when there is none
 citeaddr's default summary states the verdict alone
+citeaddr.py reads its campaign, whatever GIT_DIR names (flat)
+citeaddr.py reads its campaign, whatever GIT_DIR names (nested)
+citeaddr.py reads its campaign, whatever GIT_DIR names (plugin)
 citecheck --disasm reads the instruction at a cited address
 citecheck --disasm reads the same image (flat)
 citecheck --disasm reads the same image (nested)
@@ -633,6 +648,12 @@ citecheck reads the diff whatever diff.noprefix says
 citecheck refuses a rule file it cannot read for tests
 citecheck refuses a version that is not pinned
 citecheck refuses an embedded repository it cannot diff
+citecheck sees a commit of a named file from its hook (flat)
+citecheck sees a commit of a named file from its hook (nested)
+citecheck sees a commit of a named file from its hook (plugin)
+citecheck sees a commit whole from its hook (flat)
+citecheck sees a commit whole from its hook (nested)
+citecheck sees a commit whole from its hook (plugin)
 citecheck sees a fully staged change
 citecheck sees a staged file from the re/ mount
 citecheck sees an uncited rule line
@@ -648,6 +669,9 @@ citecheck still reports no rule lines (plugin)
 citecheck still reports over an unusable comment_sources (flat)
 citecheck still reports over an unusable comment_sources (nested)
 citecheck still reports over an unusable comment_sources (plugin)
+citecheck.py reads its campaign, whatever GIT_DIR names (flat)
+citecheck.py reads its campaign, whatever GIT_DIR names (nested)
+citecheck.py reads its campaign, whatever GIT_DIR names (plugin)
 classing one entry leaves the others listed
 comment_sources as a string refuses
 commentlint --record lands beside it

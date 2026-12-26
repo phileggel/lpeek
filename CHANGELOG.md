@@ -39,6 +39,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 - **`/lpeek:file-issue` files an issue here**, and `checkdraft` refuses a text that holds a
   title, a path or an address of the game. Act, before the first one: write your game's
   title in `~/.config/lpeek/games`, one on a line.
+- **`citecheck.py`, `citeaddr.py` and `asmbuild.py` read their campaign's repository where
+  `GIT_DIR`, `GIT_WORK_TREE` or `GIT_INDEX_FILE` names another.** They read that one, and
+  could say that nothing had changed. Act, if you ran one from a hook or a script that sets
+  one of these for another repository: run it again.
 
 ## v0.2.0 — 2026-12-26
 
