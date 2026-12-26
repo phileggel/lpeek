@@ -40,7 +40,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).parent / "pylib"))
 import capstone  # noqa: E402
-from xrefs import (MANIFEST, branch_hits, load_images,  # noqa: E402
+from xrefs import (branch_hits, load_images,  # noqa: E402
                    operand_hits, parse_addr, pcrel_hits, resolve)
 
 # trap #N encodes as 0x4E4N. Only the three the OS uses are named; a game's
@@ -327,8 +327,6 @@ def main():
     ap.add_argument("--at", help="only the trap at this address")
     args = ap.parse_args()
 
-    if not args.images and not MANIFEST.exists():
-        raise SystemExit(f"no --images given and no manifest at {MANIFEST}")
     images = load_images(args.images)
     if not images:
         raise SystemExit("no images to scan")

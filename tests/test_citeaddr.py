@@ -251,7 +251,7 @@ class TestWhatGitIgnores(Cited):
         return camp
 
     def test_an_ignored_file_is_not_read_in_either_mount(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             camp = self.ignoring(mount)
             _, out = camp.tool("citeaddr.py")
             self.check(f"citeaddr does not read a file git ignores ({mount})",
@@ -280,7 +280,7 @@ class TestWhatGitIgnores(Cited):
     def test_an_ignored_folder_named_outright_is_read(self):
         """Every file under it is ignored, so leaving them out reads
         nothing and reports a clean folder."""
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             camp = self.ignoring(mount)
             camp.write("caps/run.txt", self.WRONG)
             _, out = camp.tool("citeaddr.py", "caps")
@@ -364,7 +364,7 @@ class TestWhatGitIgnores(Cited):
         folder look untracked, another index does the same, and a switch
         on how a path is read makes git refuse the question. The pattern
         sits in the folder, where git finds it from there."""
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             camp = self.ignoring(mount)
             camp.write("docs/.gitignore", "*.log\n")
             camp.write("docs/kept.log", self.WRONG)

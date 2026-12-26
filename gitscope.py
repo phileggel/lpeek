@@ -9,10 +9,10 @@ clean report is what a reader acts on. So every read here runs from
 `git rev-parse --show-toplevel` rather than from the campaign directory,
 and a root that cannot be established is a refusal.
 
-The two are not the same directory. The campaign is the toolkit's parent
-— `<campaign>` in the `<campaign>/toolkit/` mount, `<campaign>/re` in the
-`<campaign>/re/toolkit/` one — and only the second is a subdirectory of
-the git top level. `git diff` reports top-level-relative paths from any
+The two are not the same directory. `state.INSIDE` is a folder of the
+campaign: `<campaign>` in the `<campaign>/toolkit/` mount and from the
+plugin, `<campaign>/re` in the `<campaign>/re/toolkit/` one, a subdirectory
+of the git top level. `git diff` reports top-level-relative paths from any
 cwd; `git ls-files` enumerates only the cwd's subtree and prints
 cwd-relative names. Mixing the two reports an empty result that reads
 like a pass.
@@ -21,21 +21,27 @@ like a pass.
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import state  # noqa: E402
 
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)")
 
 
 def toplevel():
     """The git top level, or a refusal."""
-    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=ROOT,
+    if state.INSIDE is None:
+        # Whatever repository holds this file is not the one asked about.
+        raise SystemExit(state.nowhere())
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                         cwd=state.INSIDE,
                          capture_output=True, text=True)
     if top.returncode != 0:
         raise SystemExit(
             f"git rev-parse --show-toplevel failed (exit {top.returncode}) "
-            f"in {ROOT}:\n  {top.stderr.strip()}\n"
+            f"in {state.INSIDE}:\n  {top.stderr.strip()}\n"
             "  Refusing to report: without a repository root every read "
             "comes back empty,\n  which is indistinguishable from a clean "
             "tree."
@@ -43,7 +49,7 @@ def toplevel():
     return top.stdout.strip()
 
 
-def git(*args, cwd=None, ok=(0,), raw=False, stdin=None, env=None):
+def git(*args, cwd, ok=(0,), raw=False, stdin=None, env=None):
     """stdout, refusing when git failed. `raw` gives the bytes git wrote:
     text mode turns a lone carriage return into a line break, so a file
     read through it has more lines than git numbers.
@@ -74,14 +80,14 @@ def git(*args, cwd=None, ok=(0,), raw=False, stdin=None, env=None):
                            "-c", "diff.srcPrefix=a/",
                            "-c", "diff.dstPrefix=b/",
                            *args],
-                          cwd=cwd or str(ROOT), input=stdin, env=env,
+                          cwd=cwd, input=stdin, env=env,
                           capture_output=True, text=not raw)
     if done.returncode not in ok:
         raise SystemExit(
             "git %s failed (exit %d) in %s:\n  %s\n"
             "  Refusing to report: an empty read is indistinguishable from "
             "a clean tree." % (" ".join(args[:2]), done.returncode,
-                               cwd or ROOT,
+                               cwd,
                                (done.stderr.decode("utf-8", "replace")
                                 if raw else done.stderr).strip())
         )

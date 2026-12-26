@@ -1052,7 +1052,7 @@ class TestATestBodyIsFoundFromTheWholeFile(Checked):
                 else "ONLY-THE-RULE-LINE")
 
     def test_a_line_added_inside_a_test_module_is_skipped(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             camp = self.edited(mount)
             got, report = camp.tool("citecheck.py")
             self.check("citecheck skips a line added deep in a test module "

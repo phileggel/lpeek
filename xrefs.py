@@ -62,6 +62,8 @@ def load_images(specs):
     has a valid manifest this tool cannot scan.
     """
     if not specs:
+        if not state.FOUND:
+            sys.exit(state.nowhere())
         if not MANIFEST.exists():
             sys.exit(f"no --images given and no manifest at {MANIFEST}")
         specs = json.loads(MANIFEST.read_text()).get("images")
