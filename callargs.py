@@ -175,18 +175,18 @@ def frame(images, target):
     return "a7", 4, "as it starts" + where
 
 
-def passed_over(program, target):
+def passed_over(program, target, walked=()):
     """Names what looks like a call or a jump to `target`, and stands where
-    no instruction starts in the decoding of its image."""
+    no instruction starts in the decoding of its image, nor in `walked`."""
     seen = {(path, i.address) for path, insns in program.code for i in insns}
     lost = sorted({(at, kind, path) for at, kind, path, *_ in
                    callers(program.images, target)
-                   if (path, at) not in seen
+                   if (path, at) not in seen and at not in walked
                    and kind.split()[0] in ("jsr", "jmp", *CONDITIONS)})
     for at, kind, path in lost:
-        print("; $%08X looks like %s to it, and the decoding of %s passes "
+        print("; $%08X looks like %s to $%08X, and the decoding of %s passes "
               "over it:\n;   data, or code that follows data. Read it with "
-              "m68dis --at" % (at, kind, path))
+              "m68dis --at" % (at, kind, target, path))
 
 
 def main():
@@ -246,6 +246,18 @@ def main():
               "pushed: %s" % (len(jumps),
                               ", ".join("$%08X" % a for a in jumps)))
     passed_over(program, target)
+    if calls:
+        print("; NOT seen: a write on the stack through another register. A "
+              "value listed above,\n;   under \"all\" too, may then be an "
+              "older one")
+    print("; NOT seen: a call through a slot of a jump table, where the "
+          "decoding passes over it")
+    ends = sorted((load, load + len(data)) for _, load, data in
+                  program.images)
+    if any(a[1] > b[0] for a, b in zip(ends, ends[1:])):
+        print("; Images share addresses: a slot is read in the image of the "
+              "call, or else in the\n;   first that holds it. A call may go "
+              "elsewhere through the slot of another image")
     for form, at in sorted(program.computed.items()):
         print("; NOT listed: %d %s, whose target the program computes"
               % (len(at), form))
