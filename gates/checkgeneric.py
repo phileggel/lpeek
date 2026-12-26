@@ -15,7 +15,8 @@ What it flags, and why each one has cost real time:
             The titles are not written here: `LPEEK_GAMES` holds them,
             separated by commas, or the file `lpeek/games` of the user's
             configuration, one on a line. With neither, GAME is not
-            checked and the last line says so.
+            checked and the last line says so. A hit gives the file and
+            the line, and never the title.
   HOSTPATH  an absolute path into someone's home directory. Works on one
             machine, fails silently on the next.
   STATE     a state file opened by name instead of through state.py.
@@ -251,8 +252,17 @@ def sources():
         yield path
 
 
+def shown(rel):
+    """A file's name, unless it says a title. The log of `Quality` is public,
+    and the list of titles is not."""
+    title = dict(CHECKS).get("GAME")
+    if title and title.search(plain(rel)):
+        return "a file named after a listed title"
+    return rel
+
+
 def scan():
-    hits = []
+    hits, titled = [], set()
     for path in sources():
         rel = str(path.relative_to(HERE))
         # A template carries any extension, so an undecodable file is an
@@ -267,7 +277,7 @@ def scan():
             text = (os.readlink(str(path)) if path.is_symlink()
                     else path.read_text(encoding="utf-8"))
         except (UnicodeDecodeError, OSError) as e:
-            sys.exit("%s: cannot read: %s" % (rel, e))
+            sys.exit("%s: cannot read: %s" % (shown(rel), type(e).__name__))
         for kind, pattern in CHECKS:
             if (kind, rel) in ALLOWED or not reads(kind, rel):
                 continue
@@ -277,8 +287,9 @@ def scan():
                 compared = plain(text)
                 for m in pattern.finditer(compared):
                     n = compared.count("\n", 0, m.start()) + 1
-                    hits.append((kind, rel, n, lines[n - 1].strip(),
-                                 " ".join(m.group(0).split())))
+                    hits.append((kind, rel, n, "", ""))
+                    titled.update((rel, n + more) for more in
+                                  range(m.group(0).count("\n") + 1))
                 continue
             for n, line in enumerate(lines, 1):
                 if kind == "STATE" and STATE_OK.search(line):
@@ -288,7 +299,11 @@ def scan():
                 # worked example, which is where they come in pairs.
                 for m in pattern.finditer(line):
                     hits.append((kind, rel, n, line.strip(), m.group(0)))
-    return hits
+    # Whatever else is found on a title's line, the line is not said.
+    return [(kind, rel, n, "not shown", "a listed title" if kind == "GAME"
+             else "not shown") if kind == "GAME" or (rel, n) in titled
+            else (kind, rel, n, line, hit)
+            for kind, rel, n, line, hit in hits]
 
 
 def main():
@@ -303,7 +318,7 @@ def main():
         if label:
             print(f"\n== {label} ==")
         for kind, rel, n, line, hit in group:
-            print(f"  {kind:9s} {rel}:{n}  {hit!r}")
+            print(f"  {kind:9s} {shown(rel)}:{n}  {hit!r}")
             if verbose:
                 print(f"            {line}")
 

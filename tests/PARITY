@@ -343,6 +343,9 @@
 ...naming the glob rather than blaming the shape (plugin)
 ...naming the register
 ...nor one after a digit
+...nor says a title in the name of a file
+...nor says a title on the line of another hit
+...nor says a title on two lines
 ...nor the last ones under a short address
 ...on either side
 ...opening each where it is the nearest
@@ -675,6 +678,8 @@ checkgeneric is clean
 checkgeneric reads a template's markdown
 checkgeneric reads this repository's own prose
 checkgeneric refuses a tree git cannot list
+checkgeneric says where a title is, and not which
+checkgeneric says where a title is, and not which --list
 checkgeneric scans every instrument, gate and template
 checkgeneric still catches ADDRESS
 checkgeneric still catches GAME

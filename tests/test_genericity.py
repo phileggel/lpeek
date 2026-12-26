@@ -180,6 +180,30 @@ class TestTheDocumentsAreScanned(Generic):
                    else "README-EXEMPT" if named
                    else "STOPPED-READING-ALTOGETHER")
 
+    def test_a_title_that_is_found_is_not_said(self):
+        root = self.planted()
+        (root / "NOTES.md").write_text(PLANTED_MD)
+        for args in ((), ("--list",)):
+            _, out = self.scan(root, *args)
+            self.check("checkgeneric says where a title is, and not which "
+                       + " ".join(args), "GAME      NOTES.md:1  'a listed "
+                       "title'", out, "quux" in out.lower())
+
+    def test_a_title_is_said_by_no_other_check(self):
+        root = self.planted()
+        for name, text in (("a.py", 'START = "$1A236"  # Castle Quux\n'),
+                           ("b.py", '"""Castle\nQuux, $1A236"""\n'),
+                           ("castle_quux.md", "Castle Quux\n")):
+            (root / name).write_text(text)
+        _, out = self.scan(root, "--list")
+        for what, want in (
+                ("on the line of another hit", "ADDRESS   a.py:1  'not shown'"),
+                ("on two lines", "ADDRESS   b.py:2  'not shown'"),
+                ("in the name of a file",
+                 "GAME      a file named after a listed title:1 ")):
+            self.check(f"...nor says a title {what}", want, out,
+                       "quux" in out.lower())
+
     def test_a_title_is_found_however_prose_spells_it(self):
         for name, text in (("wrapped onto the next line", "Castle\nQuux"),
                            ("hyphenated", "Castle-Quux"),
