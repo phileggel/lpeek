@@ -20,6 +20,17 @@
       "fix",
       "review",
       "doc"
+    ],
+    "path_roots": [
+      "docs/",
+      ".github/",
+      ".claude/",
+      ".githooks/",
+      "gates/",
+      "skills/",
+      "templates/",
+      "tests/",
+      "pylib/"
     ]
   }
 }

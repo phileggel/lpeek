@@ -40,6 +40,8 @@ body:
       label: Size
       description: "S: one commit, nothing from the owner. M: any other single commit. L: two or three commits. XL: a programme, sliced before it is started."
       options: [S, M, L, XL]
+    validations:
+      required: true
   - type: textarea
     id: done-when
     attributes:
@@ -47,3 +49,10 @@ body:
       description: "The checkable clause that closes this issue."
     validations:
       required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: This repository is public
+      options:
+        - label: "This names no game and no campaign, and holds no address, byte, count or layout of a game."
+          required: true
