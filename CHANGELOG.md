@@ -17,7 +17,13 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-Nothing a consumer must act on.
+- **`uncited.py` follows `jsr d16(aN)` and `jmp d16(aN)` through a register whose value
+  `project.json` gives, in `register_values`.** Nothing changes without the key. Act, in a
+  campaign whose program calls through a jump table: give the register, and leave in
+  `entry_points` the table's slots that are there: one that the program calls is reported
+  as its routine, and one that nothing calls is the only way to what stands behind it.
+  Class again what `uncited.json` named by a slot, and read again each reason there that
+  says nothing calls a routine.
 
 ## v0.1.0 — 2026-12-26
 

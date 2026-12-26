@@ -5,6 +5,10 @@
 --record refuses an unreadable ledger (nested)
 --record refuses with no map to check against
 --record with no rev refuses
+...$00040020 with its caller and its own size
+...$00040028 with its caller and its own size
+...$0004002C with its caller and its own size
+...$00040030 with its caller and its own size
 ...a variable through any register among them
 ...and '$123456789' among the routines
 ...and '$20(a4)x' among the variables
@@ -69,6 +73,7 @@
 ...and clr as a write
 ...and commentlint refuses the same seed, asm decoded and all
 ...and commits nothing
+...and counts as computed only the others
 ...and counts as one reference
 ...and counts every arm it swept, not just movem
 ...and counts it among the sites it swept
@@ -87,6 +92,7 @@
 ...and in a commit, read at that commit (flat)
 ...and in a commit, read at that commit (nested)
 ...and it finds no title then, rather than every line
+...and its bytes are counted once
 ...and its subject carries a scope the convention allows
 ...and leaves a complete reading uncaptioned
 ...and leaves out what the submodule ignores
@@ -155,12 +161,14 @@
 ...and says the sources are not known (flat)
 ...and says the sources are not known (nested)
 ...and says the stride rather than a solid span
+...and says which left the images
 ...and says which line
 ...and so does an image given by its full path
 ...and so is one that holds a tracked file
 ...and stays quiet where no escape is near
 ...and stops nowhere
 ...and survives fd 1 being closed
+...and the calls through the others are not followed
 ...and the class it left is named
 ...and the continuation lines cite what the paragraph cites
 ...and the ones after it
@@ -258,11 +266,13 @@ a PC-relative displacement past a register mask resolves
 a blank untraced marker refuses rather than marking every line
 a block below the routines that reach it goes to the nearest of them
 a boot sector absurd in one field is rejected
+a byte that two slots share is counted once
 a byte two routines hold is one byte of the image
 a byte walked twice is counted once
 a campaign driver imports the toolkit as a package
 a citation does not reach past its own block
 a citation inside an instruction ends the run before it and starts one after
+a citation of a slot cites the routine behind it
 a cited address between two instructions ends the run
 a classed run that --run does not ask for is neither named as classing nothing nor counted as left out
 a comment or a blank line changes nothing
@@ -307,8 +317,12 @@ a run is read in the order of the addresses
 a run shorter than --run is not listed
 a run that grew past its class is listed again
 a run with findings still exits 0
+a slot that leads to another by a plain jmp is followed to the routine
+a slot that leads to another by the register is followed to the routine
+a slot that stands in a routine is a caller too
 a staged deletion invents no rule line
 a token in no mapped range is not an address
+a value is of its own register
 a value marker after a displacement leaves the address before it cited
 a write refuses rather than guessing
 an absent untraced_markers leaves the built-in marker alone
@@ -317,6 +331,7 @@ an address classed as a routine does not class the variable there
 an address inside an instruction cites its routine, whatever starts before it
 an entry classed in uncited.json is not listed (flat)
 an entry classed in uncited.json is not listed (nested)
+an entry point that is a slot is the routine behind it
 an exported constant is not an export statement
 an indexed operand is counted
 an out-of-range sector ID does not set the geometry
@@ -670,6 +685,7 @@ send delivers a batch larger than the pipe buffer
 send refuses a fifo nothing is reading
 send returns while something is reading the fifo
 send waits out a reader that closes and reopens
+slots that lead round to each other are one routine
 state resolves to the project's re/
 state stays inside the checkout
 statediff reports the record and offset a reader acts on
@@ -688,6 +704,7 @@ the unreadable ledger was left alone
 toolkit under re/ resolves on day one
 two base registers are both looked for
 uncited counts the operands through a register that is no base
+uncited counts the slots among the bytes it walked
 uncited counts the variables it found and those nothing cites
 uncited counts what it saw stored and never read, and read and never stored
 uncited does not read a target from a cut bra
@@ -705,6 +722,8 @@ uncited lists exactly the variables nothing cites (flat)
 uncited lists exactly the variables nothing cites (nested)
 uncited lists the routine, the two variables and the run, and nothing else (flat)
 uncited lists the routine, the two variables and the run, and nothing else (nested)
+uncited lists the routines behind a table (flat)
+uncited lists the routines behind a table (nested)
 uncited names a classed entry it does not list
 uncited names each place the walk stopped, and no other
 uncited reads an absolute short and a 24-bit long as one address, and a jump to a routine as a call
@@ -714,6 +733,13 @@ uncited refuses --run 0
 uncited refuses --run many
 uncited refuses a base_register that is no address register
 uncited refuses a classed entry that is no address
+uncited refuses a register value far from every image
+uncited refuses a register value for a register there is not
+uncited refuses a register value for no address register
+uncited refuses a register value given twice
+uncited refuses a register value in a list
+uncited refuses a register value that is a number
+uncited refuses a register value that is no address
 uncited refuses a section it does not know
 uncited refuses a section written twice
 uncited refuses an empty entry_points
@@ -732,12 +758,14 @@ uncited refuses to walk part of the program
 uncited refuses with no entry_points
 uncited says how a variable through a base register must be written to count as cited
 uncited says there is no base_register where the walk met no operand through a register
+uncited says what it took a register to hold
 uncited says where an entry stands on no instruction
 uncited says which file of rule_paths it did not read
 uncited states how many routines it reached
 uncited steps over the whole of a computed call
 uncited stops a path at the end of its image
 uncited takes the base register the campaign names
+uncited without a value says what it did
 untraced_markers adds a campaign's token to the built-in
 untraced_markers written as a scalar refuses
 what carries a rule is a question about the language
