@@ -11,6 +11,12 @@ Regions are compared as records so a mismatch is reported as
 output actionable.
 """
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import state  # noqa: E402,F401 — refuses a version the campaign does not pin
+
 
 def records(a, b, stride, names=None, skip=()):
     """Differences between two byte strings read as fixed-size records.

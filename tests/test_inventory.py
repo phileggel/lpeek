@@ -45,7 +45,13 @@ class Inventory(Suite):
         (base / "lib.py").write_text(LIBRARY)
         (base / "run.py").write_text(RUNNABLE)
         (base / "README.md").write_text(readme)
+        (base / "bin").mkdir()
+        self.command(base, "run")
         return base
+
+    def command(self, base, name, mode=0o755):
+        (base / "bin" / name).write_text("#!/bin/sh\n")
+        (base / "bin" / name).chmod(mode)
 
     def scan(self, base):
         got = python(base / "plant" / "checkinventory.py", cwd=base)
@@ -110,6 +116,29 @@ class TestEachOmissionIsCaught(Inventory):
         got, out = self.scan(base)
         self.check("checkinventory does not credit another tool's command",
                    "NO CALL   run.py", out, 0 if got.returncode else 1)
+
+
+    def test_a_runnable_instrument_the_plugin_gives_no_command_for(self):
+        base = self.planted()
+        (base / "bin" / "run").unlink()
+        got, out = self.scan(base)
+        self.check("checkinventory catches an instrument with no command in "
+                   "bin/", "NO COMMAND  run.py", out,
+                   0 if got.returncode else 1)
+        self.command(base, "run", mode=0o644)
+        got, out = self.scan(base)
+        self.check("...and a command that cannot be run",
+                   "NO COMMAND  run.py", out, 0 if got.returncode else 1)
+
+    def test_a_command_that_runs_no_instrument(self):
+        base = self.planted()
+        self.command(base, "ghost")
+        self.command(base, "lib")
+        got, out = self.scan(base)
+        self.check("checkinventory catches a command with no instrument",
+                   "NO TOOL   bin/ghost", out, 0 if got.returncode else 1)
+        self.check("...and a command for a library", "NO TOOL   bin/lib",
+                   out, 0 if got.returncode else 1)
 
 
 class TestAnEntryHasToBeReal(Inventory):

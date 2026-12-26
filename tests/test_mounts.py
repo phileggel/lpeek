@@ -139,6 +139,60 @@ class TestThePlugin(Suite):
         self.check("asmbuild refuses a listing outside the campaign",
                    f"is not in {here.root}", out)
 
+    def test_another_version_than_the_pinned_one_refuses(self):
+        """Every one, runnable or imported: a report by another version is
+        not the one that the campaign's commit names."""
+        camp = self.built()
+        self.pin(camp.root, "v0.0.1")
+        both = f"this is lpeek v{self.version()}, and "
+        for tool in sorted(camp.kit.glob("*.py")):
+            got = python("-c", f"import sys; sys.path.insert(0, "
+                               f"{str(camp.kit)!r}); import {tool.stem}",
+                         cwd=camp.root)
+            out = got.stdout + got.stderr
+            self.check(f"{tool.stem} refuses a version that is not pinned",
+                       both, out, 0 if got.returncode else 1)
+            self.check(f"...and {tool.stem} names the pinned one",
+                       "pins v0.0.1.", out)
+            self.check(f"...and {tool.stem} says how to install it",
+                       "marketplace add phileggel/lpeek@v0.0.1 ", out)
+        got = run(camp.kit / "bin" / "invented", "--count", cwd=camp.root)
+        self.check("a command refuses a version that is not pinned", both,
+                   got.stdout + got.stderr, 0 if got.returncode else 1)
+
+    def test_a_campaign_that_pins_nothing_is_told_how(self):
+        camp = self.built()
+        settings = camp.root / ".claude" / "settings.json"
+        how = f"marketplace add phileggel/lpeek@v{self.version()} --scope"
+        for what, text in (("no settings", None), ("no pin", "{}"),
+                           ("settings it cannot read", "{"),
+                           ("a pin with no ref", '{"extraKnownMarketplaces":'
+                            '{"lpeek": {"source": {}}}}')):
+            settings.unlink()
+            if text is not None:
+                settings.write_text(text)
+            got, out = self.count(camp, camp.root)
+            self.check(f"a campaign with {what} is told how to pin", how,
+                       out, 0 if got.returncode else 1)
+            settings.touch()
+
+    def test_a_command_reports_what_the_path_does(self):
+        camp = self.built()
+        by_path = python(camp.kit / "invented.py", "--count", cwd=camp.root)
+        env = dict(os.environ,
+                   PATH=f"{camp.kit / 'bin'}{os.pathsep}{os.environ['PATH']}")
+        link = self.tmp() / "linked"
+        link.symlink_to(camp.kit / "bin" / "invented")
+        # `--count` leaves out the lines that the bare command prints, so a
+        # command that drops its arguments is not the same.
+        for what, command in (("by its name", "invented"),
+                              ("through a link", link)):
+            got = run(command, "--count", cwd=camp.root / "src", env=env)
+            self.check(f"a command called {what} reports what the path does",
+                       "THE-SAME", "THE-SAME" if by_path.stdout
+                       and got.stdout == by_path.stdout
+                       else got.stdout + got.stderr, got.returncode)
+
     def test_a_project_inside_a_campaigns_folder_is_not_it(self):
         camp = self.built()
         inner = camp.root / "other"

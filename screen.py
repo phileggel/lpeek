@@ -7,8 +7,12 @@ a port's composed frames.
 """
 
 import struct
+import sys
 import zlib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import state  # noqa: E402,F401 — refuses a version the campaign does not pin
 
 W, H = 320, 200
 

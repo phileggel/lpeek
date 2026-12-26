@@ -19,6 +19,7 @@ suite's format and what `gates/checkparity.py` reads from both while the
 conversion is in flight.
 """
 
+import json
 import shutil
 import subprocess
 import sys
@@ -146,6 +147,11 @@ class Suite(unittest.TestCase):
         kit.mkdir(parents=True)
         for f in KIT.glob("*.py"):
             shutil.copy(str(f), str(kit))
+        if mount == "plugin":
+            shutil.copytree(str(KIT / ".claude-plugin"),
+                            str(kit / ".claude-plugin"))
+            shutil.copytree(str(KIT / "bin"), str(kit / "bin"))
+            self.pin(root, "v" + self.version())
         state = root / "re"
         state.mkdir(exist_ok=True)
         if project is not None:
@@ -158,6 +164,19 @@ class Suite(unittest.TestCase):
         if git:
             camp.git("init", "-q")
         return camp
+
+    def version(self):
+        manifest = KIT / ".claude-plugin" / "plugin.json"
+        return json.loads(manifest.read_text())["version"]
+
+    def pin(self, root, ref):
+        """The campaign's settings, as `claude plugin marketplace add
+        phileggel/lpeek@REF --scope project` writes them."""
+        (root / ".claude").mkdir(exist_ok=True)
+        (root / ".claude" / "settings.json").write_text(json.dumps(
+            {"extraKnownMarketplaces": {"lpeek": {"source": {
+                "source": "github", "repo": "phileggel/lpeek",
+                "ref": ref}}}}))
 
     def refused(self, done):
         """`refused` or `printed`, for a check whose subject is a refusal.
