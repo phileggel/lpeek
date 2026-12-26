@@ -29,6 +29,7 @@ a wrong answer; a write does not, so `path()` still answers anything and
 import json
 import os
 from pathlib import Path
+from shlex import quote
 
 _HERE = Path(__file__).resolve().parent
 
@@ -43,11 +44,29 @@ def pylib():
 
     The copy beside these files is a Linux x86-64 build. A machine that
     needs another keeps it in its own folder: an update of the plugin
-    replaces everything here.
+    replaces everything here. Of another version it is refused: that one may
+    decode an instruction in another way, and no listing would show it.
     """
     # `expanduser` leaves the `~` where there is no home folder to give.
     own = Path(os.path.expanduser("~/.local/share/lpeek/pylib"))
-    return str(own if (own / "capstone").is_dir() else _HERE / "pylib")
+    if not (own / "capstone").is_dir():
+        return str(_HERE / "pylib")
+    mine, theirs = _capstone(_HERE / "pylib"), _capstone(own)
+    if theirs != mine:
+        raise SystemExit(
+            f"Capstone in {own} is recorded as "
+            f"{theirs or 'no version'}, and lpeek reads with {mine}.\n"
+            "  To replace it:\n"
+            f"    rm -r {quote(str(own))}\n"
+            f"    pip install --target {quote(str(own))} capstone=={mine}")
+    return str(own)
+
+
+def _capstone(folder):
+    """The version of the package in `folder`, from the name pip gives its
+    record: the module gives itself the number of an older one."""
+    return ", ".join(sorted(p.name[len("capstone-"):-len(".dist-info")]
+                            for p in folder.glob("capstone-*.dist-info")))
 
 
 def _mounted():

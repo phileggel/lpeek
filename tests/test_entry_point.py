@@ -2,7 +2,9 @@
 
 import json
 import os
+import re
 import shutil
+import sys
 import unittest
 
 from support import KIT, Suite, run
@@ -104,18 +106,48 @@ class TestTheEntryPoint(Suite):
 
 
 class TestCapstone(Suite):
-    def test_a_copy_of_the_users_own_is_taken_first(self):
+    BUNDLED = [p.name[len("capstone-"):-len(".dist-info")]
+               for p in (KIT / "pylib").glob("capstone-*.dist-info")]
+
+    def asked(self, *versions):
+        """What each reader of Capstone does with a copy of the user's own."""
         camp = self.campaign("plugin", project="{}")
-        self.pin(camp.root, f"v{self.version()}")
-        home = self.tmp()
-        own = home / ".local/share/lpeek/pylib/capstone"
-        own.mkdir(parents=True)
-        (own / "__init__.py").write_text("raise SystemExit('THE-USERS')\n")
+        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        home = self.tmp() / "a home"
+        own = home / ".local/share/lpeek/pylib"
+        (own / "capstone").mkdir(parents=True)
+        (own / "capstone/__init__.py").write_text(
+            "raise SystemExit('THE-USERS')\n")
+        for version in versions:
+            (own / f"capstone-{version}.dist-info").mkdir()
         for tool in ("m68dis.py", "ostraps.py"):
-            got = run("python3", camp.kit / tool, "--help", cwd=camp.root,
-                      env=dict(os.environ, HOME=str(home)))
+            got = run(sys.executable, camp.kit / tool, "--help",
+                      cwd=camp.root, env=dict(os.environ, HOME=str(home)))
+            yield tool, own, got.stdout + got.stderr, got.returncode
+
+    def test_a_copy_of_the_users_own_is_taken_first(self):
+        for tool, _, out, _ in self.asked(*self.BUNDLED):
             self.check(f"{tool} imports the Capstone of the user's folder",
-                       "THE-USERS", got.stdout + got.stderr)
+                       "THE-USERS", out)
+
+    def test_a_copy_of_another_version_is_refused(self):
+        mine, = self.BUNDLED
+        for what, versions, said in (
+                ("another version", ["4.0.2"], "recorded as 4.0.2, and"),
+                ("two versions", ["4.0.2", mine], f"recorded as 4.0.2, {mine}, and"),
+                ("no version", [], "recorded as no version, and")):
+            for tool, own, out, status in self.asked(*versions):
+                self.check(f"{tool} refuses a Capstone of {what}", said, out,
+                           0 if status else 1)
+                self.check(f"...and {tool} gives the command after {what}",
+                           f"--target '{own}' capstone=={mine}", out)
+
+    def test_the_documents_name_the_bundled_version(self):
+        for name in ("README.md", "skills/init/SKILL.md"):
+            named = re.findall(r"capstone==([\w.]+\w)",
+                               (KIT / name).read_text())
+            self.check(f"{name} names the Capstone of pylib/ and no other",
+                       "['%s']" % self.BUNDLED[0], f"{sorted(set(named))}")
 
 
 if __name__ == "__main__":

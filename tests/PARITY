@@ -139,6 +139,9 @@
 ...and m68dis agrees behind a word nothing decodes
 ...and m68dis names the pinned one
 ...and m68dis says how to install it
+...and m68dis.py gives the command after another version
+...and m68dis.py gives the command after no version
+...and m68dis.py gives the command after two versions
 ...and makes no second draft
 ...and marks a reading the image is too short to settle
 ...and marks one the decoder reads past the end of
@@ -173,6 +176,9 @@
 ...and only the uncovered one is listed
 ...and ostraps names the pinned one
 ...and ostraps says how to install it
+...and ostraps.py gives the command after another version
+...and ostraps.py gives the command after no version
+...and ostraps.py gives the command after two versions
 ...and over how many bytes of the images
 ...and placeholders names the pinned one
 ...and placeholders says how to install it
@@ -330,6 +336,7 @@ Quality with a step of its own is caught
 Quality with another name is caught
 Quality with no hook step is caught
 Quality with triggers that sit under another key is caught
+README.md names the Capstone of pylib/ and no other
 RE_STATE alone does not say which tree the plugin reads
 RE_STATE is honoured where re/ holds a state file
 a PC-relative displacement past a register mask resolves
@@ -801,6 +808,9 @@ m68dis refuses an offset and base that disagree
 m68dis says when it could not check a base
 m68dis without --symbols prints what it did
 m68dis.py imports the Capstone of the user's folder
+m68dis.py refuses a Capstone of another version
+m68dis.py refuses a Capstone of no version
+m68dis.py refuses a Capstone of two versions
 no config is a refusal naming the key
 one address may be classed as a routine and as a variable
 one opword carries the form twice
@@ -818,6 +828,9 @@ ostraps refuses a version that is not pinned
 ostraps reports a trap with no push as thunked
 ostraps reports no caller rather than inventing one
 ostraps.py imports the Capstone of the user's folder
+ostraps.py refuses a Capstone of another version
+ostraps.py refuses a Capstone of no version
+ostraps.py refuses a Capstone of two versions
 placeholders counts seeded bytes against the original
 placeholders is silent about a Devpac * comment, as it says
 placeholders is silent about a marker written 0x, as it says
@@ -887,6 +900,7 @@ ruff finds no errors
 rule_paths as a string refuses
 screen refuses a version that is not pinned
 screen survives planar -> idx -> png
+skills/init/SKILL.md names the Capstone of pylib/ and no other
 slots that lead round to each other are one routine
 state refuses a version that is not pinned
 state resolves to the project's re/
