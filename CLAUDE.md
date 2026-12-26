@@ -127,4 +127,4 @@ On the owner's word the agent:
 2. once `Quality` is green on it on `main`, runs `python3 gates/release.py tag <version>`,
    which tags it and makes the draft release.
 
-The owner publishes the draft.
+The owner publishes the draft: `just publish-release`.
