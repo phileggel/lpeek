@@ -13,7 +13,7 @@ bump never changes what a tool reports.
 
 A version is a tag on `main`, and a campaign pins the commit it names.
 
-    git -C toolkit fetch --tags && git -C toolkit describe --tags
+    git ls-remote --tags https://github.com/phileggel/lpeek 'v*'
 
 ## Unreleased
 
@@ -26,8 +26,9 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   version, with `screen.py`, which `hatari.py` imports, and import it from there.
   `tests/contract.py` and `tests/liveness.py` are gone with them.
 - **An instrument runs from the installed plugin's folder**, and reads the campaign that
-  holds the working directory. `README.md`, *Run from the plugin*, says how a script finds
-  the folder. Nothing changes in a mount.
+  holds the working directory. Nothing changes in a mount, and a project needs none: act,
+  to leave yours, by the steps of `README.md`, *Leave a mounted copy*. `templates/lpeek` is
+  what a test command, a hook or a script then calls.
 - **In a session, each runnable instrument is a command by its name**, and an instrument of
   the plugin refuses when it is not the version that the campaign's `.claude/settings.json`
   pins. Act, once you run it from the plugin: after each change of the tag there, run the

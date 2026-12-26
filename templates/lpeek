@@ -1,0 +1,61 @@
+#!/bin/sh
+# lpeek outside a session of Claude Code: a test command, a git hook, a script.
+#
+#   re/lpeek citecheck HEAD    runs an instrument
+#   re/lpeek                   prints the folder that holds them
+#
+# The folder is LPEEK where that is set, as on a machine with no Claude Code, which has a
+# clone of lpeek there, outside the project. Else it is the installed plugin. Either is at
+# the version that .claude/settings.json pins, or it is refused.
+
+root=$(cd "$(dirname "$0")/.." && pwd -P) || exit 1
+if [ -z "$LPEEK" ]; then
+    LPEEK=$(claude plugin list --json | python3 -c '
+import json, sys
+with open(sys.argv[1]) as f:
+    pin = json.load(f)["extraKnownMarketplaces"]["lpeek"]["source"]["ref"]
+found = [p["installPath"] for p in json.load(sys.stdin)
+         if p["id"] == "lpeek@lpeek" and "v" + p["version"] == pin]
+if not found:
+    sys.exit("re/lpeek: lpeek " + pin + ", which .claude/settings.json pins, is not "
+             "installed.\n  From the project folder, the second line only where "
+             "another version is:\n"
+             "    claude plugin marketplace add phileggel/lpeek@" + pin +
+             " --scope project\n"
+             "    claude plugin uninstall lpeek@lpeek --scope project\n"
+             "    claude plugin install lpeek@lpeek --scope project")
+print(found[0])' "$root/.claude/settings.json") || exit 1
+fi
+if [ ! -f "$LPEEK/state.py" ]; then
+    echo "re/lpeek: $LPEEK holds no lpeek" >&2
+    exit 1
+fi
+LPEEK=$(cd "$LPEEK" && pwd -P)
+# `state` refuses another version than the pinned one, and finds this project only from a
+# folder that stands in no project itself.
+(cd "$root" && python3 -c '
+import sys
+sys.path.insert(0, sys.argv[1])
+import state
+if not getattr(state, "AROUND", None):
+    sys.exit("re/lpeek: " + sys.argv[1] + " does not find this project from outside of "
+             "it: it is a copy\n  mounted in a project, or a version too old, or re/ has "
+             "no project.json.")' "$LPEEK") || exit 1
+if [ $# -eq 0 ]; then
+    echo "$LPEEK"
+    exit
+fi
+case "$(pwd -P)/" in
+"$root"/*) ;;
+*)
+    echo "re/lpeek: run it from $root, or from a folder below it" >&2
+    exit 1
+    ;;
+esac
+if [ ! -x "$LPEEK/bin/$1" ] || [ -d "$LPEEK/bin/$1" ]; then
+    echo "re/lpeek: lpeek has no command '$1'. It has:" "$(ls "$LPEEK/bin")" >&2
+    exit 1
+fi
+name=$1
+shift
+exec python3 "$LPEEK/$name.py" "$@"

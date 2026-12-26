@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Comment blocks over budget, with a ratchet so the count only falls.
 
-    python3 toolkit/commentlint.py            # check against the baseline
-    python3 toolkit/commentlint.py --list     # every block, worst first
-    python3 toolkit/commentlint.py --record   # bank the current count
+    commentlint            # check against the baseline
+    commentlint --list     # every block, worst first
+    commentlint --record   # bank the current count
 
 Every other discipline here has a mechanical check and comment length had
 only a sentence, so it drifted. The budget is per contiguous run of

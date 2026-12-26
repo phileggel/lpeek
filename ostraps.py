@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Every OS call site in a 68000 image, with the call resolved.
 
-    python3 toolkit/ostraps.py                  every trap site in the manifest
-    python3 toolkit/ostraps.py --kind XBIOS     one API
-    python3 toolkit/ostraps.py --images F@LOAD  an image not in the manifest
+    ostraps                  every trap site in the manifest
+    ostraps --kind XBIOS     one API
+    ostraps --images F@LOAD  an image not in the manifest
 
 GEMDOS (`trap #1`), BIOS (`trap #13`) and XBIOS (`trap #14`) take their
 function number from a word pushed on the stack, so a trap on its own says
@@ -38,7 +38,8 @@ from itertools import takewhile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).parent / "pylib"))
+import state  # noqa: E402
+sys.path.insert(0, state.pylib())
 import capstone  # noqa: E402
 from xrefs import (branch_hits, load_images,  # noqa: E402
                    operand_hits, parse_addr, pcrel_hits, resolve)

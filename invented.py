@@ -6,8 +6,8 @@ Each entry must carry an untraced marker in a comment naming what was
 invented and why — INVENTED:, or any token the campaign adds through
 `untraced_markers`. Anything traced to an address carries neither.
 
-    python3 toolkit/invented.py            # every untraced behaviour
-    python3 toolkit/invented.py --count    # the total alone
+    invented            # every untraced behaviour
+    invented --count    # the total alone
 
 The paths come from `rule_paths`, never from this file. A tool that
 carries its own list of directories names one campaign's layout, and it

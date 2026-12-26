@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assembles every seeded module and byte-compares it with the original.
 
-    python3 toolkit/asmbuild.py asm/modules.txt
+    asmbuild asm/modules.txt
 
 A module tree is right or it is not, and the answer is a comparison rather
 than a judgement. Green proves the **transcription** is faithful and says

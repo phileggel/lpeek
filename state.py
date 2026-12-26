@@ -1,25 +1,24 @@
 """Where this project's reverse-engineering state lives.
 
-`toolkit/` is instruments and nothing else: every file in it should copy to
-another game unchanged. What a campaign has *established* — which binaries
+lpeek is instruments and nothing else: every file in it serves another game
+unchanged. What a campaign has *established* — which binaries
 have a load address, which addresses a review confirmed, what this project
 calls a game rule — is not an instrument, and does not belong here however
 convenient it is to open a file beside the tool that reads it.
 
-It lives in `re/`, which is what makes "copy the toolkit" a safe operation
-with no project state riding along, and what makes a tool holding a value
-it should be asking for visible as an import that is not this one.
+It lives in the campaign's `re/`, so that the instruments carry no project
+state, and a tool holding a value it should be asking for is visible as an
+import that is not this one.
 
-The search order also makes this file itself portable. A campaign that
-mounts the toolkit at the root has its state directory beside it; one that
-keeps it under `re/toolkit/` has the state directory as its parent. The
-instruments of the installed plugin stand in no campaign, and take the one
-that holds the working directory. A mount never asks the working directory.
+The instruments of the installed plugin stand in no campaign, and take the
+one that holds the working directory. A copy mounted in a campaign never
+asks the working directory: its state directory is beside it, or is its
+parent where the copy is under `re/`.
 
-    RE_STATE=/somewhere python3 toolkit/citecheck.py    # override
+    RE_STATE=/somewhere citecheck    # override
 
 Each candidate has to carry evidence that it is a campaign. Accepting the
-toolkit's parent directory on `is_dir()` alone is accepting every parent
+parent directory of a copy on `is_dir()` alone is accepting every parent
 that has ever existed: the last candidate becomes unreachable, a bare
 clone resolves its state directory to whatever happens to sit above the
 checkout, and `citecheck.py --record` writes a ledger there. Reads tolerate
@@ -37,6 +36,18 @@ _HERE = Path(__file__).resolve().parent
 # campaign on its first day has no ledger yet. Anywhere else has to show one
 # of these before it is treated as a campaign's state directory.
 EVIDENCE = ("project.json", "verified.json", "images.json", "commentlint.json")
+
+
+def pylib():
+    """The folder that Capstone is imported from.
+
+    The copy beside these files is a Linux x86-64 build. A machine that
+    needs another keeps it in its own folder: an update of the plugin
+    replaces everything here.
+    """
+    # `expanduser` leaves the `~` where there is no home folder to give.
+    own = Path(os.path.expanduser("~/.local/share/lpeek/pylib"))
+    return str(own if (own / "capstone").is_dir() else _HERE / "pylib")
 
 
 def _mounted():
@@ -140,7 +151,7 @@ def _locate():
             (candidate / name).exists() for name in EVIDENCE):
         return candidate, True
     # No campaign anywhere: a bare clone, or the smoke suite. Resolve inside
-    # the toolkit so a read finds nothing and a write cannot land outside it.
+    # these files so a read finds nothing and a write cannot land outside it.
     return _HERE, False
 
 
@@ -158,7 +169,7 @@ def nowhere():
 def root():
     """The campaign root, which every path in its config is relative to.
 
-    Not always the toolkit's parent: mounted under `re/`, that parent is a
+    Not always the parent of these files: mounted under `re/`, that parent is a
     *subdirectory*, and a path taken from it silently matches nothing.
     Derived from `__file__` and nothing else — `DIR` is not the campaign's
     `re/` in every branch it resolves, and `RE_STATE` moves where state
@@ -187,7 +198,7 @@ def root():
                 f"cannot tell whether {_HERE.parent} is the campaign or its "
                 "state directory:\n  RE_STATE is set and it holds no state "
                 "file. Refusing to read from a guess.\n"
-                "  Unset RE_STATE, or put the toolkit beside an re/ "
+                "  Unset RE_STATE, or put these files beside an re/ "
                 "directory.")
         return _HERE.parent.parent
     return _HERE.parent
@@ -227,7 +238,7 @@ def _shaped(doc, key, where, shape=list):
         raise SystemExit(
             f"{where}: {key!r} must be {SHAPES[shape]}, not a "
             f"{type(doc[key]).__name__}.\n"
-            "  See the toolkit README, `The campaign's project.json`."
+            "  See lpeek's README, `The campaign's project.json`."
         )
     return doc[key]
 
@@ -255,13 +266,13 @@ def config(key):
     if doc is None:
         raise SystemExit(
             f"no campaign config at {where}.\n"
-            f"  It must set {key!r}. See the toolkit README, "
+            f"  It must set {key!r}. See lpeek's README, "
             "`The campaign's project.json`."
         )
     if key not in doc:
         raise SystemExit(
             f"{where} has no {key!r}.\n"
-            "  See the toolkit README, `The campaign's project.json`."
+            "  See lpeek's README, `The campaign's project.json`."
         )
     return _shaped(doc, key, where)
 

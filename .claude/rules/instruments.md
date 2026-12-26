@@ -4,10 +4,12 @@ paths: "**/*.py"
 
 # Writing an instrument, a gate or a test
 
-**It runs inside a campaign, in either mount** — `<campaign>/toolkit/` or
-`<campaign>/re/toolkit/`:
+**It runs from the installed plugin's folder, or from a copy in the campaign, in either
+mount** — `<campaign>/toolkit/` or `<campaign>/re/toolkit/`:
 
-- The toolkit's parent is not the repository root: in the second mount it is
+- From the plugin, the campaign is the one that holds the working directory. In a mount,
+  the working directory is not asked.
+- A copy's parent is not the repository root: in the second mount it is
   `<campaign>/re`. A path in the config is relative to `state.root()`, the campaign root,
   which is not always the git top level either.
 - `git diff` prints top-level-relative paths unless `diff.relative` is set;
@@ -15,7 +17,7 @@ paths: "**/*.py"
   `git rev-parse --show-toplevel`, and run every read from there.
 - The submodule has its own git metadata, and its `.git` is a file. Never read this
   repository's git state to learn a campaign's.
-- `campaign()` in `tests/support.py` builds both mounts. A fixture in one proves the easy
+- `campaign()` in `tests/support.py` builds the three. A fixture in one proves the easy
   half.
 
 **Configuration**: a `project.json` key every campaign states has no default, and its
@@ -37,6 +39,6 @@ game-shaped strings, and not `gates/`.
 - has no step a real caller would not take: needing one is the finding.
 
 The suite is a smoke suite, with no game present. To run an instrument on a real binary,
-build a throwaway campaign outside every checkout: the toolkit's `.py` files and `pylib/`,
+build a throwaway campaign outside every checkout: the `.py` files and `pylib/`,
 the campaign's `re/images.json` and `re/project.json`, and the images the manifest names,
 at the paths it names.

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Check every cited address lands on an instruction start.
 
-    python3 toolkit/citeaddr.py [path ...]    # defaults to citeaddr_paths
-    python3 toolkit/citeaddr.py --verbose     # ...and how far it reaches
-    python3 toolkit/citeaddr.py --disasm      # ...naming what each citation
+    citeaddr [path ...]    # defaults to citeaddr_paths
+    citeaddr --verbose     # ...and how far it reaches
+    citeaddr --disasm      # ...naming what each citation
                                               #    that resolves lands on
-    python3 toolkit/citeaddr.py --disasm --changed
+    citeaddr --disasm --changed
                                               # ...only the lines this tree
                                               #    adds over HEAD
 
@@ -121,7 +121,7 @@ def anchor_sources():
                 or not all(isinstance(x, str) and x for x in entry)):
             raise SystemExit(
                 f"citeaddr_anchors entry {entry!r} is not [asm-path, regex]."
-                "\n  See the toolkit README, `The campaign's project.json`.")
+                "\n  See lpeek's README, `The campaign's project.json`.")
         path, pattern = entry
         try:
             rx = re.compile(pattern)

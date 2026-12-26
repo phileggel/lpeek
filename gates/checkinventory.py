@@ -118,7 +118,8 @@ def main():
     unknown = sorted(set(listed) - set(have))
     silent = sorted(name for name, runnable in have.items()
                     if runnable and name in listed
-                    and not any("toolkit/" + name in c for c in listed[name]))
+                    and not any(c.split()[0] == Path(name).stem
+                                for c in listed[name]))
 
     commands = {p.name for p in ROOT.glob("bin/*") if os.access(p, os.X_OK)}
     wanted = {Path(name).stem for name, runs in have.items() if runs}
@@ -130,7 +131,7 @@ def main():
               % name)
     for name in silent:
         print("  NO CALL   %s is runnable and its entry shows no "
-              "`python3 toolkit/%s` command" % (name, name))
+              "`%s` command" % (name, Path(name).stem))
 
     for name in sorted(wanted - commands):
         print("  NO COMMAND  %s.py is runnable and bin/%s is not"

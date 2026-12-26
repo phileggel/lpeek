@@ -46,17 +46,9 @@ port:
 Then ask for `/lpeek:init`. It says which of the programs below this machine has, and
 proposes to set up the rest and the project, one step at a time.
 
-The instruments are scripts, and a project runs them from a copy of this repository
-mounted at `toolkit/`, which `/lpeek:init` proposes:
-
-    git submodule add https://github.com/phileggel/lpeek toolkit
-
 A project works on one version, a tag that the
-[releases](https://github.com/phileggel/lpeek/releases) list. The plugin and the copy
-are set to the same one, the copy's commit being the project's to commit:
-
-    claude plugin marketplace add phileggel/lpeek@<tag> --scope project
-    git -C toolkit fetch --tags && git -C toolkit checkout <tag>
+[releases](https://github.com/phileggel/lpeek/releases) list, and holds no copy of lpeek.
+Taking another version is in [*Run the instruments*](#run-the-instruments).
 
 `CHANGELOG.md` is what a project must act on when it takes a newer version: the middle
 number moves when a tool changes what it reports.
@@ -70,6 +62,7 @@ consuming campaign owns three things this repository never sees:
 |---|---|---|
 | game-specific tool | `re/tools/`, `re/verify/` | a message decoder, a capture driver |
 | produced artefact | `re/` | `verified.json`, `NOTES.md`, `ARCHITECTURE.md` |
+| the entry point outside a session | `re/lpeek` | a copy of `templates/lpeek` |
 | config artefact | `re/` | `project.json`, `images.json`, `uncited.json` |
 | what the agent must know of this game | `re/ANALYSIS.md` | what paces it, which listing misaligns, its own tools, how its `asm/` is laid out |
 
@@ -79,7 +72,7 @@ is what makes a file copyable, so removing it is removing the feature.
 
 ## The campaign's `project.json`
 
-Every campaign states the same things in the same place, and the toolkit
+Every campaign states the same things in the same place, and lpeek
 refuses rather than guessing. **These conventions are mandatory**: a
 campaign that does it differently is a campaign the instruments answer
 differently for, and two campaigns disagreeing about what a tool means is
@@ -130,7 +123,7 @@ hardware), which no campaign declares. With no manifest at all the report
 says so and `--record` refuses: a read may degrade with a caveat, a write
 may not.
 
-**The untraced vocabulary, and what the toolkit knows about it.**
+**The untraced vocabulary, and what lpeek knows about it.**
 `INVENTED:` is built in: it is the method's, every campaign has it, and a
 campaign with nothing to add declares nothing. `untraced_markers` adds to
 it, and both tools read the one key, so the two cannot report different
@@ -142,7 +135,7 @@ rules land; a port's own host layer — a headless driver, a debug toggle, an
 IPC surface — is untraced permanently and never falls. Sharing one token
 puts an unwritten floor under the count, so a campaign measuring the debt
 cannot reach zero. **Which token means which is the campaign's**: the
-toolkit knows only that both are untraced, and a campaign measures its own
+lpeek knows only that both are untraced, and a campaign measures its own
 by grepping for the token it counts, as a word of its own: a plain grep
 also finds the token inside a longer word, which neither tool counts.
 
@@ -178,7 +171,7 @@ wrote, which keeps the same colour numbers. Give it as it is: a program that wri
 again may number the colours anew. Another form of PNG is refused, and the report says
 when the palettes of the two frames differ.
 
-    python3 toolkit/framediff.py a.idx b.idx [out.png] [x,y,w,h ...]
+    framediff a.idx b.idx [out.png] [x,y,w,h ...]
 
 `statediff.py` — two snapshots of the same memory region, for rules with no
 visible effect that a pixel diff cannot reach.
@@ -191,8 +184,8 @@ positional form's offset and base are checked against it, because a pair
 that disagrees produces correct code at wrong addresses. A form only a
 68020 has is printed as `dc.w`: no 68000 program holds one, so it is data.
 
-    python3 toolkit/m68dis.py --at '$XXXXX' [--length 0x90]
-    python3 toolkit/m68dis.py FILE [OFFSET] [LENGTH] [BASE]
+    m68dis --at '$XXXXX' [--length 0x90]
+    m68dis FILE [OFFSET] [LENGTH] [BASE]
 
 `--symbols FILE`, with either form, prints a routine's name before the instruction it
 begins, and beside each call, jump, branch, `lea` and `pea` that gives its address. It
@@ -203,8 +196,8 @@ A name inside an instruction, where no line begins, is named at the end.
 displacements, `jsr/jmp/lea/pea d16(pc)` and table entries, ending with
 what it **cannot** see. Run it before stating any negative.
 
-    python3 toolkit/xrefs.py '$XXXXX'
-    python3 toolkit/xrefs.py 0xXXXXX --images path/PROGRAM.BIN@0xLOAD
+    xrefs '$XXXXX'
+    xrefs 0xXXXXX --images path/PROGRAM.BIN@0xLOAD
 
 `reach.py` — recursive descent: from the images and the entry points its
 caller gives, every instruction a path reaches, the routine each belongs
@@ -217,7 +210,7 @@ resolved. Decodes forward from a validated boundary rather than scanning
 back for a byte pair, and reports a thunked site as thunked instead of
 guessing.
 
-    python3 toolkit/ostraps.py [--kind XBIOS] [--images F@LOAD]
+    ostraps [--kind XBIOS] [--images F@LOAD]
 
 ### `binary_port:` — holding a port to the binary
 
@@ -225,35 +218,35 @@ guessing.
 cites; `--record` banks what a review confirmed into the campaign's
 ledger.
 
-    python3 toolkit/citecheck.py [REVISION]
-    python3 toolkit/citecheck.py --record HEAD
+    citecheck [REVISION]
+    citecheck --record HEAD
 
 `citeaddr.py` — every cited address that falls inside a decoded span
 without landing on an instruction start: the citation that is real,
 nearby, and about something else.
 
-    python3 toolkit/citeaddr.py [--verbose] [--disasm] [--changed] [path ...]
+    citeaddr [--verbose] [--disasm] [--changed] [path ...]
 
 `invented.py` — the `INVENTED:` inventory, over the same `rule_paths`
 citecheck reads.
 
-    python3 toolkit/invented.py [--count]
+    invented [--count]
 
 `commentlint.py` — comment blocks over budget, with a ratchet so the count
 only falls.
 
-    python3 toolkit/commentlint.py [--list] [--record]
+    commentlint [--list] [--record]
 
 `asmbuild.py` — assembles every seeded module and byte-compares it with
 the original. Green proves the transcription is faithful and says nothing
 about comprehension, which is why `placeholders.py` prints beside it.
 
-    python3 toolkit/asmbuild.py asm/modules.txt
+    asmbuild asm/modules.txt
 
 `placeholders.py` — how much of a module is still a seeded `dc.b`, as a
 byte count rather than a feeling.
 
-    python3 toolkit/placeholders.py <module>.s [original]
+    placeholders <module>.s [original]
 
 `uncited.py` — what a walk of the program reaches and no file of
 `rule_paths` cites: each routine, with its size and its callers; each
@@ -294,7 +287,7 @@ followed goes through is still reached only as an entry point. The value is take
 and the report says on how many calls. It refuses images that share addresses, and an image that is
 listed and not on disk.
 
-    python3 toolkit/uncited.py [--run N]
+    uncited [--run N]
 
 `gitscope.py` — the git top level, and which lines a revision added. Every
 read runs from the top level, and a root it cannot establish is a refusal
@@ -304,17 +297,17 @@ read runs from the top level, and a root it cannot establish is a refusal
 
 `fat12x.py` — extract every file from a FAT12 floppy image, ST flavour.
 
-    python3 toolkit/fat12x.py IMAGE [IMAGE ...] OUT_ROOT
+    fat12x IMAGE [IMAGE ...] OUT_ROOT
 
 `stx2img.py` — Pasti `.stx` capture to a raw sector image, reporting the
 sectors it could not recover.
 
-    python3 toolkit/stx2img.py SOURCE.stx [-o OUT.img]
+    stx2img SOURCE.stx [-o OUT.img]
 
 ### `state:` — finding the campaign
 
 `state.py` — locates the consuming project's root and its state directory,
-in either mount, so that no other instrument has to open an artefact by
+from the plugin or from a copy mounted in the project, so that no other instrument has to open an artefact by
 path. That indirection is what
 makes a file copyable between campaigns; `path()` answers anything, and
 `require()` refuses to name a write target it had to guess.
@@ -336,29 +329,32 @@ They know no game. What they need of this one is in `re/project.json` and
 first: what no instrument can tell, in prose, with no form to follow. When a check runs
 and what stops a commit are the project's own: its hook calls the instruments.
 
-### Run from the plugin
+### Run the instruments
 
-In a session of Claude Code, each runnable instrument is a command by its name, such as
-`citecheck HEAD` or `xrefs '$XXXXX'`.
+An instrument reads the campaign that holds the working directory: the folder whose `re/`
+has a `project.json`, or any folder below it. One that needs a campaign refuses outside
+of it.
 
-The folder of the installed plugin holds the same files, and a campaign needs no other
-copy: an instrument run from there reads the campaign that holds the working directory,
-the folder whose `re/` has a `project.json`, or any folder below it. One that
-needs a campaign refuses outside of it. In a script, a git hook or a terminal, this gives the folder:
+**In a session of Claude Code**, each runnable instrument is a command by its name, as
+the examples above show: `citecheck HEAD`.
 
-    export LPEEK=$(claude plugin list --json | python3 -c '
-    import json, os, sys
-    print(*[p["installPath"] for p in json.load(sys.stdin)
-            if p["id"] == "lpeek@lpeek" and p.get("projectPath") == os.getcwd()])')
-    python3 "$LPEEK/citecheck.py"
+**In a test command, a git hook, a script or a terminal**, the project's own `re/lpeek`
+runs it, or prints the folder of the instruments:
 
-It is run from the campaign's folder, and is empty where the plugin is not installed for
-it: the command after it then fails, and must not be skipped.
+    re/lpeek citecheck HEAD
+    LPEEK=$(re/lpeek) && export LPEEK
 
-A campaign's own Python puts that folder on `sys.path` and imports any of the
-instruments by its name, with `capstone` from `ostraps`:
+It is a copy of `templates/lpeek`, finds the installed plugin at the version that the
+project pins, and fails where there is none. Where `LPEEK` is set, it takes that folder: a
+machine with no Claude Code, such as one that runs the checks of a pull request, clones
+the same tag outside the project and sets it.
 
-    sys.path.insert(0, os.environ["LPEEK"])
+**From the project's own Python**, that folder goes on `sys.path`, and any instrument is
+imported by its name, with `capstone` from `ostraps`:
+
+    LPEEK = os.environ.get("LPEEK") or subprocess.check_output(
+        [str(ROOT / "re/lpeek")], universal_newlines=True).strip()
+    sys.path.insert(0, LPEEK)
     from ostraps import capstone, stream
 
 The instruments import each other by name, so no module of the campaign's own is called
@@ -374,14 +370,36 @@ and installs it, for the next session:
     claude plugin uninstall lpeek@lpeek --scope project
     claude plugin install lpeek@lpeek --scope project
 
-A mount at `toolkit/` or `re/toolkit/` is not concerned: its commit is its version.
+**On another machine than a Linux x86-64**, Capstone is installed in a folder of the
+user's, where an update of the plugin leaves it, at the version of the copy in `pylib/`:
+
+    pip install --upgrade --target ~/.local/share/lpeek/pylib capstone==5.0.9
+
+### Leave a mounted copy
+
+A copy of this repository at `toolkit/` or `re/toolkit/` still runs, and its commit is its
+version. A project that has one leaves it so:
+
+1. Pin the version and install the plugin, as above, and copy `templates/lpeek` to
+   `re/lpeek`.
+2. In the test command and the shell scripts, `python3 toolkit/x.py` becomes
+   `re/lpeek x`.
+3. In the git hook and the project's own Python, a path built on `toolkit/` becomes one
+   built on the folder that `re/lpeek` prints, and `from toolkit import x` becomes
+   `import x`, with that folder on `sys.path`. A test of the hook that knows the call by
+   `toolkit/x.py` or `x.py` follows.
+4. A check that `toolkit/` is there becomes one that `re/lpeek` succeeds.
+5. `git submodule deinit toolkit`, then `git rm toolkit`, or the same with
+   `re/toolkit`. `git grep toolkit` names what is left: prose, or something that would
+   break.
+6. Run the project's checks: they report what they did before.
 
 ## Starting a campaign
 
 `/lpeek:init` proposes each step. `templates/` seeds a campaign with a
 `project.json`, a **starting point and not a live source** — see
 `templates/README.md`. How a port's work is done is the campaign's own, and
-nothing here supplies it.
+nothing here supplies it beyond the pieces under *What the agent is given*.
 
 ## Filing against it
 

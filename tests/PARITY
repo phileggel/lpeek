@@ -158,6 +158,7 @@
 ...and one written '4001A', not as the report prints it
 ...and only advises on one in code
 ...and only one the listing covers
+...and only the count that was asked for
 ...and only the uncovered one is listed
 ...and ostraps names the pinned one
 ...and ostraps says how to install it
@@ -724,6 +725,7 @@ m68dis refuses an --images that is not there
 m68dis refuses an offset and base that disagree
 m68dis says when it could not check a base
 m68dis without --symbols prints what it did
+m68dis.py imports the Capstone of the user's folder
 no config is a refusal naming the key
 one address may be classed as a routine and as a variable
 one opword carries the form twice
@@ -740,6 +742,7 @@ ostraps names a direct XBIOS call
 ostraps refuses a version that is not pinned
 ostraps reports a trap with no push as thunked
 ostraps reports no caller rather than inventing one
+ostraps.py imports the Capstone of the user's folder
 placeholders counts seeded bytes against the original
 placeholders is silent about a Devpac * comment, as it says
 placeholders is silent about a marker written 0x, as it says
@@ -769,6 +772,19 @@ publish.py refuses with no draft: nothing published
 publish.py refuses with no terminal
 publish.py refuses with no terminal: nothing published
 publish.py takes no yes typed before its question
+re/lpeek  fails on another version
+re/lpeek alone prints the folder, from anywhere
+re/lpeek alone refuses a folder of another version
+re/lpeek invented --count fails on another version
+re/lpeek names an LPEEK that holds no instrument
+re/lpeek refuses '', which is no command
+re/lpeek refuses 'nothing', which is no command
+re/lpeek refuses 'reach', which is no command
+re/lpeek refuses 'state', which is no command
+re/lpeek refuses the copy that another project mounts
+re/lpeek refuses to report on another project
+re/lpeek runs an instrument with its arguments
+re/lpeek takes the folder that LPEEK gives
 reach refuses a version that is not pinned
 release.py names a merge in progress
 release.py prepares a version on a branch
