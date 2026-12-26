@@ -22,6 +22,7 @@
 ...and README.md may not name a campaign either
 ...and RE_STATE moves state, not the tree scanned
 ...and RE_STATE naming that re/ settles it
+...and UNKNOWN where one is not
 ...and __pycache__ is skipped inside a template too
 ...and `docs/pylib/x.md` is read like any document
 ...and `docs/tests/x.md` is read like any document
@@ -48,6 +49,7 @@
 ...and a run that names one instruction
 ...and a section that is one
 ...and a sibling item does not inherit the one above it
+...and a slot that leads to another
 ...and a source file still gets the code unit
 ...and a store through the second is half a variable
 ...and a table row without a leading pipe is still a row
@@ -81,6 +83,8 @@
 ...and bytes behind a marked dc.b are not judged
 ...and callargs names the pinned one
 ...and callargs says how to install it
+...and callpath names the pinned one
+...and callpath says how to install it
 ...and calls a glob that matches nothing stale (flat)
 ...and calls a glob that matches nothing stale (nested)
 ...and calls a glob that matches nothing stale (plugin)
@@ -111,6 +115,7 @@
 ...and does not count it as a routine
 ...and does not disown the sweep it just performed
 ...and does not re-read what the ledger settled
+...and does not split a routine where data calls into it
 ...and every line names the source
 ...and exits 1 on it
 ...and fat12x names the pinned one
@@ -119,6 +124,7 @@
 ...and flags nothing in a clean file
 ...and framediff names the pinned one
 ...and framediff says how to install it
+...and from inside a routine
 ...and gitscope names the pinned one
 ...and gitscope says how to install it
 ...and goes on to its verdict
@@ -149,6 +155,7 @@
 ...and makes no second draft
 ...and marks a reading the image is too short to settle
 ...and marks one the decoder reads past the end of
+...and names a call that the decoding passes over
 ...and names each form
 ...and names the categories never swept at all
 ...and names the comment source it did not read (flat)
@@ -158,6 +165,7 @@
 ...and names the instruction it lands inside
 ...and names the key
 ...and names the registers the negative is over
+...and names what it cannot follow
 ...and never at the working tree's
 ...and no does-not-sum caveat where there is no such column
 ...and no seed names a build system or a language
@@ -203,6 +211,7 @@
 ...and refuses a listing with nothing in it
 ...and refuses a missing image before writing
 ...and refuses an unreadable image
+...and refuses where no instruction stands
 ...and refuses with an image that is not there
 ...and runs when one glob matches, empty siblings and all
 ...and says a call it cannot follow (flat)
@@ -275,16 +284,22 @@
 ...and the verdict counts what was classed (plugin)
 ...and the verdict says the length it looked for
 ...and the version in the plugin's manifest
+...and the way to a slot
 ...and the zero is still honest
 ...and the zero stays honest
 ...and uncited names the pinned one
 ...and uncited says how to install it
+...and what a loop does not go over
+...and what a slot calls, itself too
 ...and what is no address
+...and what runs into a routine with no call to it
+...and who enters there
 ...and with no --base it says it did not look
 ...and with no title it says that GAME was not checked
 ...and xrefs names the pinned one
 ...and xrefs says how to install it
 ...annotated
+...as far as asked
 ...beside a note that the column does not sum
 ...beside it, in 41F9 0001 2000
 ...beside it, in 43FA 0010
@@ -309,11 +324,13 @@
 ...follows the table (flat)
 ...follows the table (nested)
 ...follows the table (plugin)
+...from the entry points
 ...in its routine too
 ...in the last instruction too
 ...lists all that a caller drops (flat)
 ...lists all that a caller drops (nested)
 ...lists all that a caller drops (plugin)
+...lists what is called from there
 ...names a call that another image hides
 ...naming the glob rather than blaming the shape (flat)
 ...naming the glob rather than blaming the shape (nested)
@@ -322,7 +339,11 @@
 ...nor one after a digit
 ...nor the last ones under a short address
 ...on either side
+...opening each where it is the nearest
+...or from one
 ...over an otherwise clean zero
+...says none where every call is resolved
+...says that one may be data
 ...says the other form was not looked for
 ...sees a push that is written over (flat)
 ...sees a push that is written over (nested)
@@ -347,7 +368,11 @@
 ...taken from the boot sector, with the tracks agreeing
 ...the ghost claim's own line provably reached the scan
 ...the release is a draft
+...through a table, and past a branch
 ...wherever the config says it is
+...which a table without its register is
+...which alone goes on to its target
+...which is not to say that nothing leads there
 ...which is still reported
 ...while --help still answers
 ...while citeaddr:mid on the line exempts it
@@ -522,6 +547,22 @@ callargs sees an exchange before a call
 callargs sees an unlink before a call
 callargs sees data before a call
 callargs shows the instructions before a call
+callpath finds a way through the middle of a routine
+callpath gives a slot the callers of its routine
+callpath gives the way
+callpath gives the way with the fewest calls
+callpath goes down the calls (flat)
+callpath goes down the calls (nested)
+callpath goes down the calls (plugin)
+callpath goes up the calls
+callpath keeps what runs into a jmp that is called
+callpath leaves a routine out of the code after it
+callpath refuses $40000
+callpath refuses $40000 $40010 --callers 1
+callpath refuses $40000 $90000
+callpath refuses $40000 --callees 0
+callpath refuses $40001 --callers 1
+callpath refuses a version that is not pinned
 checkdraft passes a clean draft (flat)
 checkdraft passes a clean draft (nested)
 checkdraft passes a clean draft (plugin)

@@ -88,9 +88,9 @@ the failure this repository exists to prevent.
 | `citeaddr_anchors` | `citeaddr.py` | **required by it alone.** `[asm-path, regex]` pairs; the regex matches an address-marked line, naming the address in `(?P<addr>...)` and, where the line itself emits bytes, the payload in `(?P<bytes>...)` |
 | `citeaddr_paths` | `citeaddr.py` | **required by it alone.** Every file whose text claims an address. Under a folder, a file git ignores is not read. A file named here is read whatever git says, and so is a folder an ignore pattern names itself (`shots/`, not `shots/*`) |
 | `citeaddr_data` | `citeaddr.py` | **optional.** A campaign's data macros, added to the assembler's own `dc.` / `ds.` / `even` |
-| `entry_points` | `uncited.py` | **required by it alone.** The addresses the walk starts from, as `$`-hex: where the program starts, each interrupt handler it installs, each routine it reaches only through a table |
+| `entry_points` | `uncited.py`, `callpath.py` | **required by the first alone.** The addresses the walk starts from, as `$`-hex: where the program starts, each interrupt handler it installs, each routine it reaches only through a table |
 | `base_register` | `uncited.py` | **optional.** The address registers the program keeps on its variables, as `["a4"]`. Without it, only the variables at an address are listed |
-| `register_values` | `uncited.py`, `callargs.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call that neither can follow |
+| `register_values` | `uncited.py`, `callargs.py`, `callpath.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call that none can follow |
 
 **A required key has no default.** A missing file, or a missing key, is a
 refusal naming what to add. A default there would name a layout *inside a
@@ -220,6 +220,16 @@ target the program computes. With the register of a jump table in `register_valu
 call through the table is listed too.
 
     callargs '$XXXXX' [--before N]
+
+`callpath.py` — who calls a routine over N levels, what it calls, or the
+shortest way from one address to another. It ends with every call whose target
+the program computes, and says that a path is UNKNOWN, not absent, while one of
+them may hold it. It follows calls, jumps and branches, and no address that is
+put in a vector or given to the system.
+
+    callpath '$XXXXX' --callers N
+    callpath '$XXXXX' --callees N
+    callpath '$FROM' '$TO'
 
 ### `binary_port:` — holding a port to the binary
 
