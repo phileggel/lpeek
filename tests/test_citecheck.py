@@ -8,10 +8,12 @@ The verdict tokens appear in nothing the tools print, so no arm can pass
 on the subject's own complaint.
 """
 
+import json
 import os
+import shutil
 import unittest
 
-from support import KIT, Suite
+from support import KIT, Suite, python, run
 
 PROJECT = """{
   "rule_paths": ["src/game/"],
@@ -172,6 +174,102 @@ class TestRulePathMatching(Checked):
                 problems.append(why)
         self.check("a rule path is a segment, not a string prefix",
                    "rule paths ok", "; ".join(problems) or "rule paths ok")
+
+
+class TestNoPortYet(Checked):
+
+    def both(self, paths, declared, port=False):
+        """What each tool answers a campaign with, or without, its port."""
+        project = {"rule_paths": paths}
+        if declared is not None:
+            project["no_port_yet"] = declared
+        camp = self.campaign("plugin", project=json.dumps(project))
+        if port:
+            camp.write("src/rules/a.py", "x = 1\n")
+        for tool in ("citecheck.py", "invented.py"):
+            got, out = camp.tool(tool)
+            yield tool, camp, out, got.returncode
+
+    def test_a_campaign_that_declares_it_is_told_so(self):
+        for tool, camp, out, status in self.both(["src/rules/"], True):
+            self.check(f"{tool} says that there is no port, where declared",
+                       "no port yet, as the campaign declares: nothing was "
+                       "checked", out, status)
+            self.check(f"...and {tool} names the root and the paths",
+                       f"exists under {camp.root}: src/rules/", out)
+
+    def test_the_others_are_refused(self):
+        for what, paths, declared, port, want in (
+                ("no port and no declaration", ["src/rules/"], None, False,
+                 "no rule_paths entry exists"),
+                ("a declaration that says false", ["src/rules/"], False,
+                 False, "no rule_paths entry exists"),
+                ("a declaration beside a port", ["gone/", "src/rules/"], True,
+                 True, "Remove 'no_port_yet'"),
+                ("a declaration with no path", [], True, True,
+                 "needs rule_paths to say where"),
+                ("a declaration over the seed's paths", ["REPLACE-ME/x/"],
+                 True, True, "needs rule_paths to say where"),
+                ("a declaration over a path from the root",
+                 ["/src/rules/"], True, True, "it holds '/src/rules/'"),
+                ("a declaration over a pattern", ["src/rules/*.py"], True,
+                 True, "it holds 'src/rules/*.py'"),
+                ("a declaration over a pattern of a shell",
+                 ["src/{rules,ui}/"], True, True, "it holds 'src/{rules"),
+                ("a declaration over a path with a space",
+                 ["src/rules/", "src/rules/ "], True, False,
+                 "it holds 'src/rules/ '"),
+                ("a declaration over a file",
+                 ["src/rules/a.py/"], True, True, "the port is there"),
+                ("a declaration that is a word", ["src/rules/"], "yes", False,
+                 "'no_port_yet' must be true or false")):
+            for tool, _, out, status in self.both(paths, declared, port):
+                self.check(f"{tool} refuses {what}", want, out,
+                           0 if status else 1)
+
+
+    def test_a_ledger_is_not_written_under_it(self):
+        for port, want in ((False, "--record: nothing was recorded"),
+                           (True, "Remove 'no_port_yet'")):
+            camp = self.campaign("plugin", project=json.dumps(
+                {"rule_paths": ["src/rules/"], "no_port_yet": True}))
+            if port:
+                camp.write("src/rules/a.py", "x = 1  # $1234\n")
+            camp.commit("seed")
+            got, out = camp.tool("citecheck.py", "--record", "HEAD")
+            self.check("--record refuses under the declaration, "
+                       f"{'with' if port else 'without'} a port", want, out,
+                       0 if got.returncode else 1)
+
+    def test_a_port_is_seen_from_the_top_of_git(self):
+        """`citecheck` reads `rule_paths` from there."""
+        camp = self.campaign("plugin", git=False, project=json.dumps(
+            {"rule_paths": [], "no_port_yet": True}))
+        over = camp.root.parent / (camp.root.name + "-over")
+        self.addCleanup(shutil.rmtree, str(over), True)
+        over.mkdir()
+        run("git", "init", "-q", over)
+        shutil.move(str(camp.root), str(over / "camp"))
+        (over / "camp/re/project.json").write_text(json.dumps(
+            {"rule_paths": ["camp/src/"], "no_port_yet": True}))
+        (over / "camp/src").mkdir()
+        for tool in ("citecheck.py", "invented.py"):
+            got = python(camp.kit / tool, cwd=over / "camp")
+            self.check(f"{tool} sees a port below the top of git",
+                       f"camp/src/ exists under {over}",
+                       got.stdout + got.stderr, 0 if got.returncode else 1)
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every folder")
+    def test_a_folder_it_cannot_read_is_no_answer(self):
+        camp = self.campaign("plugin", project=json.dumps(
+            {"rule_paths": ["src/rules/"], "no_port_yet": True}))
+        (camp.root / "src").mkdir(mode=0)
+        self.addCleanup((camp.root / "src").chmod, 0o700)
+        for tool in ("citecheck.py", "invented.py"):
+            got, out = camp.tool(tool)
+            self.check(f"{tool} refuses a folder that it cannot read",
+                       "cannot tell whether the port is there", out,
+                       0 if got.returncode else 1)
 
 
 class TestDiffHeaders(Checked):

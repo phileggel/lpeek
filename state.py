@@ -246,7 +246,7 @@ def _document():
         raise SystemExit(f"cannot read {where}:\n  {why}")
 
 
-SHAPES = {list: "a list", dict: "an object"}
+SHAPES = {list: "a list", dict: "an object", bool: "true or false"}
 
 
 def _shaped(doc, key, where, shape=list):
@@ -298,7 +298,8 @@ def config(key):
 
 def optional(key, shape=list):
     """A key the format leaves optional: its list, or `[]` where it is absent.
-    One the format makes an object is asked for with `shape=dict`.
+    One the format makes an object is asked for with `shape=dict`, and one it
+    makes a yes or a no with `shape=bool`, absent being the no.
 
     Absent is an answer here rather than a refusal, and that is what
     separates this door from `config`. The distinction is the *format's*,

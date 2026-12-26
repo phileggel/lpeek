@@ -12,6 +12,8 @@
     "REPLACE-ME/each/single/rule/file.ext"
   ],
 
+  "_no_port_yet": "OPTIONAL. While the port does not exist, add \"no_port_yet\": true, with rule_paths naming where it will be: citecheck.py and invented.py then say that there is no port and exit 0. They refuse once an entry of rule_paths exists, until the key is removed. A port put anywhere else is not seen.",
+
   "comment_sources": [
     ["REPLACE-ME/**/*.ext", ["///", "//"]],
     ["REPLACE-ME-asm/*.s", [";"]],

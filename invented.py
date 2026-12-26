@@ -36,7 +36,7 @@ import state  # noqa: E402
 # project.json itself. The markers come from there too, off the same key, so
 # both tools report the same untraced set by construction.
 from citecheck import (  # noqa: E402
-    check_rule_paths, marked, markers, rule_paths)
+    check_rule_paths, marked, markers, no_port_yet, rule_paths)
 
 # A leading comment opener, so a whole-line comment reads as its own text.
 # A trailing one is left alone: the code it sits on is the point.
@@ -68,6 +68,8 @@ def hits():
 
 
 def main():
+    if no_port_yet():
+        return 0
     check_rule_paths(state.root())
     found = list(hits())
     if "--count" not in sys.argv:

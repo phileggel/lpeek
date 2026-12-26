@@ -68,7 +68,8 @@ Only those a finding calls for.
 - **The configuration**: copy `${CLAUDE_SKILL_DIR}/../../templates/project.json` to
   `re/project.json`. It is a starting point: the `README.md` beside it says what always needs
   editing, and an unedited copy refuses in every tool that reads it, which is what it
-  is for. `re/images.json` is the project's to write: it says which file is loaded at
+  is for. Where the port does not exist yet, write in `rule_paths` where it will be, and
+  add `"no_port_yet": true`: a port put anywhere else would not be seen. `re/images.json` is the project's to write: it says which file is loaded at
   which address.
 
 Never write into the plugin's folder: what the project knows goes in its `re/`.
