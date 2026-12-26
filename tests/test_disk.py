@@ -145,8 +145,8 @@ class TestStx2Img(Suite):
 
 
 class TestPackageContract(Suite):
-    """Both campaigns' drivers do `from toolkit import memory, hatari,
-    screen`, importing this repository as a package from outside it —
+    """Both campaigns' drivers do `from toolkit import screen`,
+    importing this repository as a package from outside it —
     while every tool in here imports its siblings flat, as scripts. Both
     are true at once and only the second was ever covered.
 
@@ -170,7 +170,7 @@ class TestPackageContract(Suite):
             "import sys\n"
             "sys.path.insert(0, str(pathlib.Path(__file__)"
             ".resolve().parents[2]))\n"
-            "from toolkit import hatari, memory, screen, statediff"
+            "from toolkit import screen, statediff"
             "   # noqa: E402,F401\n"
             "print('driver imported the toolkit as a package')\n")
         got = python(verify / "driver.py")

@@ -26,14 +26,9 @@ that differs on either must re-derive rather than inherit:**
   frame is evidence only once the state that produced it is pinned to a
   tick and a frame index.
 
-  When this was written that pinning was not available, and the advice was
-  to lean on the state layer instead. It is available now:
-  `grab_frame(at="VBL = 900")` and `grab_sequence` capture at a chosen
-  frame, atomically. So the pixel layer is usable against a moving screen —
-  but read the trap about stopping below before trusting any capture taken
-  by an older driver, because the three reads it made were up to 24 frames
-  apart and a diff against that accuses the port of a defect it does not
-  have.
+  hatarigato pins it: `run_until` takes a condition or a number of frames,
+  and leaves the machine frozen for the `capture`. So the pixel layer is
+  usable against a moving screen, under the trap about one instant below.
 
 ## The method, in the order that worked
 
@@ -47,16 +42,12 @@ that differs on either must re-derive rather than inherit:**
    changing code. A capture that disagrees with the asm means the state
    was wrong, not the game.
 3. **Manufacture state, don't play to it.** Poking a record and its count
-   into emulator memory is legitimate and hours cheaper than playing. The
-   pokes go through the debugger fifo, which does **not** pause emulation
-   unless Hatari's stdin is a tty — see the trap below; a `c` after them is
-   harmless and usually a no-op. What that costs you is that the game is
-   still running while the pokes land, so it can overwrite them between the
-   write and the read. **Read every poke back**: a half-landed or
-   overwritten write is silent, and the capture taken on top of it accuses
-   the port of a defect the port does not have.
+   into emulator memory is legitimate and hours cheaper than playing. Poke
+   a frozen machine (hatarigato's `freeze`, then `write_memory`): one that
+   runs can overwrite a poke before anything reads it, and the capture taken
+   on top of it accuses the port of a defect the port does not have.
 4. **Three verification layers, in rising strength:**
-   - *pixel*: compose the port's frame, `grab_frame` the oracle's, diff
+   - *pixel*: compose the port's frame, `capture` the oracle's, diff
      (`framediff.py`). Verifies states; **blind to transitions** — two
      long flows accumulated holes that pixel diffs can never see.
      A capture is one instant and pinnable to a VBL, so a *sequence* of
@@ -119,41 +110,17 @@ that differs on either must re-derive rather than inherit:**
   pixel layer instead of on the drive. `--drive-a off` does not help.
 
   Boot a **blank formatted floppy**. It need not be bootable and need hold
-  nothing; it only has to answer the FDC. `toolkit/tests/contract.py`
-  builds one and proves the chain end to end against the GEM desktop, so
-  run it first on a machine that has never launched Hatari — a desktop
-  that captures cleanly says the instruments work and says nothing
-  whatever about the game.
+  nothing; it only has to answer the FDC. On a
+  machine that has never launched Hatari, capture the desktop first: it
+  says that the chain works, and nothing whatever about the game.
 
-- **Whether the emulator stops depends on its stdin, and the answer is
-  probably "no".** A debugger command drops Hatari into its prompt and
-  holds it there only when Hatari's **stdin is a tty**. A driver run by
-  hand from a terminal gets that; the same driver run from a script or a
-  harness does not, because a debugger with nowhere to prompt never halts.
-  Two campaigns can report opposite behaviour honestly, and the difference
-  is the tty.
-
-  Detached, measured on Hatari 2.4.1 and 2.6.1 and on two ROMs: the 200 Hz
-  counter at $4BA keeps advancing after `r` and after `savebin` with no
-  `c` sent, `c` makes no measurable difference, and a breakpoint counts
-  its matches and carries on rather than stopping. Attached, it halts —
-  and then the FIFO is not serviced at all, so break → poke → run one
-  frame is undrivable from outside. **Neither mode gives you a stopped
-  machine you can still talk to**, which is the trap; check liveness
-  against $4BA before believing either.
-
-  The way out is neither: a breakpoint that carries **its own command
-  file**. `b <cond> :once :trace :file <cmds>` runs the file on hit and
-  continues *without* entering the debugger, so it needs no terminal, and
-  the machine is stopped for the whole file. Measured across a
-  32000-byte dump: zero ticks, against 97 for the same reads sent down
-  the FIFO. That is what makes a capture atomic, and `VBL`, `HBL` and
-  `LineCycles` are breakpoint variables, so it also pins *when* — which
-  is what §4 above asks for. `toolkit/hatari.py`'s `grab_frame` and
-  `grab_sequence` do this; `toolkit/tests/liveness.py` re-measures the
-  whole claim against whatever emulator you have. Needs Hatari ≥ 2.3.0,
-  for the debugger's `screenshot` command — the `:file` breakpoint option
-  itself is 1.5.0.
+- **A capture is of one instant, or it is no evidence.** The bitmap, the
+  palette and the state read while the machine runs are of different
+  instants, and put together they are a frame that never existed: on a
+  screen that holds still nothing shows it, and on a moving one the diff
+  accuses the port. Read them all from a frozen machine, and pin the
+  instant: `run_until` a condition or a number of frames, then `capture`
+  and `read_memory`.
 - **Never infer control flow from a memory byte after the fact.** A byte
   that changed may be written by several paths, and a byte that "already
   holds the expected value" may simply ship that way — one such byte
@@ -215,18 +182,13 @@ routine is cited, and a line under the citation still departs from it.
 
 ## The reusable kit and what it is for
 
-- `hatari.py` — launch (grab/sound switches), fifo writes (**one command
-  per open**: seven `w` lines in a batch landed six, four landed two, and
-  always in silence — a record poked half-old/half-new reads as a port
-  defect, once as hundreds of differing pixels that were really a
-  record's zeroed fields; >64-arg debugger writes silently drop, chunk at
-  32),
-  keypress, disk insert, `grab_frame` (.idx = 64000 indices + palette),
-  savebin, symbols/tracing. Execution coverage is hatarigato's
-  `capture_code`: the ranges of addresses that ran over a number of frames.
-- `memory.py` — dump/peek with the savebin race handled.
+- [hatarigato](https://github.com/phileggel/hatarigato) — the machine:
+  start it, freeze it, read and write its memory, run it to a condition,
+  capture a frame, a sequence or the sound, and the ranges of addresses
+  that ran over a number of frames (`capture_code`). A Lua script keeps a
+  measure, and runs again by one command with no agent.
 - `framediff.py` — indexed-frame diff with text-row summaries.
-- Hatari's own AVI recorder (fifo `hatari-shortcut recanim`) captures
+- Hatari's own AVI recorder (AltGr+a in its window) captures
   frames *and* YM sound in sync — the single most valuable artefact of
   the campaign: play sessions became scrubbable, measurable references
   (frame-rate measurement, palette flashes, firing frames, pitch checks

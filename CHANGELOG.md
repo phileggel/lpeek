@@ -17,10 +17,14 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-- **`exectrace.py` is gone.** Act, if a script of yours imports it: `capture_code` of
-  [hatarigato](https://github.com/phileggel/hatarigato) gives the addresses that ran, in a
-  session or from a Lua script. To keep the script as it is, copy `exectrace.py` from
-  v0.2.0 beside your own tools before you take this version, and import it from there.
+- **`hatari.py`, `memory.py` and `exectrace.py` are gone: hatarigato drives Hatari.** Act,
+  if a script of yours imports one. [hatarigato](https://github.com/phileggel/hatarigato)
+  starts the machine, freezes it, reads and writes its memory, captures a frame, and gives
+  the addresses that ran (`capture_code`), in a session or from a Lua script that one
+  command runs. `framediff.py` compares the PNG that its `capture` writes. To keep a script
+  as it is, copy the file it imports from v0.2.0 beside your own tools before you take this
+  version, with `screen.py`, which `hatari.py` imports, and import it from there.
+  `tests/contract.py` and `tests/liveness.py` are gone with them.
 
 ## v0.2.0 — 2026-12-26
 
