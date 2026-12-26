@@ -3,6 +3,7 @@
 
     m68dis.py --at '$XXXXX' [--length 0x90]     an address; nothing to get wrong
     m68dis.py FILE [OFFSET] [LENGTH] [BASE]     a raw window into a file
+    either form, --symbols FILE                 with the names of routines
 
 Prefer `--at`. The positional form takes an offset and a base as two
 independent numbers that must satisfy `base == load + offset`, and a
@@ -27,9 +28,17 @@ That holds for a RAM dump or a headerless image, and not for a GEMDOS
 disassemble the header as code, cleanly, at the address you asked for.
 `--at` cannot show its working the way a hand-computed offset did, so the
 contract has to be right before the image is listed.
+
+`--symbols` takes the file that hatarigato's `load_symbols` takes: a line
+each, `address type name`, the address in hexadecimal, as `nm` prints it.
+The addresses are those of the listing. A name goes on a line of its own
+before the instruction it begins, and in a comment beside each `jsr`,
+`jmp`, `bsr`, branch, `lea` and `pea` whose operand is its address. A file
+`load_symbols` would refuse is refused here.
 """
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -236,6 +245,84 @@ def instruction_at(path, load, addr):
         return None
 
 
+# What `load_symbols` takes: the types Hatari knows, the longest name, and
+# the characters it cuts a name at.
+SYMBOL_TYPES = set("TtWwDdRrBbAa")
+SYMBOL_NAME = 128
+SYMBOL_CUTS = "$?@;"
+
+
+def load_symbols(path):
+    """`{address: name}`, or a refusal naming the line.
+
+    All of the file or none of it: one read in part gives a listing that
+    looks complete.
+    """
+    try:
+        # From the bytes: a text read would end a line at a lone CR.
+        text = Path(path).read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as why:
+        raise SystemExit(f"{path}: {why}")
+    # Python splits words at these four, and `load_symbols` does not.
+    text = re.sub("[\x1c-\x1f]", "\0", text)
+    symbols, names = {}, set()
+    for n, line in enumerate(text.split("\n"), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        words = line.split()
+        why = None
+        if len(words) != 3:
+            why = "an address, a type and a name are needed"
+        elif not re.fullmatch("[+]?[0-9a-fA-F]+", words[0]):
+            why = f"{words[0]!r} is no hexadecimal address"
+        elif int(words[0], 16) >= 1 << 24:
+            why = f"{words[0]} is above the 24 bits of the machine's"
+        elif words[1] not in SYMBOL_TYPES:
+            why = f"{words[1]!r} is no type that Hatari takes"
+        elif (len(words[2]) > SYMBOL_NAME
+                or not re.fullmatch("[!-~]+", words[2])
+                or set(words[2]) & set(SYMBOL_CUTS)):
+            why = (f"{words[2]!r}: a name has {SYMBOL_NAME} ASCII characters "
+                   f"at most, and none of {' '.join(SYMBOL_CUTS)}")
+        elif words[2] in names:
+            why = f"{words[2]!r} is there twice"
+        elif int(words[0], 16) in symbols:
+            why = (f"{words[2]!r} has the address of "
+                   f"{symbols[int(words[0], 16)]!r}")
+        if why:
+            raise SystemExit(f"{path}: line {n}: {why}")
+        symbols[int(words[0], 16)] = words[2]
+        names.add(words[2])
+    if not symbols:
+        raise SystemExit(f"{path}: it holds no symbol")
+    return symbols
+
+
+# An operand that is one address and nothing else, as capstone prints it: a
+# branch's, after the counter of a `dbcc`, or before the register of a `lea`.
+ADDRESS = re.compile(r"(?:d\d, )?\$([0-9a-f]+)(\.[wl]|\(pc\))?(?:, a\d)?")
+
+
+def address_given(i, op):
+    """The address the operand of `i` gives, when `i` goes there or takes
+    it: `op` is its first word. None for any other instruction."""
+    if i.mnemonic == "dc.w" or not (
+            op & 0xF000 == 0x6000               # bra, bsr, bcc
+            or op & 0xF0F8 == 0x50C8            # dbcc
+            or op & 0xFF80 == 0x4E80            # jsr, jmp
+            or op & 0xF1C0 == 0x41C0            # lea
+            or op & 0xFFC0 == 0x4840):          # pea
+        return None
+    said = ADDRESS.fullmatch(i.op_str)
+    if not said:
+        return None
+    addr = int(said.group(1), 16)
+    if said.group(2) == ".w" and addr & 0x8000:
+        addr |= 0xFF0000
+    # A 68000 puts twenty-four bits on the bus.
+    return addr & 0xFFFFFF
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__,
@@ -246,7 +333,10 @@ def main():
                     help="bytes to disassemble (default 0x200)")
     ap.add_argument("--images", nargs="*", metavar="PATH@LOAD",
                     help="image and its load address; the manifest otherwise")
+    ap.add_argument("--symbols", metavar="FILE",
+                    help="names of routines, a line each: address type name")
     args = ap.parse_args()
+    symbols = load_symbols(args.symbols) if args.symbols is not None else {}
     path, off, length, base, note = window(args)
     if note:
         print(note)
@@ -268,7 +358,7 @@ def main():
     raw = path.read_bytes()
     code = raw[off : off + length + PAD]
     short = max(0, (off + length + PAD) - len(raw))
-    recent = []
+    recent, begun = [], set()
     pos = 0
     if short:
         print(f"; the window reaches the end of the file — the last {short} "
@@ -290,9 +380,22 @@ def main():
                 kind = {1: "GEMDOS", 13: "BIOS", 14: "XBIOS"}[n]
                 note = (f" ; {api[number]}" if number in api
                         else f" ; {kind}")
+        at = i.address - base
+        given = address_given(i, int.from_bytes(code[at:at + 2], "big"))
+        if given in symbols:
+            note = f" ; {symbols[given]}"
+        if i.address in symbols:
+            print(f"{symbols[i.address]}:")
+            begun.add(i.address)
         recent.append(i)
         print(f"{i.address:08x}  {i.mnemonic:<9} {i.op_str}{note}")
         pos = i.address - base + i.size
+    # A name no line begins at: the listing, or the file, is off there.
+    end = base + max(pos, min(length, len(code)))
+    for addr in sorted(set(symbols) - begun):
+        if base <= addr < end:
+            print(f"; {symbols[addr]}: no instruction of this listing begins "
+                  f"at ${addr:05X}")
     if pos < length and pos < len(code):        # an odd last byte
         print(f"{base + pos:08x}  dc.w ${code[pos:].hex()}")
 

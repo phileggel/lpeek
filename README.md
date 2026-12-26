@@ -205,6 +205,11 @@ that disagrees produces correct code at wrong addresses. A form only a
     python3 toolkit/m68dis.py --at '$XXXXX' [--length 0x90]
     python3 toolkit/m68dis.py FILE [OFFSET] [LENGTH] [BASE]
 
+`--symbols FILE`, with either form, prints a routine's name before the instruction it
+begins, and beside each call, jump, branch, `lea` and `pea` that gives its address. It
+takes the file that hatarigato's `load_symbols` takes, with the addresses of the listing.
+A name inside an instruction, where no line begins, is named at the end.
+
 `xrefs.py` — every reference to an address, split into operands, branch
 displacements, `jsr/jmp/lea/pea d16(pc)` and table entries, ending with
 what it **cannot** see. Run it before stating any negative.
