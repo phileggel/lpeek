@@ -323,6 +323,83 @@ class TestCiteaddrChangedInTheNestedMount(Suite):
                    else "STOPPED-AT-THE-DECOY")
 
 
+class TestTheEnvironmentOfGit(Suite):
+    """What git finds in the environment names a repository, and no
+    instrument was asked about that one."""
+
+    def test_another_repository_named_there_is_not_read(self):
+        other = self.tmp()
+        run("git", "init", "-q", other)
+        (other / "a.md").write_text("nothing\n")
+        run("git", "-C", other, "add", "-A")
+        run("git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t",
+            "commit", "-qm", "one")
+        run("git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t",
+            "commit", "-qm", "two", "--allow-empty")
+        for mount in ("flat", "nested", "plugin"):
+            camp = self.campaign(
+                mount, images='{"images": ["m.bin@0x40000"]}',
+                project='{"rule_paths": ["src/"], "comment_sources": '
+                '[["src/*.py", ["#"]]], "citeaddr_paths": ["docs/"], '
+                '"citeaddr_anchors": [["asm/m.s", "^(?P<l>\\\\w+):'
+                '\\\\t; \\\\$(?P<addr>[0-9A-F]+)$"]]}')
+            shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+            (camp.root / "m.bin").write_bytes(bytes.fromhex("4E714E75"))
+            camp.write("asm/m.s", "Entry:\t; $40000\n\tnop\n\trts\n"
+                                  "Tail:\t; $40004\n")
+            camp.write("asm/modules.txt", "m m.bin\n")
+            camp.write("src/a.py", "x = 1\n")
+            camp.write("docs/n.md", "one\n")
+            camp.commit("seed")
+            camp.write("src/a.py", "x = 1\ny = 2\n")
+            camp.commit("a rule")
+            camp.write("docs/n.md", "one\n$40002 is the end.\n")
+            vasm = camp.root / "vasm"
+            vasm.write_text('#!/bin/sh\nwhile [ "$1" != -o ]; do shift; '
+                            f'done\ncp {camp.root / "m.bin"} "$2"\n')
+            vasm.chmod(0o755)
+            env = dict(os.environ, VASM=str(vasm))
+            for name, said, *args in (
+                    ("citecheck.py", "src/a.py:2", "HEAD"),
+                    ("citeaddr.py", "n.md:2", "--disasm", "--changed"),
+                    ("asmbuild.py", "  m         ok", "asm/modules.txt")):
+                plain, want = camp.tool(name, *args, env=env)
+                got, out = camp.tool(name, *args, env=dict(
+                    env, GIT_DIR=str(other / ".git")))
+                self.check(f"{name} reads its campaign, whatever GIT_DIR "
+                           f"names ({mount})", "THE-SAME", "THE-SAME"
+                           if (out, got.returncode) == (want, plain.returncode)
+                           else out)
+                self.check(f"...and {name} has something to say ({mount})",
+                           said, want, plain.returncode)
+
+    def test_a_hook_sees_the_commit_being_made(self):
+        for mount in ("flat", "nested", "plugin"):
+            camp = self.campaign(mount, project='{"rule_paths": ["src/"], '
+                                 '"comment_sources": [["src/*.py", ["#"]]]}')
+            camp.write("src/a.py", "x = 1\n")
+            camp.write("src/b.py", "x = 1\n")
+            camp.commit("seed")
+            hook = camp.root / ".git/hooks/pre-commit"
+            hook.parent.mkdir(exist_ok=True)
+            hook.write_text(f"#!/bin/sh\n{sys.executable} "
+                            f"{camp.kit / 'citecheck.py'}\n")
+            hook.chmod(0o755)
+            for how, args in (("whole", ["-a"]), ("of a named file",
+                                                  ["src/a.py"])):
+                camp.write("src/a.py", "x = 1\ny = 2\n"
+                           if how == "whole" else "x = 1\ny = 2\nz = 3\n")
+                camp.write("src/c.py", "w = 4\n")
+                got = run("git", "-c", "user.name=t", "-c", "user.email=t@t",
+                          "commit", "-qm", "x", *args, cwd=camp.root)
+                out = got.stdout + got.stderr
+                line = "src/a.py:2" if how == "whole" else "src/a.py:3"
+                self.check(f"citecheck sees a commit {how} from its hook "
+                           f"({mount})", "SEEN", "SEEN" if line in out
+                           and "src/c.py:1" in out and "src/b.py" not in out
+                           else out, got.returncode)
+
+
 class TestBothMounts(Suite):
     """Everything below is built in both mounts, per CLAUDE.md.
 

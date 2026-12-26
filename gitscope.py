@@ -30,13 +30,27 @@ import state  # noqa: E402
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)")
 
 
+# What git takes from the environment in place of what a folder says. git
+# sets these for a hook: a location given without its work tree makes the
+# current directory the top level, another index makes every tracked file
+# look untracked, and a switch on how a path is read makes git refuse the
+# name it is asked about.
+AMBIENT = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
+           "GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS",
+           "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS")
+
+
+def _environment():
+    return {k: v for k, v in os.environ.items() if k not in AMBIENT}
+
+
 def toplevel():
     """The git top level, or a refusal."""
     if state.INSIDE is None:
         # Whatever repository holds this file is not the one asked about.
         raise SystemExit(state.nowhere())
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                         cwd=state.INSIDE,
+                         cwd=state.INSIDE, env=_environment(),
                          capture_output=True, text=True)
     if top.returncode != 0:
         raise SystemExit(
@@ -49,7 +63,7 @@ def toplevel():
     return top.stdout.strip()
 
 
-def git(*args, cwd, ok=(0,), raw=False, stdin=None, env=None):
+def git(*args, cwd, ok=(0,), raw=False, stdin=None):
     """stdout, refusing when git failed. `raw` gives the bytes git wrote:
     text mode turns a lone carriage return into a line break, so a file
     read through it has more lines than git numbers.
@@ -80,7 +94,7 @@ def git(*args, cwd, ok=(0,), raw=False, stdin=None, env=None):
                            "-c", "diff.srcPrefix=a/",
                            "-c", "diff.dstPrefix=b/",
                            *args],
-                          cwd=cwd, input=stdin, env=env,
+                          cwd=cwd, input=stdin, env=_environment(),
                           capture_output=True, text=not raw)
     if done.returncode not in ok:
         raise SystemExit(
@@ -172,16 +186,6 @@ def diff(rev, context=0, keep=None):
     return out
 
 
-# What git takes from the environment in place of what a folder says. git
-# sets these for a hook: a location given without its work tree makes the
-# current directory the top level, another index makes every tracked file
-# look untracked, and a switch on how a path is read makes git refuse the
-# name it is asked about.
-AMBIENT = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
-           "GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS",
-           "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS")
-
-
 def ignored(folder):
     """`(names, why)`: the files under `folder` that git ignores, as
     absolute names, and why git could not say when it could not.
@@ -201,11 +205,11 @@ def ignored(folder):
     listed, so a tracked file is never among them, and git does not
     descend into a submodule or a nested repository.
     """
-    env = {k: v for k, v in os.environ.items() if k not in AMBIENT}
     real = os.path.realpath(str(folder))
     try:
         top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                             cwd=real, env=env, capture_output=True)
+                             cwd=real, env=_environment(),
+                             capture_output=True)
     except OSError as why:
         return set(), "git did not run: %s" % why.strerror
     if top.returncode != 0:
@@ -219,10 +223,10 @@ def ignored(folder):
     # git answer for that file and no longer for the folder. 1 is "not
     # ignored".
     if git("check-ignore", "--no-index", "-z", "--stdin", cwd=top,
-           ok=(0, 1), raw=True, env=env, stdin=os.fsencode(name) + b"\0"):
+           ok=(0, 1), raw=True, stdin=os.fsencode(name) + b"\0"):
         return set(), None
     names = git("ls-files", "--others", "--ignored", "--exclude-standard",
-                "-z", "--", ":(literal)" + name, cwd=top, raw=True, env=env)
+                "-z", "--", ":(literal)" + name, cwd=top, raw=True)
     return {os.path.join(top, os.fsdecode(n))
             for n in names.split(b"\0") if n}, None
 
