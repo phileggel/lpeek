@@ -77,6 +77,8 @@
 ...and calls a glob that matches nothing stale (flat)
 ...and calls a glob that matches nothing stale (nested)
 ...and calls a glob that matches nothing stale (plugin)
+...and checkdraft names the pinned one
+...and checkdraft says how to install it
 ...and citeaddr names the pinned one
 ...and citeaddr says how to install it
 ...and citecheck names the pinned one
@@ -438,6 +440,55 @@ asmbuild reports a matching module (plugin mount)
 asmbuild resolves each original against the repository root
 asmbuild skips green with no assembler
 asmbuild skips green with no module list
+checkdraft passes a clean draft (flat)
+checkdraft passes a clean draft (nested)
+checkdraft passes a clean draft (plugin)
+checkdraft reads the title line
+checkdraft refuses a configuration that is broken
+checkdraft refuses a file beside an image
+checkdraft refuses a file of the rules
+checkdraft refuses a folder given with a dot
+checkdraft refuses a folder of a glob
+checkdraft refuses a folder of a one-letter glob
+checkdraft refuses a folder of re/ of its own
+checkdraft refuses a folder of the rules
+checkdraft refuses a home by its sign
+checkdraft refuses a home with a capital
+checkdraft refuses a label that holds one
+checkdraft refuses a load address
+checkdraft refuses a load in decimal
+checkdraft refuses a longer label
+checkdraft refuses a low address
+checkdraft refuses a low address that is given
+checkdraft refuses a path into a home
+checkdraft refuses a path that wraps
+checkdraft refuses a path with a tail
+checkdraft refuses a path with the other slash
+checkdraft refuses a path with two
+checkdraft refuses a title
+checkdraft refuses a title in a quote
+checkdraft refuses a title in bold
+checkdraft refuses a title split unseen
+checkdraft refuses a title with a dot
+checkdraft refuses a title with an accent
+checkdraft refuses a version that is not pinned
+checkdraft refuses an address nothing gives
+checkdraft refuses an empty draft
+checkdraft refuses an entry point, bare
+checkdraft refuses an image by its name
+checkdraft refuses an image by its path
+checkdraft refuses digits and letters, bare
+checkdraft refuses one as a listing prints it
+checkdraft refuses one given in the machine's
+checkdraft refuses one inside a range, bare
+checkdraft refuses one with a big X
+checkdraft refuses one with an L
+checkdraft refuses one with an h
+checkdraft refuses outside of a campaign
+checkdraft refuses the end of a range
+checkdraft refuses with no images.json
+checkdraft refuses with no list of titles
+checkdraft refuses with no project.json
 checkgeneric catches an address as m68dis prints it
 checkgeneric fails on a layout path in prose
 checkgeneric fails on an address inside a template

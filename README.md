@@ -312,6 +312,13 @@ path. That indirection is what
 makes a file copyable between campaigns; `path()` answers anything, and
 `require()` refuses to name a write target it had to guess.
 
+`checkdraft.py` — what a text meant for a public issue of lpeek says of the game: a title
+of the user's list (`~/.config/lpeek/games`, one on a line, or `LPEEK_GAMES`), a path or
+an address that the configuration gives, a path into a home folder, and any other
+address that is not the machine's. It refuses with no title to look for.
+
+    checkdraft FILE
+
 **What this repository runs on itself**, and no campaign runs: the gates
 in `gates/` and the suite under `tests/`. They are not instruments and
 have no entry above; `docs/agentic-setup.md` says what each is for.
@@ -323,6 +330,7 @@ have no entry above; `docs/agentic-setup.md` says what each is for.
 | `/lpeek:init` | sets up the machine and the project of a port |
 | `/lpeek:asm-analysis` | reads the original's code for a feature before a line of it is ported, and writes the analysis that the port and its comments come from |
 | the agent `lpeek:reviewer-asm` | reads the commits before they are pushed, and opens each cited address in the binary. It changes nothing |
+| `/lpeek:file-issue` | files here what the port met, with the evidence kept in the project, nothing of the game in the text, and a yes to that text first |
 
 They know no game. What they need of this one is in `re/project.json` and
 `re/images.json`, and, where a project writes it, in `re/ANALYSIS.md`, which both read
@@ -403,7 +411,9 @@ nothing here supplies it beyond the pieces under *What the agent is given*.
 
 ## Filing against it
 
-    gh issue create --repo phileggel/lpeek
+`/lpeek:file-issue`, in a session of the project, drafts the issue, checks that nothing of
+the game is in it, and files it on a yes. By hand, `checkdraft` checks the text and
+`gh issue create --repo phileggel/lpeek` files it.
 
 Say what you were doing when you hit the limit, not only what you want. A
 request with no evidence produces a tool shaped like the request rather
