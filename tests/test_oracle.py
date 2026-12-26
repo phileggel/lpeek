@@ -1,9 +1,8 @@
 """The oracle side, with no emulator and no ROM.
 
 What these pin is arithmetic and command strings — a stale file returned
-as a fresh dump, a trace window re-reading lines from before it opened, a
-capture assembled from the wrong video buffer. None of it needs Hatari,
-and all of it is where a wrong answer would come from.
+as a fresh dump, a capture assembled from the wrong video buffer. None of
+it needs Hatari, and all of it is where a wrong answer would come from.
 
 Each test carries one check name, and a failed assertion becomes that
 check's FAIL rather than an error with no name: the report is what
@@ -24,7 +23,6 @@ import unittest
 from support import KIT, Suite
 
 sys.path.insert(0, str(KIT))
-import exectrace  # noqa: E402
 import hatari  # noqa: E402
 import memory  # noqa: E402
 import statediff  # noqa: E402
@@ -371,12 +369,11 @@ class TestHatariCommands(Oracle):
 
 
 class TestOracleFakes(Oracle):
-    """`memory.dump` and `exectrace.Window` each need one object with one
-    or two attributes, not an emulator."""
+    """`memory.dump` needs an object with one method, not an emulator."""
 
     def test_fakes(self):
         self.verdict(
-            "memory, exectrace and the capture size floor run without an "
+            "memory and the capture size floor run without an "
             "emulator", "oracle fakes ok", lambda: self.body(self.tmp()))
 
     def body(self, TMP):
@@ -456,62 +453,6 @@ class TestOracleFakes(Oracle):
             assert "never produced" in str(e), e
         else:
             raise AssertionError("a short savebin was accepted as a dump")
-
-        class Traced:
-            """A .log path and a .trace(); Window asks for nothing else."""
-
-            def __init__(self, log):
-                self.log = str(log)
-                self.traced = []
-
-            def trace(self, what):
-                self.traced.append(what)
-
-        log = TMP / "trace.log"
-        # The line shapes are the emulator's, not invented: the bare-PC
-        # lines are copied from a Hatari 2.6.1 cpu_disasm log, and the
-        # "prefix:" line is the older shape whose PC follows a ": ". The
-        # == $-operands and the bracketed memory value are the mid-line
-        # hex runs that must NOT be read as PCs — a fixture without them
-        # proves the regex against nothing it could overmatch.
-        log.write_text("00001000 4e71                     nop\n")
-        tracer = Traced(log)
-        with exectrace.Window(tracer) as window:
-            with open(log, "a") as handle:
-                handle.write(
-                    "0000abcd 3800                     move.w d0,d4\n"
-                    "0000abd0 4e75                     rts  == $00fc4258\n"
-                    "prefix: 0000ff00 4ed0             jmp (a0) == $0000ff00 "
-                    "[deadbeef]\n")
-            seen = window.addresses()
-        # The log is opened once and never truncated, so a window that read
-        # from byte zero would report every address the session ever
-        # executed as this window's.
-        assert 0x1000 not in seen, sorted(hex(a) for a in seen)
-        assert seen == {0xABCD, 0xABD0, 0xFF00}, sorted(hex(a) for a in seen)
-        assert tracer.traced == ["cpu_disasm", "none"], tracer.traced
-        assert window.addresses(0xAB00, 0xAC00) == {0xABCD, 0xABD0}
-        # Two addresses three bytes apart are one routine; one 21252 bytes
-        # away is not. A gap that joined them would report a single run
-        # covering code the trace never reached.
-        assert exectrace.runs(seen) == [(0xABCD, 0xABD0), (0xFF00, 0xFF00)]
-        assert exectrace.runs({0x10, 0x30}) == [(0x10, 0x10), (0x30, 0x30)]
-        assert exectrace.runs({0x10, 0x1C}) == [(0x10, 0x1C)]
-
-        # The emulator's stdout flushes in blocks, so a window can open
-        # while the log holds half a line — and the fragment's
-        # continuation is an operand cut free of its `$`, wearing a whole
-        # line's shape. The slice must begin at the next full line.
-        log = TMP / "trace-midline.log"
-        log.write_text("00001000 6100 0234                bsr.w #$0234 == $")
-        tracer = Traced(log)
-        with exectrace.Window(tracer) as window:
-            with open(log, "a") as handle:
-                handle.write("00dead00 (T)\n"
-                             "0000cafe 4e71                     nop\n")
-            seen = window.addresses()
-        assert 0xDEAD00 not in seen, sorted(hex(a) for a in seen)
-        assert seen == {0xCAFE}, sorted(hex(a) for a in seen)
 
         class Quiet(hatari.Emulator):
             def send(self, *lines):

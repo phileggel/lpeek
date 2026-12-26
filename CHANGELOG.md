@@ -17,7 +17,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-Nothing a consumer must act on.
+- **`exectrace.py` is gone.** Act, if a script of yours imports it: `capture_code` of
+  [hatarigato](https://github.com/phileggel/hatarigato) gives the addresses that ran, in a
+  session or from a Lua script. To keep the script as it is, copy `exectrace.py` from
+  v0.2.0 beside your own tools before you take this version, and import it from there.
 
 ## v0.2.0 — 2026-12-26
 

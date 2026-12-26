@@ -19,11 +19,6 @@ Measured on 2.4.1 and 2.6.1, TOS 1.04 and EmuTOS 1.4 — identical in all
 four. The version is not the variable; this asserts that, so the day it
 stops being true something says so.
 
-It also asserts `exectrace.PC` parses this build's cpu_disasm output. The
-format is the emulator's to choose and has differed across builds, so the
-smoke suite's canned log can only prove the shapes already known — a real
-trace is what says the current build still emits one of them.
-
 Needs a TOS image, which this repository cannot ship: its owner provides
 one, and `--tos` or $TOS is how it gets here. That is also
 why the smoke suite skips this rather than running it.
@@ -38,7 +33,6 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import exectrace  # noqa: E402
 import hatari  # noqa: E402
 import memory  # noqa: E402
 
@@ -127,20 +121,6 @@ def observe(mode, tos, scratch, boot):
             raise SystemExit(
                 f"{mode}: the machine was not running before anything was "
                 f"asked of it ({free:.1f}/s) — boot time too short?")
-
-        # The trace line format is this build's to choose, and only a real
-        # emulator can vouch that exectrace.PC still reads it: the smoke
-        # suite's canned log proves the regex against the formats already
-        # known, never against the one the next build emits.
-        with exectrace.Window(emu) as window:
-            time.sleep(0.5)
-        pcs = window.addresses()
-        print(f"  {mode:<9} cpu_disasm PCs        {len(pcs):7d}")
-        if not pcs:
-            raise SystemExit(
-                f"{mode}: trace cpu_disasm produced no PC exectrace.PC "
-                "can read — this build's line format is one it does not "
-                "know")
 
         # A debugger command, and no `c`. PLAYBOOK says nothing advances.
         emu.debug("r")

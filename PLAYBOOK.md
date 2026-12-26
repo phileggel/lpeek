@@ -222,16 +222,8 @@ routine is cited, and a line under the citation still departs from it.
   record's zeroed fields; >64-arg debugger writes silently drop, chunk at
   32),
   keypress, disk insert, `grab_frame` (.idx = 64000 indices + palette),
-  savebin, symbols/tracing. Execution coverage is `exectrace.py`: the
-  profiler *enables* over the FIFO but cannot be *read back* over it — a
-  `profile save` sent that way reports "0 (of active 0)" and writes a
-  well-formed header with an empty body, which reads as
-  measured-and-clean rather than as a failure. Any `hatari-debug` command
-  also discards what has been collected so far, keypress, shortcut and
-  option commands do not, and whether that is what the read reports is
-  undetermined. A breakpoint carrying its own `:file` does
-  record — its disassembly goes to Hatari's stdout, and the file it saves
-  holds only the header and gap markers.
+  savebin, symbols/tracing. Execution coverage is hatarigato's
+  `capture_code`: the ranges of addresses that ran over a number of frames.
 - `memory.py` — dump/peek with the savebin race handled.
 - `framediff.py` — indexed-frame diff with text-row summaries.
 - Hatari's own AVI recorder (fifo `hatari-shortcut recanim`) captures
