@@ -54,8 +54,9 @@ Only those a finding calls for.
 - **A ROM image**: [EmuTOS](https://emutos.sourceforge.io/) is free, and is
   downloaded on a yes. A ROM of the Atari's own system is never downloaded: the owner
   provides the one they have a right to.
-- **Capstone on another architecture**: `pip install --upgrade --target ~/.local/share/lpeek/pylib capstone==5.0.9`. The
-  plugin's own folder is replaced by each update, so nothing is put there.
+- **Capstone on another architecture**: `pip install --target
+  ~/.local/share/lpeek/pylib capstone==5.0.9`, once that folder is removed where there
+  is one. The plugin's own folder is replaced by each update, so nothing is put there.
 - **The version**: in the project's folder, `claude plugin marketplace add
   phileggel/lpeek@<tag> --scope project`, with the tag of the version that runs, `v` and
   the `version` of `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`. Then

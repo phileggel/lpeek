@@ -43,6 +43,9 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   `GIT_DIR`, `GIT_WORK_TREE` or `GIT_INDEX_FILE` names another.** They read that one, and
   could say that nothing had changed. Act, if you ran one from a hook or a script that sets
   one of these for another repository: run it again.
+- **A Capstone of your own in `~/.local/share/lpeek/pylib` is refused where it is not the
+  version that lpeek carries.** Act, if you have one: the refusal gives the two commands
+  that replace it.
 
 ## v0.2.0 — 2026-12-26
 

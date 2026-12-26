@@ -381,7 +381,10 @@ and installs it, for the next session:
 **On another machine than a Linux x86-64**, Capstone is installed in a folder of the
 user's, where an update of the plugin leaves it, at the version of the copy in `pylib/`:
 
-    pip install --upgrade --target ~/.local/share/lpeek/pylib capstone==5.0.9
+    pip install --target ~/.local/share/lpeek/pylib capstone==5.0.9
+
+A copy of another version there is refused. Remove the folder before a copy takes
+the place of another: pip leaves the old one, and records it as the new.
 
 ### Leave a mounted copy
 
@@ -454,10 +457,9 @@ quietly passing.
 ## Vendored capstone
 
 `pylib/` holds the capstone build `m68dis.py` imports, committed rather than
-ignored so a fresh clone can disassemble. It is a Linux x86-64 build: on
-another architecture, replace `pylib/capstone/lib/libcapstone.so` (or `pip
-install --upgrade --target pylib capstone`: without `--upgrade`, pip leaves
-the folder that is there). The rest of the tools do not need it.
+ignored so a fresh clone can disassemble. It is a Linux x86-64 build, and
+*Run the instruments* says what another machine does. `ostraps.py`, `reach.py`,
+`citeaddr.py`, `uncited.py` and `citecheck.py --disasm` import it too.
 
 ## Credits
 
