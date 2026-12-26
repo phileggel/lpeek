@@ -17,7 +17,11 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-Nothing a consumer must act on.
+- **`citecheck` and `invented` exit 0 for a campaign that declares it has no port yet.**
+  Act, if your commit hook looks for the port's folder before it calls one of them: put
+  `"no_port_yet": true` in `re/project.json`, with `rule_paths` naming where the port will
+  be, and call the tool directly. Both refuse once an entry of `rule_paths` exists, until
+  you remove the key; a port put anywhere else is not seen. A campaign that has a port does nothing.
 
 ## v0.3.0 — 2026-12-26
 

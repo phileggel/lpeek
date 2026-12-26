@@ -84,6 +84,7 @@ the failure this repository exists to prevent.
 |---|---|---|
 | `rule_paths` | `citecheck.py`, `invented.py` | **required.** The files that carry ported game rules, in any language. A trailing `/` is a directory and covers everything under it; anything else is one file, matched as a path segment and not a string prefix |
 | `comment_sources` | `commentlint.py` | **required.** `[glob, [comment prefixes]]` pairs |
+| `no_port_yet` | `citecheck.py`, `invented.py` | **optional.** `true` while the binary is read and no port exists: both say so and exit 0, and `--record` refuses. `rule_paths` names where the port will be, and both refuse once one of its entries exists, until the key is removed. A port put anywhere else is not seen: correct `rule_paths` first |
 | `untraced_markers` | `citecheck.py`, `invented.py` | **optional.** Tokens that mean *deliberately untraced*, added to the built-in `INVENTED:`. A token is found only as a word of its own, with no letter or digit before it, underscores aside: `PORT:` is in neither `VIEWPORT:` nor `VIEW_PORT:` |
 | `citeaddr_anchors` | `citeaddr.py` | **required by it alone.** `[asm-path, regex]` pairs; the regex matches an address-marked line, naming the address in `(?P<addr>...)` and, where the line itself emits bytes, the payload in `(?P<bytes>...)` |
 | `citeaddr_paths` | `citeaddr.py` | **required by it alone.** Every file whose text claims an address. Under a folder, a file git ignores is not read. A file named here is read whatever git says, and so is a folder an ignore pattern names itself (`shots/`, not `shots/*`) |
@@ -105,7 +106,8 @@ its empty case is one that runs, rather than one untested by construction. Absen
 malformed is still a refusal.
 
 **At least one `rule_paths` entry must exist under the campaign root**,
-or `citecheck` and `invented` refuse. One condition catches a wrong root, a
+or `citecheck` and `invented` refuse, unless `no_port_yet` is declared, and
+then they print the root and the paths they looked for. One condition catches a wrong root, a
 stale config and a typo alike — and without it all three print `no changed
 rule lines` or a count of 0, which is what a clean tree prints.
 

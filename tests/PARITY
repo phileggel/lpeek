@@ -4,6 +4,8 @@
 --record refuses an unreadable ledger (flat)
 --record refuses an unreadable ledger (nested)
 --record refuses an unreadable ledger (plugin)
+--record refuses under the declaration, with a port
+--record refuses under the declaration, without a port
 --record refuses with no map to check against
 --record with no rev refuses
 ...$00040020 with its caller and its own size
@@ -101,6 +103,7 @@
 ...and citecheck.py has something to say (flat)
 ...and citecheck.py has something to say (nested)
 ...and citecheck.py has something to say (plugin)
+...and citecheck.py names the root and the paths
 ...and clr as a write
 ...and commentlint names the pinned one
 ...and commentlint refuses the same seed, asm decoded and all
@@ -136,6 +139,7 @@
 ...and in a commit, read at that commit (plugin)
 ...and invented names the pinned one
 ...and invented says how to install it
+...and invented.py names the root and the paths
 ...and is not named again as data
 ...and it finds no title then, rather than every line
 ...and its bytes are counted once
@@ -865,6 +869,20 @@ citecheck still reports over an unusable comment_sources (plugin)
 citecheck.py reads its campaign, whatever GIT_DIR names (flat)
 citecheck.py reads its campaign, whatever GIT_DIR names (nested)
 citecheck.py reads its campaign, whatever GIT_DIR names (plugin)
+citecheck.py refuses a declaration beside a port
+citecheck.py refuses a declaration over a file
+citecheck.py refuses a declaration over a path from the root
+citecheck.py refuses a declaration over a path with a space
+citecheck.py refuses a declaration over a pattern
+citecheck.py refuses a declaration over a pattern of a shell
+citecheck.py refuses a declaration over the seed's paths
+citecheck.py refuses a declaration that is a word
+citecheck.py refuses a declaration that says false
+citecheck.py refuses a declaration with no path
+citecheck.py refuses a folder that it cannot read
+citecheck.py refuses no port and no declaration
+citecheck.py says that there is no port, where declared
+citecheck.py sees a port below the top of git
 classing one entry leaves the others listed
 comment_sources as a string refuses
 commentlint --record lands beside it
@@ -939,6 +957,20 @@ invented refuses an unedited seed (flat)
 invented refuses an unedited seed (nested)
 invented refuses an unedited seed (plugin)
 invented totals them
+invented.py refuses a declaration beside a port
+invented.py refuses a declaration over a file
+invented.py refuses a declaration over a path from the root
+invented.py refuses a declaration over a path with a space
+invented.py refuses a declaration over a pattern
+invented.py refuses a declaration over a pattern of a shell
+invented.py refuses a declaration over the seed's paths
+invented.py refuses a declaration that is a word
+invented.py refuses a declaration that says false
+invented.py refuses a declaration with no path
+invented.py refuses a folder that it cannot read
+invented.py refuses no port and no declaration
+invented.py says that there is no port, where declared
+invented.py sees a port below the top of git
 m68dis --at derives the offset from the load address
 m68dis --at names the image it resolved
 m68dis --at reads the manifest's image (flat)

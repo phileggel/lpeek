@@ -586,6 +586,48 @@ def check_rule_paths(top):
     )
 
 
+# An entry that no file could ever match, so that a port could arrive unseen:
+# from another root, a pattern, a slip of the space bar, or the seed's own.
+NOWHERE = re.compile(r"^$|^[\s/]|\s$|[*?\[{\\]|REPLACE-ME")
+
+
+def no_port_yet():
+    """Say that there is no port, where the campaign declares it: whether it
+    did.
+
+    The declaration is refused where an entry of `rule_paths` exists, under
+    the campaign's root or git's, which `citecheck` reads them from, and
+    where that cannot be established: it would hide a port.
+    """
+    if not state.optional("no_port_yet", bool):
+        return False
+    entries = rule_paths()
+    bad = [e for e in entries if NOWHERE.search(e)]
+    if bad or not entries:
+        raise SystemExit(
+            "'no_port_yet' needs rule_paths to say where the port will be, "
+            f"and it holds {bad[0] if bad else 'nothing'!r}.\n"
+            "  Without it, nothing here would see the port arrive.")
+    for root in {state.root(), Path(gitscope.toplevel())}:
+        for entry in entries:
+            try:
+                (root / entry).stat()
+            except (FileNotFoundError, NotADirectoryError):
+                # A file where the entry says a folder is there all the same.
+                if not (root / entry.rstrip("/")).is_file():
+                    continue
+            except OSError as why:
+                raise SystemExit(f"cannot tell whether the port is there:\n"
+                                 f"  {why}")
+            raise SystemExit(
+                f"the port is there: {entry} exists under {root}.\n"
+                "  Remove 'no_port_yet' from the campaign's project.json.")
+    print(f"no port yet, as the campaign declares: nothing was checked.\n"
+          f"  None of these exists under {state.root()}: "
+          f"{', '.join(entries)}")
+    return True
+
+
 def _map_address_space():
     """Every range a cited address may fall in, or None when nothing maps one.
 
@@ -1140,7 +1182,12 @@ def main():
     # Read off before the positional, which is a rev.
     disasm = "--disasm" in args
     args = [a for a in args if a != "--disasm"]
-    if args and args[0] == "--record":
+    recording = bool(args) and args[0] == "--record"
+    if no_port_yet():
+        if recording:
+            raise SystemExit("--record: nothing was recorded.")
+        return
+    if recording:
         record(args[1] if len(args) > 1 else None)
         return
     rev = args[0] if args else None
