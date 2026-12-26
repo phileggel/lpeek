@@ -105,7 +105,7 @@ class Walked(Suite):
 class TestRoutines(Walked):
 
     def test_it_lists_the_routines_nothing_cites_in_either_mount(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             got, out = self.built(mount).tool("uncited.py")
             self.check(f"uncited lists exactly the routines nothing cites "
                        f"({mount})",
@@ -363,7 +363,7 @@ class TestVariables(Walked):
                       if "  stored at " in line)
 
     def test_it_lists_the_variables_nothing_cites_in_either_mount(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             got, out = self.stored(mount=mount)
             self.check(f"uncited lists exactly the variables nothing cites "
                        f"({mount})",
@@ -560,7 +560,7 @@ class TestRunsAndClasses(Walked):
             for word in (" bytes ", " stored at ", " instructions, "))
 
     def test_the_four_things_nothing_cites_in_either_mount(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             got, out = self.whole("--run", "5", mount=mount)
             self.check(f"uncited lists the routine, the two variables and "
                        f"the run, and nothing else ({mount})",
@@ -636,7 +636,7 @@ class TestRunsAndClasses(Walked):
                        else f"OTHERWISE: {out}", 0 if got.returncode else 1)
 
     def test_a_classed_entry_disappears_in_either_mount(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             got, out = self.whole("--run", "5", mount=mount, classes={
                 "routines": {"$4001A": "dead: nothing the walk met calls "
                                        "it but the entry"},
@@ -902,7 +902,7 @@ class TestRegisterValues(Walked):
         return camp.tool("uncited.py")
 
     def test_it_lists_the_routine_and_not_the_slot(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             got, out = self.table(mount, register_values={"a5": "$40040"})
             self.check(f"uncited lists the routines behind a table ({mount})",
                        "LISTED $00040020 $00040028 $0004002C $00040030 END",

@@ -321,6 +321,28 @@ makes a file copyable between campaigns; `path()` answers anything, and
 in `gates/` and the suite under `tests/`. They are not instruments and
 have no entry above; `docs/agentic-setup.md` says what each is for.
 
+### Run from the plugin
+
+The folder of the installed plugin holds the same files, and a campaign needs no other
+copy: an instrument run from there reads the campaign that holds the working directory,
+the folder whose `re/` has a `project.json`, or any folder below it. One that
+needs a campaign refuses outside of it. In a script, a git hook or a terminal, this gives the folder:
+
+    export LPEEK=$(claude plugin list --json | python3 -c '
+    import json, os, sys
+    print(*[p["installPath"] for p in json.load(sys.stdin)
+            if p["id"] == "lpeek@lpeek" and p.get("projectPath") == os.getcwd()])')
+    python3 "$LPEEK/citecheck.py"
+
+It is run from the campaign's folder, and is empty where the plugin is not installed for
+it: the command after it then fails, and must not be skipped.
+
+A campaign's own Python puts that folder on `sys.path` and imports any of the
+instruments by its name, with `capstone` from `ostraps`:
+
+    sys.path.insert(0, os.environ["LPEEK"])
+    from ostraps import capstone, stream
+
 ## Starting a campaign
 
 `/lpeek:init` proposes each step. `templates/` seeds a campaign with a

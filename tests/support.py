@@ -124,7 +124,8 @@ class Suite(unittest.TestCase):
 
     def campaign(self, mount="flat", project=None, images=None,
                  verified="{}", git=True):
-        """A throwaway campaign in one of the two documented mounts.
+        """A throwaway campaign in one of the two documented mounts, or with
+        none.
 
         `flat` is `<campaign>/toolkit/` and `nested` is
         `<campaign>/re/toolkit/`. The second is the one that catches path
@@ -132,11 +133,16 @@ class Suite(unittest.TestCase):
         *subdirectory* of the git top level, so anything derived from
         `__file__` locates the campaign and not the repository.
 
+        `plugin` mounts nothing: the instruments stand in a folder of their
+        own, as an installed plugin's do, and find the campaign from the
+        working directory.
+
         A change touching git, paths or the filesystem is not finished
-        until it has run in both.
+        until it has run in all three.
         """
         root = self.tmp()
-        kit = root / ("re/toolkit" if mount == "nested" else "toolkit")
+        kit = {"flat": root / "toolkit", "nested": root / "re/toolkit",
+               "plugin": self.tmp() / "lpeek/0.0.0"}[mount]
         kit.mkdir(parents=True)
         for f in KIT.glob("*.py"):
             shutil.copy(str(f), str(kit))

@@ -40,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gitscope  # noqa: E402
+import state  # noqa: E402
 from placeholders import report  # noqa: E402
 
 # vasm, unless the campaign names another. The Motorola-syntax 68k build is
@@ -144,6 +145,11 @@ def main(argv):
         print(__doc__)
         return 2
     listing = Path(argv[1])
+    if state.INSIDE is None:
+        raise SystemExit(state.nowhere())
+    if state.AROUND and state.AROUND not in listing.resolve().parents:
+        raise SystemExit(f"{listing} is not in {state.AROUND}, the campaign "
+                         "that holds the working directory.")
 
     # Each of these is apparatus a campaign may not have yet, and each says
     # so by name. Reported rather than assumed: a run that prints nothing

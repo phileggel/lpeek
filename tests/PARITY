@@ -3,6 +3,7 @@
 --record refuses a ledger it cannot read
 --record refuses an unreadable ledger (flat)
 --record refuses an unreadable ledger (nested)
+--record refuses an unreadable ledger (plugin)
 --record refuses with no map to check against
 --record with no rev refuses
 ...$00040020 with its caller and its own size
@@ -63,6 +64,7 @@
 ...and an unreadable template names itself
 ...and appears beside real findings (flat)
 ...and appears beside real findings (nested)
+...and appears beside real findings (plugin)
 ...and at an odd last byte
 ...and banked nothing
 ...and banked the real ones
@@ -70,6 +72,7 @@
 ...and bytes behind a marked dc.b are not judged
 ...and calls a glob that matches nothing stale (flat)
 ...and calls a glob that matches nothing stale (nested)
+...and calls a glob that matches nothing stale (plugin)
 ...and clr as a write
 ...and commentlint refuses the same seed, asm decoded and all
 ...and commits nothing
@@ -91,6 +94,7 @@
 ...and how many such operands the walk met, by register
 ...and in a commit, read at that commit (flat)
 ...and in a commit, read at that commit (nested)
+...and in a commit, read at that commit (plugin)
 ...and it finds no title then, rather than every line
 ...and its bytes are counted once
 ...and its subject carries a scope the convention allows
@@ -99,6 +103,7 @@
 ...and leaves the committed line alone
 ...and left it alone (flat)
 ...and left it alone (nested)
+...and left it alone (plugin)
 ...and lists no variable through another
 ...and m68dis agrees behind a form only a 68020 has
 ...and m68dis agrees behind a line-A call
@@ -110,6 +115,7 @@
 ...and names the categories never swept at all
 ...and names the comment source it did not read (flat)
 ...and names the comment source it did not read (nested)
+...and names the comment source it did not read (plugin)
 ...and names the dc.b line the rule declines
 ...and names the instruction it lands inside
 ...and names the registers the negative is over
@@ -119,6 +125,7 @@
 ...and no tag yet
 ...and not at all when another spelling of it was read
 ...and not those through the base
+...and nothing is written
 ...and one bad image in a list writes nothing at all
 ...and one instruction that does both is both
 ...and one sector is unrecovered inside the filesystem
@@ -147,8 +154,10 @@
 ...and runs when one glob matches, empty siblings and all
 ...and says how many it did not read (flat)
 ...and says how many it did not read (nested)
+...and says how many it did not read (plugin)
 ...and says how many it left out (flat)
 ...and says how many it left out (nested)
+...and says how many it left out (plugin)
 ...and says it could not ask git
 ...and says nothing about one that took
 ...and says nothing of it for two .idx
@@ -164,6 +173,7 @@
 ...and says so, after nothing
 ...and says the sources are not known (flat)
 ...and says the sources are not known (nested)
+...and says the sources are not known (plugin)
 ...and says the stride rather than a solid span
 ...and says which left the images
 ...and says which line
@@ -191,6 +201,7 @@
 ...and the unit follows the extension whatever its case
 ...and the verdict counts what was classed (flat)
 ...and the verdict counts what was classed (nested)
+...and the verdict counts what was classed (plugin)
 ...and the verdict says the length it looked for
 ...and the version in the plugin's manifest
 ...and the zero is still honest
@@ -214,6 +225,7 @@
 ...beside it, in 6700 0010
 ...by kind (flat)
 ...by kind (nested)
+...by kind (plugin)
 ...counted apart from the other places it stopped
 ...counting both
 ...even beside a found reference
@@ -221,6 +233,7 @@
 ...in the last instruction too
 ...naming the glob rather than blaming the shape (flat)
 ...naming the glob rather than blaming the shape (nested)
+...naming the glob rather than blaming the shape (plugin)
 ...naming the register
 ...nor one after a digit
 ...nor the last ones under a short address
@@ -253,6 +266,7 @@
 ...with unreadable sectors past its end named separately
 ...without naming a file in neither list (flat)
 ...without naming a file in neither list (nested)
+...without naming a file in neither list (plugin)
 ...without taking the flag for a path
 Quality runs the hook, on a pull request and on main
 Quality with a hook step that may fail is caught
@@ -266,6 +280,7 @@ Quality with a step of its own is caught
 Quality with another name is caught
 Quality with no hook step is caught
 Quality with triggers that sit under another key is caught
+RE_STATE alone does not say which tree the plugin reads
 RE_STATE is honoured where re/ holds a state file
 a PC-relative displacement past a register mask resolves
 a blank untraced marker refuses rather than marking every line
@@ -275,6 +290,7 @@ a byte that two slots share is counted once
 a byte two routines hold is one byte of the image
 a byte walked twice is counted once
 a campaign driver imports the toolkit as a package
+a campaign's tool imports from the plugin's folder
 a citation does not reach past its own block
 a citation inside an instruction ends the run before it and starts one after
 a citation of a slot cites the routine behind it
@@ -287,10 +303,12 @@ a dash after a word is not a sign
 a dash between two displacements is not the sign of the second
 a declared untraced marker is honoured (flat)
 a declared untraced marker is honoured (nested)
+a declared untraced marker is honoured (plugin)
 a displacement cited as its sixteen bits is the same variable
 a displacement off the base register cites no address
 a failing git read refuses (flat)
 a failing git read refuses (nested)
+a failing git read refuses (plugin)
 a failing git read refuses rather than reporting clean
 a fall into a routine is one of its callers
 a fully dumped map says nothing
@@ -300,10 +318,14 @@ a manifest naming an absent image refuses
 a marker inside a longer word does not mark the line
 a missing key is a refusal naming the key
 a missing ledger is a first day, not a fault
+a mount answers from a working directory that is gone
+a mount reads its own campaign from any folder
+a mount with no re/ reads its own campaign
 a non-ASCII, spaced name keeps its own citation
 a number marked as a value cites no routine
 a report refuses a ledger it cannot read
 a report with no map says it could not check
+a repository inside a campaign is not read as it
 a resolved register reports what it checked
 a routine named outside rule_paths is listed
 a routine takes nothing from the image after its own
@@ -312,6 +334,7 @@ a routine that jumps into another's body is the one listed
 a rule path is a segment, not a string prefix
 a rule path matching nothing refuses (flat)
 a rule path matching nothing refuses (nested)
+a rule path matching nothing refuses (plugin)
 a rule path matching nothing under the root refuses
 a rule_paths entry that is not a string refuses
 a run ends at another routine's instruction even inside one of its own
@@ -335,6 +358,7 @@ an address classed as a routine does not class the variable there
 an address inside an instruction cites its routine, whatever starts before it
 an entry classed in uncited.json is not listed (flat)
 an entry classed in uncited.json is not listed (nested)
+an entry classed in uncited.json is not listed (plugin)
 an entry point that is a slot is the routine behind it
 an exported constant is not an export statement
 an indexed operand is counted
@@ -353,6 +377,7 @@ asmbuild names a size mismatch as a size mismatch
 asmbuild names an original the tree does not hold
 asmbuild names where a differing module first differs
 asmbuild passes on what the assembler said
+asmbuild refuses a listing outside the campaign
 asmbuild refuses a module list line naming no path
 asmbuild refuses a module name holding a path
 asmbuild refuses a module name that is a path
@@ -362,6 +387,7 @@ asmbuild refuses an absolute path
 asmbuild refuses without a module list
 asmbuild reports a matching module (flat mount)
 asmbuild reports a matching module (nested mount)
+asmbuild reports a matching module (plugin mount)
 asmbuild resolves each original against the repository root
 asmbuild skips green with no assembler
 asmbuild skips green with no module list
@@ -418,11 +444,13 @@ citeaddr counts once a file two entries left out
 citeaddr does not count as left out a file it read
 citeaddr does not read a file git ignores (flat)
 citeaddr does not read a file git ignores (nested)
+citeaddr does not read a file git ignores (plugin)
 citeaddr does not read an ignored file through a linked folder
 citeaddr flags a citation inside an instruction
 citeaddr gives git's own reason when git cannot answer
 citeaddr judges a citation (flat)
 citeaddr judges a citation (nested)
+citeaddr judges a citation (plugin)
 citeaddr leaves out an ignored file whatever its name
 citeaddr names a folder whose name is not UTF-8
 citeaddr names a span no image covers
@@ -433,22 +461,30 @@ citeaddr reads an ignored file that is named outright
 citeaddr reads an ignored folder listed under a listed folder
 citeaddr reads an ignored folder that is named outright (flat)
 citeaddr reads an ignored folder that is named outright (nested)
+citeaddr reads an ignored folder that is named outright (plugin)
 citeaddr reads every file where git is not installed
 citeaddr reads every file where there is no repository
 citeaddr reads the same files with GIT_DIR in the environment (flat)
 citeaddr reads the same files with GIT_DIR in the environment (nested)
+citeaddr reads the same files with GIT_DIR in the environment (plugin)
 citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (flat)
 citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (plugin)
 citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (flat)
 citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (plugin)
 citeaddr reads the same files with GIT_INDEX_FILE in the environment (flat)
 citeaddr reads the same files with GIT_INDEX_FILE in the environment (nested)
+citeaddr reads the same files with GIT_INDEX_FILE in the environment (plugin)
 citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (flat)
 citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (plugin)
 citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (flat)
 citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (plugin)
 citeaddr reads the same files with GIT_WORK_TREE in the environment (flat)
 citeaddr reads the same files with GIT_WORK_TREE in the environment (nested)
+citeaddr reads the same files with GIT_WORK_TREE in the environment (plugin)
 citeaddr refuses a pattern that matches no anchor
 citeaddr refuses a payload it cannot count
 citeaddr refuses a target that is not there
@@ -459,6 +495,7 @@ citeaddr's default summary states the verdict alone
 citecheck --disasm reads the instruction at a cited address
 citecheck --disasm reads the same image (flat)
 citecheck --disasm reads the same image (nested)
+citecheck --disasm reads the same image (plugin)
 citecheck --record banks an address
 citecheck --record banks the address and not the value
 citecheck and citeaddr spell the value escape alike
@@ -501,11 +538,14 @@ citecheck sees an untracked file
 citecheck sees an untracked file from the re/ mount
 citecheck skips a line added deep in a test module (flat)
 citecheck skips a line added deep in a test module (nested)
+citecheck skips a line added deep in a test module (plugin)
 citecheck still cites an address marked citeaddr:mid
 citecheck still reports no rule lines (flat)
 citecheck still reports no rule lines (nested)
+citecheck still reports no rule lines (plugin)
 citecheck still reports over an unusable comment_sources (flat)
 citecheck still reports over an unusable comment_sources (nested)
+citecheck still reports over an unusable comment_sources (plugin)
 classing one entry leaves the others listed
 comment_sources as a string refuses
 commentlint --record lands beside it
@@ -562,19 +602,23 @@ import xrefs
 instructions that share bytes are one run
 invented counts what the campaign holds (flat)
 invented counts what the campaign holds (nested)
+invented counts what the campaign holds (plugin)
 invented does not count a marker inside a longer word
 invented lists the untraced line
 invented names a file it could not read as text
 invented reads the same vocabulary citecheck does
 invented refuses a stale rule_paths (flat)
 invented refuses a stale rule_paths (nested)
+invented refuses a stale rule_paths (plugin)
 invented refuses an unedited seed (flat)
 invented refuses an unedited seed (nested)
+invented refuses an unedited seed (plugin)
 invented totals them
 m68dis --at derives the offset from the load address
 m68dis --at names the image it resolved
 m68dis --at reads the manifest's image (flat)
 m68dis --at reads the manifest's image (nested)
+m68dis --at reads the manifest's image (plugin)
 m68dis --at takes --symbols
 m68dis --symbols leaves 2039 0001 2000 plain
 m68dis --symbols leaves 207C 0001 2000 plain
@@ -702,6 +746,8 @@ the d16(An) tables cover every form capstone knows
 the failing-git shim is the git that runs
 the hook Quality runs is in the repository
 the ledger lands in the campaign's re/
+the plugin finds the campaign from its re
+the plugin finds the campaign from its src/deep
 the real citation survives beside a deletion
 the root shim fails only rev-parse
 the seed config refuses until a campaign edits it
@@ -725,12 +771,16 @@ uncited gives a run its length and its routine
 uncited gives a variable its store and read sites
 uncited lists exactly the routines nothing cites (flat)
 uncited lists exactly the routines nothing cites (nested)
+uncited lists exactly the routines nothing cites (plugin)
 uncited lists exactly the variables nothing cites (flat)
 uncited lists exactly the variables nothing cites (nested)
+uncited lists exactly the variables nothing cites (plugin)
 uncited lists the routine, the two variables and the run, and nothing else (flat)
 uncited lists the routine, the two variables and the run, and nothing else (nested)
+uncited lists the routine, the two variables and the run, and nothing else (plugin)
 uncited lists the routines behind a table (flat)
 uncited lists the routines behind a table (nested)
+uncited lists the routines behind a table (plugin)
 uncited names a classed entry it does not list
 uncited names each place the walk stopped, and no other
 uncited reads an absolute short and a 24-bit long as one address, and a jump to a routine as a call
@@ -778,6 +828,17 @@ untraced_markers written as a scalar refuses
 what carries a rule is a question about the language
 with no --run a short run is not listed
 with no base_register uncited lists the absolute variables alone
+with no campaign, asmbuild.py none.txt refuses
+with no campaign, citeaddr.py refuses
+with no campaign, citecheck.py --record HEAD refuses
+with no campaign, citecheck.py refuses
+with no campaign, commentlint.py --record refuses
+with no campaign, commentlint.py refuses
+with no campaign, invented.py refuses
+with no campaign, m68dis.py --at $1000 refuses
+with no campaign, ostraps.py refuses
+with no campaign, uncited.py refuses
+with no campaign, xrefs.py $1000 refuses
 with two base registers each citation goes to its own
 xrefs counts a .w-only register as unswept
 xrefs counts d16(An) it cannot resolve
@@ -797,6 +858,7 @@ xrefs resolves a d16(An) variable, not just dispatch
 xrefs resolves d16(An) from a supplied base
 xrefs scans the manifest's image (flat)
 xrefs scans the manifest's image (nested)
+xrefs scans the manifest's image (plugin)
 xrefs sees a .w covering an odd interior byte
 xrefs sees a PC-relative operand that is not a call
 xrefs sees a backward jsr d16(pc)

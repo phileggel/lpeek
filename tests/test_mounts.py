@@ -13,11 +13,12 @@ Building any of this in one mount only proves the easy half.
 
 import os
 import shutil
+import sys
 import unittest
 
-from support import KIT, Suite, python
+from support import KIT, Suite, python, run
 
-MOUNTS = ("flat", "nested")
+MOUNTS = ("flat", "nested", "plugin")
 FAILING_GIT = ("#!/bin/sh\n"
                'echo "fatal: simulated git failure" >&2\nexit 128\n')
 
@@ -59,6 +60,123 @@ class TestBareCheckout(Suite):
                            "import state; print(state.DIR, state.FOUND)")
         self.check("toolkit under re/ resolves on day one",
                    f"{root / 're'} True", got.stdout + got.stderr,
+                   got.returncode)
+
+
+class TestThePlugin(Suite):
+    """The instruments of the installed plugin, which stand in no campaign.
+
+    `MOUNTS` runs them through what the mounts are run through. Here is what
+    is theirs alone: which folder counts, and what happens with none.
+    """
+
+    # Each instrument that needs a campaign, with what makes it ask for one.
+    ASKS = (("citecheck.py",), ("citecheck.py", "--record", "HEAD"),
+            ("citeaddr.py",), ("commentlint.py",), ("commentlint.py", "--record"),
+            ("invented.py",), ("uncited.py",), ("xrefs.py", "$1000"),
+            ("ostraps.py",), ("m68dis.py", "--at", "$1000"),
+            ("asmbuild.py", "none.txt"))
+
+    def built(self):
+        camp = self.campaign(
+            mount="plugin", project='{"rule_paths": ["src/"]}\n',
+            images='{"images": ["a.bin@0x1000"]}\n')
+        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        camp.write("src/deep/a.py", "x = 1  # INVENTED: a stand-in\n")
+        return camp
+
+    def count(self, camp, cwd):
+        got = python(camp.kit / "invented.py", "--count", cwd=cwd)
+        return got, got.stdout + got.stderr
+
+    def test_from_a_folder_below(self):
+        camp = self.built()
+        for below in ("src/deep", "re"):
+            got, out = self.count(camp, camp.root / below)
+            self.check(f"the plugin finds the campaign from its {below}",
+                       "1 untraced behaviour ", out, got.returncode)
+
+    def test_a_campaign_imports_from_the_plugin(self):
+        camp = self.built()
+        camp.write("re/tools/own.py",
+                   f"import sys\nsys.path.insert(0, {str(camp.kit)!r})\n"
+                   "from ostraps import capstone, stream\n"
+                   "import xrefs\n"
+                   "print(xrefs.MANIFEST, capstone.__name__, stream.__name__)")
+        got = python("re/tools/own.py", cwd=camp.root)
+        self.check("a campaign's tool imports from the plugin's folder",
+                   f"{camp.state / 'images.json'} capstone stream",
+                   got.stdout + got.stderr, got.returncode)
+
+    def test_with_no_campaign_each_refuses_and_writes_nothing(self):
+        camp = self.built()
+        away = self.tmp()
+        run("git", "init", "-q", away)
+        (away / "re").mkdir()
+        before = sorted(away.rglob("*.*")) + sorted(camp.kit.glob("*.json"))
+        for name, *args in self.ASKS:
+            got = python(camp.kit / name, *args, cwd=away)
+            self.check(f"with no campaign, {' '.join([name, *args])} refuses",
+                       "no campaign found from", got.stdout + got.stderr,
+                       0 if got.returncode else 1)
+        after = sorted(away.rglob("*.*")) + sorted(camp.kit.glob("*.json"))
+        self.check("...and nothing is written", "NOTHING-WRITTEN",
+                   "NOTHING-WRITTEN" if before == after else f"{after}")
+
+    def test_a_state_given_apart_does_not_give_the_tree(self):
+        camp = self.built()
+        env = dict(os.environ, RE_STATE=str(camp.state))
+        got = python(camp.kit / "invented.py", "--count", cwd=self.tmp(),
+                     env=env)
+        self.check("RE_STATE alone does not say which tree the plugin reads",
+                   "no campaign found from", got.stdout + got.stderr,
+                   0 if got.returncode else 1)
+
+    def test_a_listing_of_another_campaign_is_refused(self):
+        here, other = self.built(), self.built()
+        listing = other.write("asm/modules.txt", "m a.bin\n")
+        _, out = here.tool("asmbuild.py", listing)
+        self.check("asmbuild refuses a listing outside the campaign",
+                   f"is not in {here.root}", out)
+
+    def test_a_project_inside_a_campaigns_folder_is_not_it(self):
+        camp = self.built()
+        inner = camp.root / "other"
+        run("git", "init", "-q", inner)
+        got, out = self.count(camp, inner)
+        self.check("a repository inside a campaign is not read as it",
+                   "no campaign found from", out, 0 if got.returncode else 1)
+
+    def test_a_mount_whose_state_is_apart_is_still_a_mount(self):
+        """`<campaign>/toolkit/` with no `re/`: `RE_STATE` says where the
+        state is, and the campaign is still the folder around the mount."""
+        here, camp = self.built(), self.campaign(
+            project='{"rule_paths": ["src/"]}\n')
+        camp.write("src/b.py", "y = 2  # INVENTED: b\nz = 3  # INVENTED: b\n")
+        camp.state.rename(camp.root / "state")
+        got = python(camp.kit / "invented.py", "--count", cwd=here.root,
+                     env=dict(os.environ, RE_STATE=str(camp.root / "state")))
+        self.check("a mount with no re/ reads its own campaign",
+                   "2 untraced behaviours", got.stdout + got.stderr,
+                   got.returncode)
+
+    def test_a_mount_answers_from_a_folder_that_is_gone(self):
+        camp = self.campaign(project='{"rule_paths": ["src/"]}\n')
+        camp.write("src/b.py", "y = 2\n")
+        got = run("sh", "-c", 'mkdir "$1" && cd "$1" && rmdir "$1" && '
+                  'exec "$2" "$3" --count', "sh", self.tmp() / "gone",
+                  sys.executable, camp.kit / "invented.py")
+        self.check("a mount answers from a working directory that is gone",
+                   "0 untraced behaviour", got.stdout + got.stderr,
+                   got.returncode)
+
+    def test_a_mount_does_not_ask_the_working_directory(self):
+        here, mounted = self.built(), self.campaign(
+            project='{"rule_paths": ["src/"]}\n')
+        mounted.write("src/b.py", "y = 2\n")
+        got = python(mounted.kit / "invented.py", "--count", cwd=here.root)
+        self.check("a mount reads its own campaign from any folder",
+                   "0 untraced behaviour", got.stdout + got.stderr,
                    got.returncode)
 
 

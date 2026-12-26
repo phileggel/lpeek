@@ -51,7 +51,7 @@ class Built(Suite):
 
     def campaign_with(self, mount="flat", listing="m  media/m.bin",
                       module=MODULE, image=IMAGE):
-        camp = self.campaign(mount=mount, project=None, images=None,
+        camp = self.campaign(mount=mount, project="{}", images=None,
                              verified=None)
         stub = camp.root / "vasmstub"
         stub.write_text(STUB)
@@ -74,7 +74,7 @@ class Built(Suite):
 class TestItComparesBytes(Built):
 
     def test_a_module_that_matches_reports_its_placeholder_figure(self):
-        for mount in ("flat", "nested"):
+        for mount in ("flat", "nested", "plugin"):
             camp = self.campaign_with(mount=mount)
             got, out = self.build(camp)
             # The whole line, alignment included: a campaign reads its

@@ -1013,6 +1013,7 @@ def record(rev):
             "read at — which the tree is not.\n  Commit first, then "
             "`--record HEAD`."
         )
+    state.require(LEDGER.name)
     # A read may degrade with a caveat; a write may not. The ledger means
     # "a review read this address", so a token no map could check must not
     # enter it. state.py draws the same line between path() and require().

@@ -45,6 +45,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).parent / "pylib"))
 import capstone  # noqa: E402
+import state  # noqa: E402
 from xrefs import MANIFEST, load_images, parse_addr  # noqa: E402
 
 # The OS call tables live in ostraps.py, which is the tool about OS
@@ -109,6 +110,8 @@ def window(args):
             # output becomes citations.
             note = f"; {path.name} @ ${load:05X}, file offset {off:#x}"
             return path, off, args.length or 0x200, target, note
+        if not images and not state.FOUND:
+            raise SystemExit(state.nowhere())
         known = ", ".join(f"{p.name}@${load:05X}" for p, load, _ in images)
         raise SystemExit(
             f"${target:05X} is in none of the images: {known or 'none listed'}\n"

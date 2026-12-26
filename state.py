@@ -12,7 +12,9 @@ it should be asking for visible as an import that is not this one.
 
 The search order also makes this file itself portable. A campaign that
 mounts the toolkit at the root has its state directory beside it; one that
-keeps it under `re/toolkit/` has the state directory as its parent.
+keeps it under `re/toolkit/` has the state directory as its parent. The
+instruments of the installed plugin stand in no campaign, and take the one
+that holds the working directory. A mount never asks the working directory.
 
     RE_STATE=/somewhere python3 toolkit/citecheck.py    # override
 
@@ -37,10 +39,49 @@ _HERE = Path(__file__).resolve().parent
 EVIDENCE = ("project.json", "verified.json", "images.json", "commentlint.json")
 
 
+def _mounted():
+    """Whether these files stand in a campaign, by any of the shapes below.
+
+    A repository around them is one too: `RE_STATE` can hold the state of a
+    campaign that has no `re/`. An installed plugin stands in none.
+    """
+    parent = _HERE.parent
+    return ((parent / "re").is_dir() or parent.name == "re"
+            or (parent / ".git").exists()
+            or any((parent / name).exists() for name in EVIDENCE))
+
+
+def _around():
+    """The campaign that holds the working directory, or None.
+
+    A state file in its `re/` is what shows it: a folder that only happens
+    to be called `re` is no campaign. The search ends at the repository the
+    working directory is in, so that a project standing inside a campaign's
+    folder is refused rather than read as that campaign.
+    """
+    here = Path.cwd()
+    for folder in (here, *here.parents):
+        if any((folder / "re" / name).exists() for name in EVIDENCE):
+            return folder
+        if (folder / ".git").exists():
+            break
+    return None
+
+
+# The campaign the working directory gives, where no mount gives one.
+AROUND = None if _mounted() else _around()
+
+# A folder of the campaign, whose repository is the one to read. None where
+# there is no campaign.
+INSIDE = _HERE.parent if _mounted() else AROUND
+
+
 def _locate():
     override = os.environ.get("RE_STATE")
     if override:
         return Path(override), True
+    if AROUND:
+        return AROUND / "re", True
     # Mounted at the root, so state is the sibling re/.
     candidate = _HERE.parent / "re"
     if candidate.is_dir():
@@ -62,6 +103,14 @@ def _locate():
 DIR, FOUND = _locate()
 
 
+def nowhere():
+    """What an instrument says when there is no campaign to read."""
+    return (f"no campaign found from {Path.cwd()}, nor around {_HERE}.\n"
+            "  Run it from the campaign's folder, the one whose re/ holds "
+            "project.json, or\n  from a folder below it. Refusing to read "
+            "from a guess.")
+
+
 def root():
     """The campaign root, which every path in its config is relative to.
 
@@ -70,9 +119,14 @@ def root():
     Derived from `__file__` and nothing else — `DIR` is not the campaign's
     `re/` in every branch it resolves, and `RE_STATE` moves where state
     lives without moving the tree to scan.
+    With no mount, it is the campaign that holds the working directory.
 
     Call it on use, never at import, for the reason `config` gives.
     """
+    if INSIDE is None:
+        raise SystemExit(nowhere())
+    if AROUND:
+        return AROUND
     if (_HERE.parent / "re").is_dir():
         # Beside `re/`. First, because a campaign may itself be named
         # `re`, where the name test below would climb out of it.
@@ -92,7 +146,6 @@ def root():
                 "  Unset RE_STATE, or put the toolkit beside an re/ "
                 "directory.")
         return _HERE.parent.parent
-    # No campaign: a bare clone or the smoke suite, where nothing matches.
     return _HERE.parent
 
 
@@ -152,6 +205,8 @@ def config(key):
     citecheck` fail in a bare clone, takes `invented.py` with it, and turns
     the suite's import check into a campaign check.
     """
+    if not FOUND:
+        raise SystemExit(nowhere())
     doc, where = _document()
     if doc is None:
         raise SystemExit(
@@ -191,9 +246,7 @@ def require(name):
     """Where to write `name`. Refuses when there is no campaign to write to."""
     if not FOUND:
         raise SystemExit(
-            f"no campaign state directory found above {_HERE}.\n"
-            "  Mount the toolkit beside an re/ directory, or under one, or\n"
-            f"  set RE_STATE. Refusing to write {name} to a guess."
+            f"{nowhere()}\n  Or set RE_STATE. Nothing was written to {name}."
         )
     # RE_STATE is taken on trust above, so this is where a typo in it lands.
     if not DIR.is_dir():

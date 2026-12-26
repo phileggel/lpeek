@@ -25,6 +25,9 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   as it is, copy the file it imports from v0.2.0 beside your own tools before you take this
   version, with `screen.py`, which `hatari.py` imports, and import it from there.
   `tests/contract.py` and `tests/liveness.py` are gone with them.
+- **An instrument runs from the installed plugin's folder**, and reads the campaign that
+  holds the working directory. `README.md`, *Run from the plugin*, says how a script finds
+  the folder. Nothing changes in a mount.
 
 ## v0.2.0 — 2026-12-26
 
