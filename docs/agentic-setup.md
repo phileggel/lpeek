@@ -64,5 +64,5 @@ its one rule, the gates of its inventory.
   Never: judges what it sorted.
 - `gates/checkinventory.py` — every instrument has a `README.md` entry, and every
   entry an instrument. Never: grades the wording.
-- `gates/checkparity.py` — no check name disappears from the suite. Never: refuses
-  one that was added.
+- `gates/checkparity.py` — runs the suite, and no check name disappears from it. Never:
+  refuses one that was added.

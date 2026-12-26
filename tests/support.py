@@ -14,9 +14,8 @@ success over the thing it was watching:
 - **A skip is counted and named.** A check that quietly does nothing
   reads exactly like a check that passed.
 
-Every check prints `  ok    <name>` on one line, which is the shell
-suite's format and what `gates/checkparity.py` reads from both while the
-conversion is in flight.
+Every check prints `  ok    <name>` on one line, which is what
+`gates/checkparity.py` reads.
 """
 
 import json
@@ -104,9 +103,8 @@ class Suite(unittest.TestCase):
     """A test case whose checks are named the way the report names them.
 
     Each check runs in its own `subTest`, so a failure reports and the
-    ones after it still run — the shell `check()` never aborted its
-    section either, and a converted suite that does would lose the
-    coverage the report claims.
+    ones after it still run: a suite that stopped at the first would lose
+    the coverage the report claims.
     """
 
     def check(self, name, want, out, status=0):

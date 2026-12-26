@@ -143,6 +143,15 @@
 ...and leaves a complete reading uncaptioned
 ...and leaves out what the submodule ignores
 ...and leaves the committed line alone
+...and leaves the record, on a check that is lost
+...and leaves the record, on a check that is renamed
+...and leaves the record, on a module by another name
+...and leaves the record, on a module that does not load
+...and leaves the record, on a module that ends early
+...and leaves the record, on a module that fails, and says why
+...and leaves the record, on a module that is killed
+...and leaves the record, on a module that prints no check
+...and leaves the record, on a suite that is not there
 ...and left it alone (flat)
 ...and left it alone (nested)
 ...and left it alone (plugin)
@@ -320,6 +329,7 @@
 ...beside it, in 6010
 ...beside it, in 6100 0010
 ...beside it, in 6700 0010
+...beside those it had
 ...by kind (flat)
 ...by kind (nested)
 ...by kind (plugin)
@@ -700,6 +710,16 @@ checkinventory is complete
 checkinventory passes a tree with every entry
 checkinventory refuses over a tree with no instruments
 checkinventory refuses with no README to read
+checkparity is red on a check that is lost
+checkparity is red on a check that is renamed
+checkparity is red on a module by another name
+checkparity is red on a module that does not load
+checkparity is red on a module that ends early
+checkparity is red on a module that fails, and says why
+checkparity is red on a module that is killed
+checkparity is red on a module that prints no check
+checkparity is red on a suite that is not there
+checkparity records a check that was added
 checksetup catches a file written as a folder
 checksetup catches a gate with no line
 checksetup catches a line naming no file
