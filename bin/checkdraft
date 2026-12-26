@@ -1,0 +1,3 @@
+#!/bin/sh
+self=$(readlink -f "$0")
+exec python3 "$(dirname "$self")/../$(basename "$self").py" "$@"

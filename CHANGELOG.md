@@ -36,6 +36,9 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 - **`/lpeek:asm-analysis` and the agent `lpeek:reviewer-asm` come with the plugin.** Act,
   if you keep a skill or a reviewer of your own for this: move what they say of your game
   to `re/ANALYSIS.md`, then remove them.
+- **`/lpeek:file-issue` files an issue here**, and `checkdraft` refuses a text that holds a
+  title, a path or an address of the game. Act, before the first one: write your game's
+  title in `~/.config/lpeek/games`, one on a line.
 
 ## v0.2.0 — 2026-12-26
 

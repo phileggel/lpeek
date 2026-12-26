@@ -147,6 +147,7 @@ class Suite(unittest.TestCase):
         kit.mkdir(parents=True)
         for f in KIT.glob("*.py"):
             shutil.copy(str(f), str(kit))
+        shutil.copytree(str(KIT / "gates"), str(kit / "gates"))
         if mount == "plugin":
             shutil.copytree(str(KIT / ".claude-plugin"),
                             str(kit / ".claude-plugin"))
