@@ -513,10 +513,12 @@ callargs reads each image as its own
 callargs refuses a version that is not pinned
 callargs says that it follows no table
 callargs says that nothing calls an address
+callargs sees a load of a7 among others before a call
 callargs sees a look at the stack before a call
 callargs sees a pop before a call
 callargs sees a push of what is popped before a call
 callargs sees a write by an index before a call
+callargs sees an exchange before a call
 callargs sees an unlink before a call
 callargs sees data before a call
 callargs shows the instructions before a call

@@ -121,9 +121,11 @@ class TestCallargs(Suite):
                 self.check(f"...{what} ({mount})", want, self.said(out, call),
                            got.returncode)
             for what, want in (
-                    ("a jump", "1 jump(s) come to it too, with what their own "
-                     "callers pushed: $00040044\n"),
-                    ("a call it cannot follow", "NOT listed: 1 jsr (a0)"),
+                    ("a jump", "1 jump(s) come to it too, with what they or "
+                     "their callers pushed: $00040044\n"),
+                    ("a call it cannot follow", "NOT listed: 1 jsr (a0), whose "
+                     "target the program computes\n;   any may come to it, or "
+                     "in between two pushes"),
                     ("one it cannot read", "$00040074 looks like jsr")):
                 self.check(f"...and says {what} ({mount})", want, out,
                            got.returncode)
@@ -143,6 +145,10 @@ class TestCallargs(Suite):
                  "/ $8 move.w d1 from $00040000 / all 2 byte(s)"),
                 ("an unlink", "3F014E5E", "548F",
                  "/ 0 byte(s) since $00040002, unlk a6 /"),
+                ("an exchange", "3F01CF48", "548F",
+                 "/ 0 byte(s) since $00040002, exg.l a7, a0 /"),
+                ("a load of a7 among others", "3F014CD0FFFF", "548F",
+                 "/ 0 byte(s) since $00040002, movem.l (a0), d0-d7/a0-a7 /"),
                 ("a write by an index", "2F023F801002", "588F",
                  "which writes on the stack"),
                 ("data", "3F01FFFF", "548F", "/ INCOMPLETE before $00040002, "
@@ -168,7 +174,7 @@ class TestCallargs(Suite):
                       "303C" "4EF900041000" "4E75" "303C" "60000FE4" "4E75"),
             (0x41000, "4E75")])
         self.check("callargs names a jump that is run into, and branched to",
-                   "2 jump(s) come to it too, with what their own callers "
+                   "2 jump(s) come to it too, with what they or their callers "
                    "pushed: $00040002, $00040008", out, got.returncode)
         for at, kind in ((0x40010, "jmp"), (0x4001A, "bra")):
             self.check(f"...and a {kind} that the decoding passes over",

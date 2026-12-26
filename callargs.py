@@ -21,8 +21,13 @@ of them. Else it ends with the instruction where the reading stops. At a branch,
 or where one comes in, it is INCOMPLETE: another path may push something else,
 or more. So it is where an argument is written on the stack and not pushed. At
 another call, or where the stack is moved, what was pushed before is for that
-call as often as for this one, and is not listed. A write through a copy of a7
-in another register is not seen.
+call as often as for this one, and is not listed.
+
+**Not seen**: a write on the stack through another register, and a path that
+comes in between two pushes by a jump whose target the program computes. A call
+that the decoding passes over is named where it holds the address of the
+routine, not where it goes through a slot. Where images share addresses, a slot
+is read in the image of the call, or else in the first that holds it.
 """
 
 import argparse
@@ -44,7 +49,7 @@ ENDS = ("rts", "rte", "rtr", "jmp", "bra", "illegal")
 PUSHES = ("move", "clr", "pea")
 # An operand `(a7)` these only look at.
 READS = ("tst", "cmp", "cmpi", "cmpa", "btst")
-MOVED = re.compile(r"-\(a7\)|, a7$|^a7$")
+MOVED = re.compile(r"-\(a7\)|(?<!\()a7(?!\))")
 WRITTEN = re.compile(r"(^|, )(-?\$\w+)?\(a7[^)]*\)$")
 
 
@@ -225,7 +230,7 @@ def main():
     print()
     jumps = sorted({i.address for i in jumps} - slots)
     if jumps:
-        print("; %d jump(s) come to it too, with what their own callers "
+        print("; %d jump(s) come to it too, with what they or their callers "
               "pushed: %s" % (len(jumps),
                               ", ".join("$%08X" % a for a in jumps)))
     lost = sorted({(at, kind, path) for at, kind, path, *_ in
@@ -239,6 +244,8 @@ def main():
     for form, at in sorted(program.computed.items()):
         print("; NOT listed: %d %s, whose target the program computes"
               % (len(at), form))
+    if program.computed:
+        print(";   any may come to it, or in between two pushes listed above")
     if any(re.match(r"js?[rm]p? d16", form) for form in program.computed):
         print(";   `register_values` in project.json, the value of a register "
               "that never changes,\n;   has each d16 off it followed.")
