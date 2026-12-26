@@ -35,7 +35,10 @@ issue. `{flow}` is the `installPath` of `flow@daneel` for this project in the
 6. **Land.** Push the branch, where the hook runs the gate: a red gate is fixed, never
    gone round. Open the pull request under the commit's subject, with `Closes #<n>` and
    one line per finding of the review with what became of it, or that no review was
-   owed. Once `Quality` is green on it (`gh pr checks <pr> --watch`), and not before,
+   owed. Then compare each clause of the issue's *Done when* with what was built: tick
+   on the issue the one that was verified, and put to the owner the one that is not met
+   as written, before any squash. Once `Quality` is green on the pull request
+   (`gh pr checks <pr> --watch`) and every clause is ticked or answered, and not before,
    squash it:
    `gh pr merge <pr> --squash --delete-branch --subject "<subject>" --body ""`.
 7. **Close.** Once `gh pr view <pr> --json state` reads `MERGED`, and not before: one
