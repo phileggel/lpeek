@@ -406,6 +406,7 @@
 ...without naming a file in neither list (plugin)
 ...without taking the flag for a path
 Quality runs the hook, on a pull request and on main
+Quality with a hook step that a hidden blank goes on with is caught
 Quality with a hook step that may fail is caught
 Quality with a hook step under a condition is caught
 Quality with a job under a condition is caught
@@ -414,6 +415,9 @@ Quality with a push trigger with a second filter is caught
 Quality with a second job is caught
 Quality with a step before the hook is caught
 Quality with a step of its own is caught
+Quality with an action at a short commit is caught
+Quality with an action at a tag is caught
+Quality with an action of another owner is caught
 Quality with another name is caught
 Quality with no hook step is caught
 Quality with triggers that sit under another key is caught

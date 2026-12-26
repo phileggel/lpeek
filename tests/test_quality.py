@@ -10,8 +10,12 @@ a pattern can name: a filter under a trigger, a condition on a step, a
 step that may fail, a second job. So every line that is not a comment is
 compared with the text held here, and a change to the workflow is a
 change to this file too, where a reader sees what it lets through.
+
+An action is held to its name and to being pinned by a full commit, and not to
+which one: a tag can be moved, and Dependabot moves the commit.
 """
 
+import re
 import unittest
 
 from support import KIT, Suite
@@ -32,21 +36,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@COMMIT # v1.2.3
+      - uses: actions/setup-python@COMMIT # v1.2.3
         with:
           python-version: "3.14"
       - run: pip install ruff==0.17.0
       - run: sh .githooks/pre-push
         env:
           LPEEK_GAMES: ${{ secrets.LPEEK_GAMES }}
-"""
+""".replace("COMMIT", "0123456789" * 4)
+
+PINNED = re.compile(r"@[0-9a-f]{40} # v\d+(\.\d+)*$")
 
 
 def said(text):
-    """The lines of a workflow that say something: no comment, no blank."""
-    return [line for line in text.split("\n")
-            if line.strip() and not line.lstrip().startswith("#")]
+    """The lines of a workflow that say something: no comment, no blank.
+    A full commit and its version read as a line break, which no line holds.
+    Only a space or a tab comes before a comment: YAML takes any other blank
+    for text."""
+    return [PINNED.sub("\n", line) for line in text.split("\n")
+            if line.strip(" \t") and not line.lstrip(" \t").startswith("#")]
 
 
 def verdict(text):
@@ -121,6 +130,17 @@ class TestTheWorkflowRunsTheHook(Suite):
             ("triggers that sit under another key",
              HELD.replace("on:\n", "on: workflow_dispatch\nenv:\n"),
              "line 2 says"),
+            ("an action at a tag",
+             HELD.replace("checkout@" + "0123456789" * 4, "checkout@v7"),
+             "line 13 says"),
+            ("an action at a short commit",
+             HELD.replace("checkout@" + "0123456789" * 4, "checkout@0123456"),
+             "line 13 says"),
+            ("an action of another owner",
+             HELD.replace("actions/checkout@", "action/checkout@"),
+             "line 13 says"),
+            ("a hook step that a hidden blank goes on with",
+             after(hook, "          \u00a0# || true"), "line 19 says"),
             ("another name", HELD.replace("name: Quality", "name: Gate"),
              "line 1 says"),
         ):

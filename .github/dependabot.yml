@@ -1,5 +1,6 @@
-# Says when another Capstone than the copy in pylib/ is out. "Vendored capstone"
-# in README.md says how the copy follows.
+# Says when another Capstone than the copy in pylib/ is out: "Vendored capstone"
+# in README.md says how the copy follows. And when an action of the workflow has
+# another version, since each is pinned by its commit.
 version: 2
 updates:
   - package-ecosystem: pip
@@ -8,3 +9,12 @@ updates:
       prefix: binary_read
     schedule:
       interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    commit-message:
+      prefix: gates
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
