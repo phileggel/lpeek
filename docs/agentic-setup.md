@@ -31,8 +31,9 @@ Written to read the same in every repository that works this way.
 ### Gates
 
 - `gates/checksetup.py` — one line here per piece. Never: judges what a line says.
-- `gates/release.py` — cuts the version heading and tags, once the owner has
-  approved. Never: decides the version, nor pushes.
+- `gates/release.py` — prepares a version on a branch, then tags its commit on
+  `main` and drafts the release, once the owner has approved. Never: decides the
+  version, tags a commit that `main` lacks, nor publishes.
 
 ## This project
 
@@ -40,7 +41,7 @@ The pieces only this repository has: the skills that run its issues, the reviewe
 its one rule, the gates of its inventory.
 
 - `.claude-plugin/` — what makes this repository a plugin and its own marketplace: the
-  manifest and the list that names it. Never: a version, before one is released.
+  manifest and the list that names it. Never: a version written by hand.
 - `skills/init/` — the plugin's skill that sets up a port: the programs of the machine
   and the project. Never: a step without the owner's yes, nor a file written twice.
 - `.claude/skills/run-entry/` — takes one issue from Queued to closed. Never: a second
