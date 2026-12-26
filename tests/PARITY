@@ -59,6 +59,7 @@
 ...and an unreadable template names itself
 ...and appears beside real findings (flat)
 ...and appears beside real findings (nested)
+...and at an odd last byte
 ...and banked nothing
 ...and banked the real ones
 ...and banks the address without the reading
@@ -123,6 +124,7 @@
 ...and one written '262170', not as the report prints it
 ...and one written '4001A', not as the report prints it
 ...and only advises on one in code
+...and only one the listing covers
 ...and only the uncovered one is listed
 ...and over how many bytes of the images
 ...and prints none of it unasked
@@ -183,12 +185,26 @@
 ...and with no title it says that GAME was not checked
 ...annotated
 ...beside a note that the column does not sum
+...beside it, in 41F9 0001 2000
+...beside it, in 43FA 0010
+...beside it, in 4879 0001 2000
+...beside it, in 487A 0010
+...beside it, in 4EB8 1000
+...beside it, in 4EB9 0001 2000
+...beside it, in 4EB9 FF01 2000
+...beside it, in 4EBA 0010
+...beside it, in 4EF8 F000
+...beside it, in 51C8 0010
+...beside it, in 6010
+...beside it, in 6100 0010
+...beside it, in 6700 0010
 ...by kind (flat)
 ...by kind (nested)
 ...counted apart from the other places it stopped
 ...counting both
 ...even beside a found reference
 ...in its routine too
+...in the last instruction too
 ...naming the glob rather than blaming the shape (flat)
 ...naming the glob rather than blaming the shape (nested)
 ...naming the register
@@ -206,6 +222,16 @@
 ...while --help still answers
 ...while citeaddr:mid on the line exempts it
 ...while the tools import each other flat
+...with its line, for a control character between two words
+...with its line, for a lone CR between two lines
+...with its line, for a name Hatari would cut
+...with its line, for a name given twice
+...with its line, for a name of 129 characters
+...with its line, for an address above 24 bits
+...with its line, for an address given twice
+...with its line, for an address that is not hexadecimal
+...with its line, for an unknown type
+...with its line, for two words
 ...with the lines of that version alone
 ...with the span it covers
 ...with the version heading dated
@@ -513,6 +539,37 @@ m68dis --at derives the offset from the load address
 m68dis --at names the image it resolved
 m68dis --at reads the manifest's image (flat)
 m68dis --at reads the manifest's image (nested)
+m68dis --at takes --symbols
+m68dis --symbols leaves 2039 0001 2000 plain
+m68dis --symbols leaves 207C 0001 2000 plain
+m68dis --symbols leaves 41FB 0010 plain
+m68dis --symbols leaves 41FB 0110 plain
+m68dis --symbols names a routine where it begins
+m68dis --symbols names the operand of 41F9 0001 2000
+m68dis --symbols names the operand of 43FA 0010
+m68dis --symbols names the operand of 4879 0001 2000
+m68dis --symbols names the operand of 487A 0010
+m68dis --symbols names the operand of 4EB8 1000
+m68dis --symbols names the operand of 4EB9 0001 2000
+m68dis --symbols names the operand of 4EB9 FF01 2000
+m68dis --symbols names the operand of 4EBA 0010
+m68dis --symbols names the operand of 4EF8 F000
+m68dis --symbols names the operand of 51C8 0010
+m68dis --symbols names the operand of 6010
+m68dis --symbols names the operand of 6100 0010
+m68dis --symbols names the operand of 6700 0010
+m68dis --symbols refuses a control character between two words
+m68dis --symbols refuses a file with no symbol
+m68dis --symbols refuses a lone CR between two lines
+m68dis --symbols refuses a name Hatari would cut
+m68dis --symbols refuses a name given twice
+m68dis --symbols refuses a name of 129 characters
+m68dis --symbols refuses an address above 24 bits
+m68dis --symbols refuses an address given twice
+m68dis --symbols refuses an address that is not hexadecimal
+m68dis --symbols refuses an unknown type
+m68dis --symbols refuses two words
+m68dis --symbols says a name that begins no line
 m68dis decodes the jmp
 m68dis derives a missing base from the manifest
 m68dis reads a bftst only a 68020 has as data
@@ -530,6 +587,7 @@ m68dis refuses an --images it cannot parse
 m68dis refuses an --images that is not there
 m68dis refuses an offset and base that disagree
 m68dis says when it could not check a base
+m68dis without --symbols prints what it did
 memory, exectrace and the capture size floor run without an emulator
 no config is a refusal naming the key
 one address may be classed as a routine and as a variable
