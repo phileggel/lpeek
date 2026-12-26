@@ -1,0 +1,2 @@
+# The version of the copy in pylib/, declared for Dependabot to watch.
+capstone==5.0.9

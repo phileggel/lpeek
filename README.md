@@ -461,6 +461,19 @@ ignored so a fresh clone can disassemble. It is a Linux x86-64 build, and
 *Run the instruments* says what another machine does. `ostraps.py`, `reach.py`,
 `citeaddr.py`, `uncited.py` and `citecheck.py --disasm` import it too.
 
+`requirements.txt` declares its version, for Dependabot to open a pull request
+when another is out. That pull request changes the one line, and the suite is
+red until the copy follows it. On its branch:
+
+1. disassemble every image of every campaign with `m68dis.py`, and run
+   `ostraps.py` on each, keeping what they print;
+2. `rm -r pylib`, then `pip install --no-deps --only-binary :all: --platform
+   manylinux2014_x86_64 --target pylib -r requirements.txt`;
+3. give the new version in the commands of this file and of `/lpeek:init`;
+4. run the same as in 1 and compare. A listing that differs is a change in what
+   a tool reports: a line of `CHANGELOG.md` says which instructions, and what a
+   campaign does about it.
+
 ## Credits
 
 lpeek rests on the work of others, and includes only the first of them:

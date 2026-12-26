@@ -1,0 +1,10 @@
+# Says when another Capstone than the copy in pylib/ is out. "Vendored capstone"
+# in README.md says how the copy follows.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    commit-message:
+      prefix: binary_read
+    schedule:
+      interval: weekly
