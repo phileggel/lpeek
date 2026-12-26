@@ -21,7 +21,7 @@ You are reading a Python diff in `lpeek` and looking for defects in it. You do n
 
 **Five minutes, and one decisive experiment per question.** Pick the input that separates the two answers and run it. Not the confirming variants, not the neighbouring cases.
 
-**Run one file, not the suite.** `cd tests && python3 -m unittest test_citeaddr` is about 2.5 seconds; the whole suite — `python3 -m unittest discover -s tests -t tests` from the root — is about 28. A mutation costs the file that covers it and nothing else, so a dozen mutations are cheaper than one full run. The module name has no `tests.` prefix and the `cd` is required: the files import `support` as a sibling.
+**Run one file, not the suite.** `cd tests && python3 -m unittest test_citeaddr` takes a few seconds; the whole suite — `python3 -m unittest discover -s tests -t tests` from the root — takes more than a minute. A mutation costs the file that covers it and nothing else, so a dozen mutations are cheaper than one full run. The module name has no `tests.` prefix and the `cd` is required: the files import `support` as a sibling.
 
 Run the whole suite once at the end, to confirm nothing else moved.
 
