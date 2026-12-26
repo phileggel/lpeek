@@ -68,9 +68,9 @@ IMAGES = {"code.bin": (0x40000, CODE), "table.bin": (0x50000, TABLE)}
 
 class TestCallargs(Suite):
 
-    def built(self, mount="flat", values=True, leave=()):
+    def built(self, values=True, leave=()):
         camp = self.campaign(
-            mount, project=json.dumps(
+            project=json.dumps(
                 {"register_values": {"a5": "$50000"}} if values else {}),
             images=json.dumps({"images": [
                 "%s@%#x" % (n, load) for n, (load, _) in IMAGES.items()]}))
@@ -87,50 +87,49 @@ class TestCallargs(Suite):
                           found.group(0).splitlines()) if found else out
 
     def test_what_each_call_is_given(self):
-        for mount in ("flat", "nested", "plugin"):
-            got, out = self.built(mount).tool("callargs.py", "$40006")
-            self.check(f"callargs counts the calls ({mount})",
-                       "8 call(s) to $00040006; offsets are off a6 after its "
-                       "link", out, got.returncode)
-            for what, call, want in (
-                    ("lists all that a caller drops", 0x40016,
-                     "/ $8 clr.l 0 from $00040014 / $C move.w d3 from "
-                     "$00040012 / $E pea.l $1234.w from $0004000E / all 10 "
-                     "byte(s) that the caller drops after the call"),
-                    ("stops where a path comes in", 0x4002C,
-                     "/ $8 move.l a0 from $0004002A / INCOMPLETE before "
-                     "$0004002A, where $00040026 comes in / the caller drops "
-                     "6 byte(s) after the call"),
-                    ("stops at a branch", 0x40040,
-                     "/ $8 move.w d6 from $0004003E / INCOMPLETE before "
-                     "$0004003C, bmi.b $40038"),
-                    ("follows the table", 0x40000,
-                     "through the slot at $00050004 / 0 byte(s) since the "
-                     "first byte of the image"),
-                    ("stops where the stack is moved", 0x4004C,
-                     "/ 0 byte(s) since $0004004A, addq.l #$2, a7"),
-                    ("stops where a routine is run into", 0x40054,
-                     "/ $8 clr.w 0 from $00040052 / INCOMPLETE before "
-                     "$00040052, where $00040058 comes in"),
-                    ("sees an argument that is written", 0x40062,
-                     "/ $8 move.w #$7 from $0004005E / INCOMPLETE before "
-                     "$0004005A, move.w #$5, (a7), which writes on the stack"),
-                    ("sees a push that is written over", 0x4006C,
-                     "(pc) code.bin / INCOMPLETE before $0004006A, clr.w (a7), "
-                     "which writes on the stack")):
-                self.check(f"...{what} ({mount})", want, self.said(out, call),
-                           got.returncode)
-            for what, want in (
-                    ("a jump", "1 jump(s) come to it too, with what they or "
-                     "their callers pushed: $00040044\n"),
-                    ("a call it cannot follow", "NOT listed: 1 jsr (a0), whose "
-                     "target the program computes\n;   any may come to it, or "
-                     "in between two pushes"),
-                    ("one it cannot read", "$00040074 looks like jsr")):
-                self.check(f"...and says {what} ({mount})", want, out,
-                           got.returncode)
-            self.check(f"...and one alone ({mount})", "[1]",
-                       str([out.count("looks like")]), got.returncode)
+        got, out = self.built().tool("callargs.py", "$40006")
+        self.check("callargs counts the calls",
+                   "8 call(s) to $00040006; offsets are off a6 after its "
+                   "link", out, got.returncode)
+        for what, call, want in (
+                ("lists all that a caller drops", 0x40016,
+                 "/ $8 clr.l 0 from $00040014 / $C move.w d3 from "
+                 "$00040012 / $E pea.l $1234.w from $0004000E / all 10 "
+                 "byte(s) that the caller drops after the call"),
+                ("stops where a path comes in", 0x4002C,
+                 "/ $8 move.l a0 from $0004002A / INCOMPLETE before "
+                 "$0004002A, where $00040026 comes in / the caller drops "
+                 "6 byte(s) after the call"),
+                ("stops at a branch", 0x40040,
+                 "/ $8 move.w d6 from $0004003E / INCOMPLETE before "
+                 "$0004003C, bmi.b $40038"),
+                ("follows the table", 0x40000,
+                 "through the slot at $00050004 / 0 byte(s) since the "
+                 "first byte of the image"),
+                ("stops where the stack is moved", 0x4004C,
+                 "/ 0 byte(s) since $0004004A, addq.l #$2, a7"),
+                ("stops where a routine is run into", 0x40054,
+                 "/ $8 clr.w 0 from $00040052 / INCOMPLETE before "
+                 "$00040052, where $00040058 comes in"),
+                ("sees an argument that is written", 0x40062,
+                 "/ $8 move.w #$7 from $0004005E / INCOMPLETE before "
+                 "$0004005A, move.w #$5, (a7), which writes on the stack"),
+                ("sees a push that is written over", 0x4006C,
+                 "(pc) code.bin / INCOMPLETE before $0004006A, clr.w (a7), "
+                 "which writes on the stack")):
+            self.check(f"...{what}", want, self.said(out, call),
+                       got.returncode)
+        for what, want in (
+                ("a jump", "1 jump(s) come to it too, with what they or "
+                 "their callers pushed: $00040044\n"),
+                ("a call it cannot follow", "NOT listed: 1 jsr (a0), whose "
+                 "target the program computes\n;   any may come to it, or "
+                 "in between two pushes"),
+                ("one it cannot read", "$00040074 looks like jsr")):
+            self.check(f"...and says {what}", want, out,
+                       got.returncode)
+        self.check("...and one alone", "[1]",
+                   str([out.count("looks like")]), got.returncode)
 
     def test_what_stands_between_a_push_and_the_call(self):
         """One program each: at $40000 what is given, then a call to $41000,

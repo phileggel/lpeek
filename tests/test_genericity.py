@@ -535,7 +535,7 @@ class TestSeedsNameNoCampaign(Suite):
     def test_no_seed_names_a_build_system_or_a_language(self):
         """`checkgeneric` cannot see this one — `npm` and `Rust` are not
         path-shaped — and the seeds are the files a campaign copies before
-        it has any judgement about which parts are the toolkit's
+        it has any judgement about which parts are lpeek's
         conventions and which are one campaign's habits. A port's language
         is the most load-bearing: a reviewer brief that opens "validating a
         Rust port" tells the model what the codebase is before it has

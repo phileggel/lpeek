@@ -70,11 +70,11 @@ PROJECT = {
 
 class Walked(Suite):
 
-    def built(self, mount="flat", images=None, rules=RULES, **keys):
+    def built(self, images=None, rules=RULES, **keys):
         project = dict(PROJECT, **keys)
         images = IMAGES if images is None else images
         camp = self.campaign(
-            mount=mount,
+            
             project=json.dumps({k: v for k, v in project.items()
                                 if v is not None}),
             images=json.dumps({"images": [
@@ -104,14 +104,13 @@ class Walked(Suite):
 
 class TestRoutines(Walked):
 
-    def test_it_lists_the_routines_nothing_cites_in_either_mount(self):
-        for mount in ("flat", "nested", "plugin"):
-            got, out = self.built(mount).tool("uncited.py")
-            self.check(f"uncited lists exactly the routines nothing cites "
-                       f"({mount})",
-                       "LISTED $00007000 $00040020 $00050000 $00060000 END",
-                       "LISTED " + " ".join(self.listed(out)) + " END",
-                       got.returncode)
+    def test_it_lists_the_routines_nothing_cites(self):
+        got, out = self.built().tool("uncited.py")
+        self.check("uncited lists exactly the routines nothing cites "
+                   "",
+                   "LISTED $00007000 $00040020 $00050000 $00060000 END",
+                   "LISTED " + " ".join(self.listed(out)) + " END",
+                   got.returncode)
 
     def test_a_routine_carries_its_size_and_its_callers(self):
         _, out = self.built().tool("uncited.py")
@@ -362,15 +361,14 @@ class TestVariables(Walked):
         return sorted(line.split()[0] for line in out.splitlines()
                       if "  stored at " in line)
 
-    def test_it_lists_the_variables_nothing_cites_in_either_mount(self):
-        for mount in ("flat", "nested", "plugin"):
-            got, out = self.stored(mount=mount)
-            self.check(f"uncited lists exactly the variables nothing cites "
-                       f"({mount})",
-                       "VARIABLES $00000600 $0004007A $00041000 $00FF7FFE $00FF8000 "
-                       "$20(a4) $30(a4) END",
-                       "VARIABLES " + " ".join(self.variables(out)) + " END",
-                       got.returncode)
+    def test_it_lists_the_variables_nothing_cites(self):
+        got, out = self.stored()
+        self.check("uncited lists exactly the variables nothing cites "
+                   "",
+                   "VARIABLES $00000600 $0004007A $00041000 $00FF7FFE $00FF8000 "
+                   "$20(a4) $30(a4) END",
+                   "VARIABLES " + " ".join(self.variables(out)) + " END",
+                   got.returncode)
 
     def test_a_variable_carries_its_stores_and_its_reads(self):
         _, out = self.stored()
@@ -541,8 +539,8 @@ WHOLE = bytes.fromhex("61000018" "39400020" "4A6C0020" "33C000041000"
 class TestRunsAndClasses(Walked):
 
     def whole(self, *args, classes=None, rules="start = 1  # $40000\n",
-              mount="flat"):
-        camp = self.built(mount=mount, images={"whole.bin": (0x40000, WHOLE)},
+              ):
+        camp = self.built(images={"whole.bin": (0x40000, WHOLE)},
                           rules=rules, base_register=["a4"],
                           entry_points=["$40000"])
         if classes is not None:
@@ -559,14 +557,13 @@ class TestRunsAndClasses(Walked):
             or "none"
             for word in (" bytes ", " stored at ", " instructions, "))
 
-    def test_the_four_things_nothing_cites_in_either_mount(self):
-        for mount in ("flat", "nested", "plugin"):
-            got, out = self.whole("--run", "5", mount=mount)
-            self.check(f"uncited lists the routine, the two variables and "
-                       f"the run, and nothing else ({mount})",
-                       "ROUTINES $0004001A VARIABLES $00041000 $20(a4) "
-                       "RUNS $00040004-$00040018 END", self.all(out),
-                       got.returncode)
+    def test_the_four_things_nothing_cites(self):
+        got, out = self.whole("--run", "5")
+        self.check("uncited lists the routine, the two variables and "
+                   "the run, and nothing else",
+                   "ROUTINES $0004001A VARIABLES $00041000 $20(a4) "
+                   "RUNS $00040004-$00040018 END", self.all(out),
+                   got.returncode)
 
     def test_a_run_carries_its_length_its_end_and_its_routine(self):
         _, out = self.whole("--run", "5")
@@ -635,23 +632,22 @@ class TestRunsAndClasses(Walked):
                        and "Traceback" not in out and "uncited:" not in out
                        else f"OTHERWISE: {out}", 0 if got.returncode else 1)
 
-    def test_a_classed_entry_disappears_in_either_mount(self):
-        for mount in ("flat", "nested", "plugin"):
-            got, out = self.whole("--run", "5", mount=mount, classes={
-                "routines": {"$4001A": "dead: nothing the walk met calls "
-                                       "it but the entry"},
-                "variables": {"$20(a4)": "system: a counter of the loader",
-                              "$00041000": "system"},
-                "runs": {"$40004-$40018": "protection"}})
-            self.check(f"an entry classed in uncited.json is not listed "
-                       f"({mount})",
-                       "ROUTINES none VARIABLES none RUNS none END",
-                       self.all(out), got.returncode)
-            self.check(f"...and the verdict counts what was classed "
-                       f"({mount})", "4 more are classed in uncited.json",
-                       out)
-            self.check(f"...by kind ({mount})",
-                       "1 routine(s), 2 variable(s), 1 run(s)", out)
+    def test_a_classed_entry_disappears(self):
+        got, out = self.whole("--run", "5", classes={
+            "routines": {"$4001A": "dead: nothing the walk met calls "
+                                   "it but the entry"},
+            "variables": {"$20(a4)": "system: a counter of the loader",
+                          "$00041000": "system"},
+            "runs": {"$40004-$40018": "protection"}})
+        self.check("an entry classed in uncited.json is not listed "
+                   "",
+                   "ROUTINES none VARIABLES none RUNS none END",
+                   self.all(out), got.returncode)
+        self.check("...and the verdict counts what was classed "
+                   "", "4 more are classed in uncited.json",
+                   out)
+        self.check("...by kind",
+                   "1 routine(s), 2 variable(s), 1 run(s)", out)
 
     def test_one_classed_entry_leaves_the_others(self):
         _, out = self.whole("--run", "5", classes={
@@ -894,20 +890,19 @@ What this cannot see:
 
 class TestRegisterValues(Walked):
 
-    def table(self, mount="flat", rules="main = 1  # $40000\n",
+    def table(self, rules="main = 1  # $40000\n",
               entry_points=("$40000",), **keys):
-        camp = self.built(mount, images={"table.bin": (0x40000, TABLE)},
+        camp = self.built(images={"table.bin": (0x40000, TABLE)},
                           rules=rules, entry_points=list(entry_points),
                           **keys)
         return camp.tool("uncited.py")
 
     def test_it_lists_the_routine_and_not_the_slot(self):
-        for mount in ("flat", "nested", "plugin"):
-            got, out = self.table(mount, register_values={"a5": "$40040"})
-            self.check(f"uncited lists the routines behind a table ({mount})",
-                       "LISTED $00040020 $00040028 $0004002C $00040030 END",
-                       "LISTED " + " ".join(self.listed(out)) + " END",
-                       got.returncode)
+        got, out = self.table(register_values={"a5": "$40040"})
+        self.check("uncited lists the routines behind a table",
+                   "LISTED $00040020 $00040028 $0004002C $00040030 END",
+                   "LISTED " + " ".join(self.listed(out)) + " END",
+                   got.returncode)
         for routine, size, caller in (
                 ("$00040020", 4, "$00040000"), ("$00040028", 2, "$00040004"),
                 ("$0004002C", 2, "$00040016"), ("$00040030", 4, "$00040008")):

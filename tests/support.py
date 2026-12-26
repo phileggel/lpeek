@@ -139,36 +139,20 @@ class Suite(unittest.TestCase):
         self.addCleanup(shutil.rmtree, str(d), True)
         return d
 
-    def campaign(self, mount="flat", project=None, images=None,
-                 verified="{}", git=True):
-        """A throwaway campaign in one of the two documented mounts, or with
-        none.
-
-        `flat` is `<campaign>/toolkit/` and `nested` is
-        `<campaign>/re/toolkit/`. The second is the one that catches path
-        bugs: there the toolkit's parent is `<campaign>/re`, a
-        *subdirectory* of the git top level, so anything derived from
-        `__file__` locates the campaign and not the repository.
-
-        `plugin` mounts nothing: the instruments stand in a folder of their
-        own, as an installed plugin's do, and find the campaign from the
-        working directory.
-
-        A change touching git, paths or the filesystem is not finished
-        until it has run in all three.
+    def campaign(self, project=None, images=None, verified="{}", git=True,
+                 at=None):
+        """A throwaway campaign, in a folder of its own or in `at`, and the
+        instruments in another, as an installed plugin's stand.
         """
-        root = self.tmp()
-        kit = {"flat": root / "toolkit", "nested": root / "re/toolkit",
-               "plugin": self.tmp() / "lpeek/0.0.0"}[mount]
+        root = at or self.tmp()
+        kit = self.tmp() / "lpeek/0.0.0"
         kit.mkdir(parents=True)
         for f in KIT.glob("*.py"):
             shutil.copy(str(f), str(kit))
-        shutil.copytree(str(KIT / "gates"), str(kit / "gates"))
-        if mount == "plugin":
-            shutil.copytree(str(KIT / ".claude-plugin"),
-                            str(kit / ".claude-plugin"))
-            shutil.copytree(str(KIT / "bin"), str(kit / "bin"))
-            self.pin(root, "v" + self.version())
+        for folder in ("gates", ".claude-plugin", "bin"):
+            shutil.copytree(str(KIT / folder), str(kit / folder))
+        root.mkdir(exist_ok=True)
+        self.pin(root, "v" + self.version())
         state = root / "re"
         state.mkdir(exist_ok=True)
         if project is not None:

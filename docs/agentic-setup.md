@@ -58,7 +58,7 @@ its one rule, the gates of its inventory.
   tag and its audit. Never: adds to the batch, reorders it or cuts it.
 - `.claude/agents/python-reviewer.md` — the defects in a Python diff that give a wrong
   answer or a crash. Never: genericity, output semantics or prose.
-- `.claude/agents/toolkit-reviewer.md` — the one rule, and an output change that could
+- `.claude/agents/generic-reviewer.md` — the one rule, and an output change that could
   invalidate what a campaign concluded. Never: a question it was not asked.
 - `gates/checkgeneric.py` — sorts what may name a game, a host path or a state file.
   Never: judges what it sorted.

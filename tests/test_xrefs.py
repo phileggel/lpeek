@@ -10,7 +10,6 @@ opwords of everyday compiled code, and every query about a variable one
 of them touched would have answered zero.
 """
 
-import os
 import sys
 import unittest
 
@@ -44,9 +43,9 @@ class Xrefs(Suite):
         p.write_bytes(bytes.fromhex(hexbytes.replace(" ", "")))
         return p
 
-    def ask(self, target, image, *args, env=None):
+    def ask(self, target, image, *args, cwd=None):
         got = python(KIT / "xrefs.py", target, "--images", image, *args,
-                     env=env)
+                     cwd=cwd)
         return got, got.stdout + got.stderr
 
 
@@ -395,18 +394,17 @@ class TestUndumpedRanges(Xrefs):
     scanned there — and only the manifest knows the difference."""
 
     def manifest(self, body):
-        d = self._dir if getattr(self, "_dir", None) else self.tmp()
-        self._dir = d
-        state = d / "re"
-        state.mkdir(exist_ok=True)
-        (state / "images.json").write_text(body)
-        env = dict(os.environ, RE_STATE=str(state))
-        return env
+        """The folder of a campaign with this manifest."""
+        root = self.tmp()
+        self.pin(root, "v" + self.version())
+        (root / "re").mkdir()
+        (root / "re/images.json").write_text(body)
+        return root
 
     def test_an_undumped_region_is_named(self):
         img = self.image("disp.bin", DISP.hex())
-        env = self.manifest('{"images": [], "ranges": ["$40000..$40FFF"]}\n')
-        got, out = self.ask("0x30006", f"{img}@0x30000", env=env)
+        camp = self.manifest('{"images": [], "ranges": ["$40000..$40FFF"]}\n')
+        got, out = self.ask("0x30006", f"{img}@0x30000", cwd=camp)
         self.check("an undumped region is named as unscanned",
                    "never dumped", out, got.returncode)
         self.check("...and the range is spelled out", "$40000..$40FFF",
@@ -415,7 +413,7 @@ class TestUndumpedRanges(Xrefs):
         # inside one: the address looked for is elsewhere, but code
         # mentioning it may sit in the region nobody dumped.
         got, out = self.ask("0x30008", f"{img}@0x30000",
-                            "--base", "a5=$30000", env=env)
+                            "--base", "a5=$30000", cwd=camp)
         self.check("...even beside a found reference", "never dumped",
                    out, got.returncode)
         self.check("...which is still reported", "1 reference(s)", out,
@@ -424,8 +422,8 @@ class TestUndumpedRanges(Xrefs):
     def test_a_fully_dumped_map_says_nothing(self):
         """Or the note means nothing wherever it appears."""
         img = self.image("disp.bin", DISP.hex())
-        env = self.manifest('{"images": [], "ranges": []}\n')
-        got, out = self.ask("0x30006", f"{img}@0x30000", env=env)
+        camp = self.manifest('{"images": [], "ranges": []}\n')
+        got, out = self.ask("0x30006", f"{img}@0x30000", cwd=camp)
         self.check("a fully dumped map says nothing",
                    "SILENT-WHEN-EVERYTHING-IS-DUMPED",
                    "NOTED-A-FULLY-DUMPED-MAP" if "never dumped" in out
@@ -435,9 +433,9 @@ class TestUndumpedRanges(Xrefs):
         """Without this case "everything is undumped" passes as readily as
         the rule."""
         img = self.image("disp.bin", DISP.hex())
-        env = self.manifest(
+        camp = self.manifest(
             '{"images": [], "ranges": ["$30000..$30007", "$40000..$40FFF"]}\n')
-        got, out = self.ask("0x30006", f"{img}@0x30000", env=env)
+        got, out = self.ask("0x30006", f"{img}@0x30000", cwd=camp)
         self.check("a covered range sits beside an uncovered one",
                    "never dumped", out, got.returncode)
         self.check("...and only the uncovered one is listed",

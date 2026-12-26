@@ -46,9 +46,9 @@ IMAGES = {"deep.bin": (0x60000, DEEP), "code.bin": (0x40000, CODE),
 
 class TestCallpath(Suite):
 
-    def built(self, mount="flat", **project):
+    def built(self, **project):
         camp = self.campaign(
-            mount, project=json.dumps(project or
+            project=json.dumps(project or
                                       {"register_values": {"a5": "$50000"}}),
             images=json.dumps({"images": [
                 "%s@%#x" % (n, load) for n, (load, _) in IMAGES.items()]}))
@@ -57,21 +57,20 @@ class TestCallpath(Suite):
             (camp.root / name).write_bytes(data)
         return camp
 
-    def says(self, what, args, want, status=0, mount="flat", **project):
-        got, out = self.built(mount, **project).tool("callpath.py", *args)
+    def says(self, what, args, want, status=0, **project):
+        got, out = self.built(**project).tool("callpath.py", *args)
         self.check(what, want, out, 0 if got.returncode == status else 1)
 
     def test_what_it_calls(self):
-        for mount in ("flat", "nested", "plugin"):
-            self.says(f"callpath goes down the calls ({mount})",
-                      ("$40000", "--callees", "3"),
-                      "$00040000\n"
-                      "    $00040010  at $00040000\n"
-                      "        $00040018  at $00040010\n"
-                      "            $00040010  at $0004001C  (opened elsewhere)\n"
-                      "        $00040020  at $00040012\n"
-                      "    $00040020  at $00040004\n"
-                      "; 0 stop(s) in the 4 routine(s)", mount=mount)
+        self.says("callpath goes down the calls",
+                  ("$40000", "--callees", "3"),
+                  "$00040000\n"
+                  "    $00040010  at $00040000\n"
+                  "        $00040018  at $00040010\n"
+                  "            $00040010  at $0004001C  (opened elsewhere)\n"
+                  "        $00040020  at $00040012\n"
+                  "    $00040020  at $00040004\n"
+                  "; 0 stop(s) in the 4 routine(s)")
         self.says("...as far as asked", ("$40000", "--callees", "1"),
                   "$00040000\n    $00040010  at $00040000\n"
                   "    $00040020  at $00040004\n;")

@@ -1,5 +1,5 @@
 {
-  "_comment": "Per-campaign configuration for the otherwise game-agnostic tools of lpeek. It exists so citecheck.py and commentlint.py copy between games unchanged: the paths a campaign calls 'game rules' are its state, not tooling.",
+  "_comment": "Per-campaign configuration for the otherwise game-agnostic tools of lpeek. It exists so citecheck.py and commentlint.py serve every game unchanged: the paths a campaign calls 'game rules' are its state, not tooling.",
 
   "_required": "rule_paths and comment_sources are REQUIRED and both hold placeholders. There are no defaults — a missing file or a missing key is a refusal naming what to add, and these placeholders resolve to nothing, so citecheck.py, commentlint.py and invented.py refuse an unedited copy rather than scan a scope smaller than it claims. A real layout here would be one campaign's, in a repository whose one rule is that nothing in it may know a game.",
 

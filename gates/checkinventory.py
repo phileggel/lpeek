@@ -5,7 +5,7 @@
 
 Presence, never wording. An entry says what a file does and how to call
 it, and whether it says so *well* is a reviewer's judgement — the same
-split `checkgeneric` keeps with `toolkit-reviewer`, and a gate that
+split `checkgeneric` keeps with `generic-reviewer`, and a gate that
 graded prose would be the second half done badly.
 
 Five failures. Three are the ways the list stops being a list:

@@ -4,7 +4,7 @@
     python3 checkgeneric.py           # report, exit 1 if anything is flagged
     python3 checkgeneric.py --list    # every hit, including allowed ones
 
-It sorts; it does not judge. `toolkit-reviewer` reads what it sorts. A
+It sorts; it does not judge. `generic-reviewer` reads what it sorts. A
 clean run is not a pass — a tool can name no game and still assume one's
 record layout.
 
@@ -154,7 +154,7 @@ ALLOWED = {("STATE", "state.py"),
            ("LAYOUT", "gates/checkgeneric.py")}
 # Advisory: reported for a reader, never a failure on its own. A usage line
 # is not a baked-in constant, and a documented config default naming one
-# campaign's layout is a judgement `toolkit-reviewer` makes, not a gate.
+# campaign's layout is a judgement `generic-reviewer` makes, not a gate.
 ADVISORY = {"ADDRESS", "LAYOUT"}
 # ...except inside a template, where an address is presumed a campaign's —
 # the machine's own registers included, because the presumption is worth

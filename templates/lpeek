@@ -31,16 +31,14 @@ if [ ! -f "$LPEEK/state.py" ]; then
     exit 1
 fi
 LPEEK=$(cd "$LPEEK" && pwd -P)
-# `state` refuses another version than the pinned one, and finds this project only from a
-# folder that stands in no project itself.
+# `state` refuses another version than the pinned one.
 (cd "$root" && python3 -c '
 import sys
 sys.path.insert(0, sys.argv[1])
 import state
 if not getattr(state, "AROUND", None):
-    sys.exit("re/lpeek: " + sys.argv[1] + " does not find this project from outside of "
-             "it: it is a copy\n  mounted in a project, or a version too old, or re/ has "
-             "no project.json.")' "$LPEEK") || exit 1
+    sys.exit("re/lpeek: " + sys.argv[1] + " does not find this project: it is a "
+             "version too old, or re/\n  has no project.json.")' "$LPEEK") || exit 1
 if [ $# -eq 0 ]; then
     echo "$LPEEK"
     exit
