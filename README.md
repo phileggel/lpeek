@@ -47,10 +47,17 @@ port:
 Then ask for `/lpeek:init`. It says which of the programs below this machine has, and
 proposes to set up the rest and the project, one step at a time.
 
-No version is released yet. The instruments are scripts, and a project runs them from a
-copy of this repository mounted at `toolkit/`, which `/lpeek:init` proposes:
+The instruments are scripts, and a project runs them from a copy of this repository
+mounted at `toolkit/`, which `/lpeek:init` proposes:
 
     git submodule add https://github.com/phileggel/lpeek toolkit
+
+A project works on one version, a tag that the
+[releases](https://github.com/phileggel/lpeek/releases) list. The plugin and the copy
+are set to the same one, the copy's commit being the project's to commit:
+
+    claude plugin marketplace add phileggel/lpeek@<tag> --scope project
+    git -C toolkit fetch --tags && git -C toolkit checkout <tag>
 
 `CHANGELOG.md` is what a project must act on when it takes a newer version: the middle
 number moves when a tool changes what it reports.

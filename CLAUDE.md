@@ -118,5 +118,13 @@ tool it tests. A commit touching two scopes is usually two commits.
 ## Releasing
 
 Whether to cut a version, and which number moves, is the owner's call; the middle one
-moves when a tool changes what it reports. On that word the agent cuts it, as the flow's
-`method.md` says, and the owner publishes it.
+moves when a tool changes what it reports. A version holds the lines under *Unreleased*.
+On the owner's word the agent:
+
+1. on a branch `doc/v<version>` cut from a fresh `main`, runs
+   `python3 gates/release.py prepare <version> "<why>"`, and lands that commit through its
+   pull request. The commit is mechanical and owes no review;
+2. once `Quality` is green on it on `main`, runs `python3 gates/release.py tag <version>`,
+   which tags it and makes the draft release.
+
+The owner publishes the draft.

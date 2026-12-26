@@ -13,6 +13,7 @@
 ...and --verbose adds the reach
 ...and -o writes where it is told
 ...and LPEEK_GAMES holding only spaces and commas leaves the file read
+...and Quality was read on that commit
 ...and README.md may not name a campaign either
 ...and RE_STATE moves state, not the tree scanned
 ...and RE_STATE naming that re/ settles it
@@ -66,6 +67,7 @@
 ...and calls a glob that matches nothing stale (nested)
 ...and clr as a write
 ...and commentlint refuses the same seed, asm decoded and all
+...and commits nothing
 ...and counts as one reference
 ...and counts every arm it swept, not just movem
 ...and counts it among the sites it swept
@@ -94,6 +96,7 @@
 ...and m68dis agrees behind a form only a 68020 has
 ...and m68dis agrees behind a line-A call
 ...and m68dis agrees behind a word nothing decodes
+...and makes no second draft
 ...and marks a reading the image is too short to settle
 ...and marks one the decoder reads past the end of
 ...and names each form
@@ -106,6 +109,7 @@
 ...and never at the working tree's
 ...and no does-not-sum caveat where there is no such column
 ...and no seed names a build system or a language
+...and no tag yet
 ...and not at all when another spelling of it was read
 ...and not those through the base
 ...and one bad image in a list writes nothing at all
@@ -172,10 +176,12 @@
 ...and the verdict counts what was classed (flat)
 ...and the verdict counts what was classed (nested)
 ...and the verdict says the length it looked for
+...and the version in the plugin's manifest
 ...and the zero is still honest
 ...and the zero stays honest
 ...and with no --base it says it did not look
 ...and with no title it says that GAME was not checked
+...annotated
 ...beside a note that the column does not sum
 ...by kind (flat)
 ...by kind (nested)
@@ -194,11 +200,13 @@
 ...so the image is the size of the disk
 ...taken from the boot sector, with the tracks agreeing
 ...the ghost claim's own line provably reached the scan
+...the release is a draft
 ...wherever the config says it is
 ...which is still reported
 ...while --help still answers
 ...while citeaddr:mid on the line exempts it
 ...while the tools import each other flat
+...with the lines of that version alone
 ...with the span it covers
 ...with the version heading dated
 ...with unreadable sectors past its end named separately
@@ -553,10 +561,28 @@ placeholders says so when the rule counts past the module
 placeholders survives an original of no bytes
 quit ends an emulator that ignores the command
 quit is harmless where nothing was launched
-release.py cuts and tags in one operation
 release.py names a merge in progress
+release.py prepares a version on a branch
+release.py refuses a shallow clone
+release.py refuses a shallow clone: no tag
+release.py refuses a tag that stands elsewhere
+release.py refuses a tag that stands elsewhere: no tag
+release.py refuses a version already prepared
 release.py refuses an empty Unreleased
+release.py refuses to prepare on main
+release.py refuses to prepare on main: no tag
+release.py refuses to tag a commit with no run
+release.py refuses to tag a commit with no run: no tag
+release.py refuses to tag a red commit
+release.py refuses to tag a red commit: no tag
+release.py refuses to tag what main does not hold
+release.py refuses to tag what main does not hold: no tag
+release.py refuses to tag while Quality runs
+release.py refuses to tag while Quality runs: no tag
 release.py refuses unrelated staged work
+release.py says that the draft failed
+release.py tags the commit of main and drafts the release
+release.py tags the last landing of a version
 ruff finds no errors
 rule_paths as a string refuses
 screen survives planar -> idx -> png

@@ -11,10 +11,11 @@ re-read any negative you recorded with the old reader, and re-check the
 `verified.json` entries the tool now claims differently. A last-number
 bump never changes what a tool reports.
 
-Campaigns pin a sha, so a tag is a label on one, not a release process.
+A version is a tag on `main`, and a campaign pins the commit it names.
 
     git -C toolkit fetch --tags && git -C toolkit describe --tags
 
 ## Unreleased
 
-Nothing a consumer must act on.
+- **The first version.** Act: mount this repository at `toolkit/`, at this version's tag,
+  and run the campaign's own checks against it. `README.md` says how, under *Install*.
