@@ -21,7 +21,8 @@ Written to read the same in every repository that works this way.
 - `.claude/settings.json` — which plugins the project enables. Never: edited by the
   agent.
 - `.claude/daneel.json` — what the flow's pieces read of this project: its board, the
-  size of its backlog, its commit scopes. Never: a rule of the process.
+  size of its backlog, its commit scopes, the paths its audit checks. Never: a rule of
+  the process.
 - `.githooks/pre-push` — the suite and the gates, before a push leaves. Never: skipped
   to land something red.
 - `.github/workflows/quality.yml` — runs the hook on every pull request and on `main`.
