@@ -17,6 +17,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+Nothing a consumer must act on.
+
+## v0.3.0 — 2026-12-26
+
 - **`hatari.py`, `memory.py` and `exectrace.py` are gone: hatarigato drives Hatari.** Act,
   if a script of yours imports one. [hatarigato](https://github.com/phileggel/hatarigato)
   starts the machine, freezes it, reads and writes its memory, captures a frame, and gives
