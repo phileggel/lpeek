@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Compares two .idx frames — game-agnostic.
+"""Compares two frames — game-agnostic.
+
+Each is an `.idx`, or a PNG that hatarigato's `capture` wrote.
 
 Indices compare directly — the colour-cycled slot means the same pixel on
 both sides even mid-pulse. Reports the mismatch count, a per-region summary,
@@ -18,8 +20,15 @@ import screen  # noqa: E402
 W, H = screen.W, screen.H
 
 def main(a_path, b_path, out_path, masks=()):
-    a, pal = screen.load_idx(a_path)
-    b, _ = screen.load_idx(b_path)
+    a, pal = screen.load_frame(a_path)
+    b, pal_b = screen.load_frame(b_path)
+    # Equal palettes mean that a number is the same colour on both sides. An
+    # `.idx` holds the machine's numbers by contract, and its palette may be
+    # caught at another moment; a PNG may have been numbered anew.
+    if pal != pal_b and (screen.is_png(a_path) or screen.is_png(b_path)):
+        print("the palettes differ: the colour numbers compared below are the "
+              "machine's only\n  if no program wrote the PNG again since "
+              "`capture`")
     boxes = []
     for m in masks:
         x, y, w, h = (int(v) for v in m.split(","))

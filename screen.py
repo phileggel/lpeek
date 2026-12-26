@@ -41,6 +41,79 @@ def load_idx(path):
     return data[: W * H], data[W * H : W * H + 48]
 
 
+PNG = b"\x89PNG\r\n\x1a\n"
+# The eight levels of a channel, as a PNG of `capture` holds them.
+LEVELS = {level * 255 // 7: level for level in range(8)}
+
+
+def load_png(path):
+    """What `load_idx` gives, from a PNG that hatarigato's `capture` wrote.
+
+    That form and no other: 320x200, a colour number of four bits a pixel,
+    sixteen colours of the ST, lines with no filter, four chunks. A program
+    that writes a PNG again is free to number its colours anew. Most leave
+    a mark refused here, and one that leaves none has changed the palette,
+    which the caller has to compare.
+    """
+    def refused(why):
+        return SystemExit(f"{path}: {why}. A PNG is read only as "
+                          "hatarigato's `capture` writes it.")
+
+    data = Path(path).read_bytes()
+    if not data.startswith(PNG):
+        raise refused("it is no PNG")
+    chunks, at = [], len(PNG)
+    while at < len(data):
+        size, tag = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
+        held, end = data[at + 8:at + 8 + size], at + 12 + size
+        if end > len(data) or zlib.crc32(tag + held) != int.from_bytes(
+                data[end - 4:end], "big"):
+            raise refused("it is cut short or damaged")
+        chunks.append((tag, held))
+        at = end
+    if not chunks or chunks[-1][0] != b"IEND":
+        raise refused("it is cut short or damaged")
+    if chunks[0][1] != struct.pack(">IIBBBBB", W, H, 4, 3, 0, 0, 0):
+        raise refused(f"it is not {W}x{H} with a colour number of four bits "
+                      "a pixel")
+    if [tag for tag, _ in chunks] != [b"IHDR", b"PLTE", b"IDAT", b"IEND"]:
+        raise refused("it holds other chunks: another program wrote it")
+    colours, packed = chunks[1][1], chunks[2][1]
+    if len(colours) != 48 or not set(colours) <= set(LEVELS):
+        raise refused("its palette is not sixteen colours of the ST")
+    try:
+        lines = zlib.decompress(packed)
+    except zlib.error as why:
+        raise refused(f"its pixels cannot be read: {why}")
+    line = 1 + W // 2
+    if len(lines) != line * H:
+        raise refused("it does not hold all its lines")
+    if any(lines[::line]):
+        raise refused("its lines are filtered")
+    pixels = bytes(number for y in range(H)
+                   for pair in lines[y * line + 1:(y + 1) * line]
+                   for number in (pair >> 4, pair & 15))
+    return pixels, bytes(LEVELS[level] for level in colours)
+
+
+def is_png(path):
+    """Whether it is to be read as a PNG: by its first bytes or its name."""
+    with open(path, "rb") as held:
+        return (held.read(len(PNG)) == PNG
+                or Path(path).suffix.lower() == ".png")
+
+
+def load_frame(path):
+    """A frame's colour numbers and palette, from an `.idx` or a PNG."""
+    if is_png(path):
+        return load_png(path)
+    pixels, palette = load_idx(path)
+    if len(pixels) < W * H:
+        raise SystemExit(f"{path}: it is no frame: {len(pixels)} pixels of "
+                         f"{W * H}")
+    return pixels, palette
+
+
 def write_png(path, rgb_rows):
     def chunk(tag, data):
         c = struct.pack(">I", len(data)) + tag + data
@@ -48,7 +121,7 @@ def write_png(path, rgb_rows):
 
     raw = b"".join(b"\x00" + row for row in rgb_rows)
     Path(path).write_bytes(
-        b"\x89PNG\r\n\x1a\n"
+        PNG
         + chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0))
         + chunk(b"IDAT", zlib.compress(raw))
         + chunk(b"IEND", b"")

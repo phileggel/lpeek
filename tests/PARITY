@@ -145,6 +145,7 @@
 ...and says how many it left out (nested)
 ...and says it could not ask git
 ...and says nothing about one that took
+...and says nothing of it for two .idx
 ...and says so
 ...and says so (indented as code)
 ...and says so (nested)
@@ -210,6 +211,7 @@
 ...naming the register
 ...nor one after a digit
 ...nor the last ones under a short address
+...on either side
 ...over an otherwise clean zero
 ...says the other form was not looked for
 ...so the image is not sized from it
@@ -501,7 +503,27 @@ fat12x refuses a readable non-image (empty.img)
 fat12x refuses an option where the out root goes
 fat12x refuses an out root that is not a directory
 five digits before a register are an address, not a displacement
+framediff finds the differences of two .idx
+framediff reads a PNG under any name
 framediff reads the .idx contract through screen
+framediff refuses a PNG cut between two chunks
+framediff refuses a PNG cut inside its first bytes
+framediff refuses a PNG cut short
+framediff refuses a PNG of another size
+framediff refuses a PNG with a chunk `capture` does not write
+framediff refuses a PNG with a damaged byte
+framediff refuses a PNG with a filtered line
+framediff refuses a PNG with colours an ST has not
+framediff refuses a PNG with fewer colours
+framediff refuses a PNG with lines missing
+framediff refuses a PNG with no colour numbers
+framediff refuses a PNG with pixels that do not unpack
+framediff refuses a file too short for a frame
+framediff says of two .idx what it did
+framediff says that a PNG has another palette
+framediff says the same of a.idx and b.png
+framediff says the same of a.png and b.idx
+framediff says the same of a.png and b.png
 hatari builds the commands its debugger documents
 import asmbuild
 import citeaddr
