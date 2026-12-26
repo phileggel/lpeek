@@ -187,7 +187,10 @@ previews. The `.idx` format is the contract between the two sides.
 
 `framediff.py` — index-level comparison of two `.idx` frames, with mask
 boxes for regions that are allowed to differ. Palette-cycling slots
-compare equal by construction.
+compare equal by construction. Either frame may be a PNG that hatarigato's `capture`
+wrote, which keeps the same colour numbers. Give it as it is: a program that writes a PNG
+again may number the colours anew. Another form of PNG is refused, and the report says
+when the palettes of the two frames differ.
 
     python3 toolkit/framediff.py a.idx b.idx [out.png] [x,y,w,h ...]
 
