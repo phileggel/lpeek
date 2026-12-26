@@ -71,6 +71,7 @@ consuming campaign owns three things this repository never sees:
 | game-specific tool | `re/tools/`, `re/verify/` | a message decoder, a capture driver |
 | produced artefact | `re/` | `verified.json`, `NOTES.md`, `ARCHITECTURE.md` |
 | config artefact | `re/` | `project.json`, `images.json`, `uncited.json` |
+| what the agent must know of this game | `re/ANALYSIS.md` | what paces it, which listing misaligns, its own tools, how its `asm/` is laid out |
 
 A tool here never opens one of those by path. `state.py` locates the
 campaign's state directory and everything else asks it — that indirection
@@ -321,6 +322,19 @@ makes a file copyable between campaigns; `path()` answers anything, and
 **What this repository runs on itself**, and no campaign runs: the gates
 in `gates/` and the suite under `tests/`. They are not instruments and
 have no entry above; `docs/agentic-setup.md` says what each is for.
+
+### What the agent is given
+
+| piece | what it does |
+|---|---|
+| `/lpeek:init` | sets up the machine and the project of a port |
+| `/lpeek:asm-analysis` | reads the original's code for a feature before a line of it is ported, and writes the analysis that the port and its comments come from |
+| the agent `lpeek:reviewer-asm` | reads the commits before they are pushed, and opens each cited address in the binary. It changes nothing |
+
+They know no game. What they need of this one is in `re/project.json` and
+`re/images.json`, and, where a project writes it, in `re/ANALYSIS.md`, which both read
+first: what no instrument can tell, in prose, with no form to follow. When a check runs
+and what stops a commit are the project's own: its hook calls the instruments.
 
 ### Run from the plugin
 

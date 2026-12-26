@@ -46,6 +46,10 @@ its one rule, the gates of its inventory.
   manifest and the list that names it. Never: a version written by hand.
 - `skills/init/` — the plugin's skill that sets up a port: the programs of the machine
   and the project. Never: a step without the owner's yes, nor a file written twice.
+- `skills/asm-analysis/` — the plugin's skill that reads the original's code before a rule
+  is ported. Never: what only one game needs, nor an address of one.
+- `agents/reviewer-asm.md` — the plugin's reviewer, which opens each address that a
+  commit cites. Never: fixes, nor what only one game needs.
 - `.claude/skills/run-entry/` — takes one issue from Queued to closed. Never: a second
   issue in the same call, nor a guess where a question is owed.
 - `.claude/skills/run-batch/` — runs the batch the owner approved, then ends it with its
