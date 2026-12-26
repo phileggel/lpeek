@@ -27,6 +27,7 @@
 ...and `docs/tests/x.md` is read like any document
 ...and a MOVE destination past its source
 ...and a PC-relative comparison
+...and a bra that the decoding passes over
 ...and a byte of each
 ...and a byte-order mark before the first title does not hide it
 ...and a citation at its first byte is passed over, not flagged
@@ -36,6 +37,7 @@
 ...and a fence is not credited from the prose above it
 ...and a fixture is read for a title, and for nothing else
 ...and a heading vouches for nothing beneath it
+...and a jmp that the decoding passes over
 ...and a jump backwards
 ...and a link whose target names a campaign is found
 ...and a list of titles it cannot read is refused by name, with no traceback
@@ -77,6 +79,8 @@
 ...and banked the real ones
 ...and banks the address without the reading
 ...and bytes behind a marked dc.b are not judged
+...and callargs names the pinned one
+...and callargs says how to install it
 ...and calls a glob that matches nothing stale (flat)
 ...and calls a glob that matches nothing stale (nested)
 ...and calls a glob that matches nothing stale (plugin)
@@ -152,6 +156,7 @@
 ...and names the comment source it did not read (plugin)
 ...and names the dc.b line the rule declines
 ...and names the instruction it lands inside
+...and names the key
 ...and names the registers the negative is over
 ...and never at the working tree's
 ...and no does-not-sum caveat where there is no such column
@@ -160,6 +165,9 @@
 ...and not at all when another spelling of it was read
 ...and not those through the base
 ...and nothing is written
+...and one alone (flat)
+...and one alone (nested)
+...and one alone (plugin)
 ...and one bad image in a list writes nothing at all
 ...and one instruction that does both is both
 ...and one sector is unrecovered inside the filesystem
@@ -195,7 +203,14 @@
 ...and refuses a listing with nothing in it
 ...and refuses a missing image before writing
 ...and refuses an unreadable image
+...and refuses with an image that is not there
 ...and runs when one glob matches, empty siblings and all
+...and says a call it cannot follow (flat)
+...and says a call it cannot follow (nested)
+...and says a call it cannot follow (plugin)
+...and says a jump (flat)
+...and says a jump (nested)
+...and says a jump (plugin)
 ...and says how many it did not read (flat)
 ...and says how many it did not read (nested)
 ...and says how many it did not read (plugin)
@@ -205,6 +220,9 @@
 ...and says it could not ask git
 ...and says nothing about one that took
 ...and says nothing of it for two .idx
+...and says one it cannot read (flat)
+...and says one it cannot read (nested)
+...and says one it cannot read (plugin)
 ...and says so
 ...and says so (indented as code)
 ...and says so (nested)
@@ -238,6 +256,7 @@
 ...and the calls through the others are not followed
 ...and the class it left is named
 ...and the continuation lines cite what the paragraph cites
+...and the image that its offsets are read in
 ...and the ones after it
 ...and the other two readers agree on a bftst
 ...and the other two readers agree on a full-format index
@@ -260,6 +279,7 @@
 ...and the zero stays honest
 ...and uncited names the pinned one
 ...and uncited says how to install it
+...and what is no address
 ...and with no --base it says it did not look
 ...and with no title it says that GAME was not checked
 ...and xrefs names the pinned one
@@ -284,9 +304,17 @@
 ...by kind (plugin)
 ...counted apart from the other places it stopped
 ...counting both
+...counts the calls it has
 ...even beside a found reference
+...follows the table (flat)
+...follows the table (nested)
+...follows the table (plugin)
 ...in its routine too
 ...in the last instruction too
+...lists all that a caller drops (flat)
+...lists all that a caller drops (nested)
+...lists all that a caller drops (plugin)
+...names a call that another image hides
 ...naming the glob rather than blaming the shape (flat)
 ...naming the glob rather than blaming the shape (nested)
 ...naming the glob rather than blaming the shape (plugin)
@@ -296,8 +324,26 @@
 ...on either side
 ...over an otherwise clean zero
 ...says the other form was not looked for
+...sees a push that is written over (flat)
+...sees a push that is written over (nested)
+...sees a push that is written over (plugin)
+...sees an argument that is written (flat)
+...sees an argument that is written (nested)
+...sees an argument that is written (plugin)
 ...so the image is not sized from it
 ...so the image is the size of the disk
+...stops at a branch (flat)
+...stops at a branch (nested)
+...stops at a branch (plugin)
+...stops where a path comes in (flat)
+...stops where a path comes in (nested)
+...stops where a path comes in (plugin)
+...stops where a routine is run into (flat)
+...stops where a routine is run into (nested)
+...stops where a routine is run into (plugin)
+...stops where the stack is moved (flat)
+...stops where the stack is moved (nested)
+...stops where the stack is moved (plugin)
 ...taken from the boot sector, with the tracks agreeing
 ...the ghost claim's own line provably reached the scan
 ...the release is a draft
@@ -459,6 +505,21 @@ asmbuild skips green with no module list
 asmbuild.py reads its campaign, whatever GIT_DIR names (flat)
 asmbuild.py reads its campaign, whatever GIT_DIR names (nested)
 asmbuild.py reads its campaign, whatever GIT_DIR names (plugin)
+callargs counts the calls (flat)
+callargs counts the calls (nested)
+callargs counts the calls (plugin)
+callargs names a jump that is run into, and branched to
+callargs reads each image as its own
+callargs refuses a version that is not pinned
+callargs says that it follows no table
+callargs says that nothing calls an address
+callargs sees a look at the stack before a call
+callargs sees a pop before a call
+callargs sees a push of what is popped before a call
+callargs sees a write by an index before a call
+callargs sees an unlink before a call
+callargs sees data before a call
+callargs shows the instructions before a call
 checkdraft passes a clean draft (flat)
 checkdraft passes a clean draft (nested)
 checkdraft passes a clean draft (plugin)

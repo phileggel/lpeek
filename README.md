@@ -90,7 +90,7 @@ the failure this repository exists to prevent.
 | `citeaddr_data` | `citeaddr.py` | **optional.** A campaign's data macros, added to the assembler's own `dc.` / `ds.` / `even` |
 | `entry_points` | `uncited.py` | **required by it alone.** The addresses the walk starts from, as `$`-hex: where the program starts, each interrupt handler it installs, each routine it reaches only through a table |
 | `base_register` | `uncited.py` | **optional.** The address registers the program keeps on its variables, as `["a4"]`. Without it, only the variables at an address are listed |
-| `register_values` | `uncited.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call the walk cannot follow |
+| `register_values` | `uncited.py`, `callargs.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call that neither can follow |
 
 **A required key has no default.** A missing file, or a missing key, is a
 refusal naming what to add. A default there would name a layout *inside a
@@ -211,6 +211,15 @@ back for a byte pair, and reports a thunked site as thunked instead of
 guessing.
 
     ostraps [--kind XBIOS] [--images F@LOAD]
+
+`callargs.py` — every caller of a routine, with the values it pushes: where
+the routine finds each, and the instruction that pushes it. `--before N` adds
+the N instructions before the call, for arguments in registers. A list that a
+branch cuts is said to be incomplete, and the report ends with the calls whose
+target the program computes. With the register of a jump table in `register_values`, a
+call through the table is listed too.
+
+    callargs '$XXXXX' [--before N]
 
 ### `binary_port:` — holding a port to the binary
 
