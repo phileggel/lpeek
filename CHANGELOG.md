@@ -46,6 +46,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 - **A Capstone of your own in `~/.local/share/lpeek/pylib` is refused where it is not the
   version that lpeek carries.** Act, if you have one: the refusal gives the two commands
   that replace it.
+- **`callargs` lists what each caller of a routine passes to it.** Act, if you keep a tool
+  of your own for this: compare the two on the routines your notes name, then remove yours.
+  To have a call through a jump table listed, give its register in `register_values` of
+  `project.json`.
 
 ## v0.2.0 — 2026-12-26
 

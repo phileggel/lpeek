@@ -51,6 +51,7 @@ machine. Unpinned, an animated screen is evidence about timing and not about the
 - A tool that lists the sites touching a record offset **locates a field and never
   justifies a rule**: it does not say which record the pointer held.
 - Callers: `xrefs`, never a grep of a listing, then read each site in the binary.
+  `callargs` lists what each one pushes, and with `--before 6` what it loads.
 
 ## Step 2 — Establish the pointer before reading any offset
 

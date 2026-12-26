@@ -131,21 +131,16 @@ def _direct():
 DIRECT = _direct()
 
 
-def images():
-    """`[(load, bytes, name)]`, every image of the manifest and no two
-    sharing an address.
-
-    An image that is listed and not on disk is a part of the program the
-    walk would stop at, in a report that looks whole. Overlays share
-    addresses by construction, and an entry point in a shared range would
-    be walked in whichever image came first.
-    """
+def listed():
+    """`[(load, bytes, name)]`, every image of the manifest: one that is
+    listed and not on disk is a part of the program that no report made
+    from the rest would name."""
     found = sorted((load, data, path.name)
                    for path, load, data in load_images(None))
-    listed = len(json.loads(MANIFEST.read_text())["images"])
-    if len(found) != listed:
+    named = len(json.loads(MANIFEST.read_text())["images"])
+    if len(found) != named:
         raise SystemExit(
-            f"{MANIFEST.name} lists {listed} image(s) and {len(found)} "
+            f"{MANIFEST.name} lists {named} image(s) and {len(found)} "
             "could be read.\n  Refusing to walk part of the program: the "
             "routines of the rest would be\n  missing from the list, and "
             "nothing in it would say so.")
@@ -154,6 +149,14 @@ def images():
             raise SystemExit(f"{name} holds no byte.\n  Refusing to walk: "
                              "an image with nothing in it is no part of a "
                              "program,\n  and the manifest says it is one.")
+    return found
+
+
+def images():
+    """The images `listed` gives, no two sharing an address. Overlays share
+    addresses by construction, and an entry point in a shared range would
+    be walked in whichever image came first."""
+    found = listed()
     for (lo, data, a), (hi, _, b) in zip(found, found[1:]):
         if hi < lo + len(data):
             raise SystemExit(
