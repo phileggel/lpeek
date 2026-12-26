@@ -76,6 +76,50 @@ AROUND = None if _mounted() else _around()
 INSIDE = _HERE.parent if _mounted() else AROUND
 
 
+def _install(tag):
+    """The commands that put a version in place, whatever was there.
+
+    Removed first, and not updated: a copy of `main` calls itself by the
+    last version, so an update to that version finds nothing to do.
+    """
+    return (" from the campaign's folder, before the next session:\n"
+            f"    claude plugin marketplace add phileggel/lpeek@{tag} "
+            "--scope project\n"
+            "    claude plugin uninstall lpeek@lpeek --scope project\n"
+            "    claude plugin install lpeek@lpeek --scope project")
+
+
+def _pinned(campaign):
+    """Refuse unless these files are the version that the campaign pins.
+
+    A campaign pins a version by the `ref` of the lpeek marketplace in its
+    settings, and nothing installs it when that changes: `claude plugin
+    update` itself answers that the old one is the latest. What an
+    instrument reports moves with its version, so a report by another one
+    than the campaign's commit names is a wrong answer that reads like a
+    clean one.
+    """
+    manifest = _HERE / ".claude-plugin" / "plugin.json"
+    mine = "v" + json.loads(manifest.read_text())["version"]
+    where = campaign / ".claude" / "settings.json"
+    try:
+        pin = (json.loads(where.read_text())
+               ["extraKnownMarketplaces"]["lpeek"]["source"]["ref"])
+    except (OSError, ValueError, LookupError, TypeError) as why:
+        raise SystemExit(
+            f"{where} pins no version of lpeek ({type(why).__name__}: {why})."
+            f"\n  This says it is {mine}. To pin that version,"
+            + _install(mine))
+    if pin != mine:
+        raise SystemExit(
+            f"this is lpeek {mine}, and {where} pins {pin}.\n"
+            "  To install the version pinned," + _install(pin))
+
+
+if AROUND:
+    _pinned(AROUND)
+
+
 def _locate():
     override = os.environ.get("RE_STATE")
     if override:

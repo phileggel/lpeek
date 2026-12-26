@@ -28,6 +28,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 - **An instrument runs from the installed plugin's folder**, and reads the campaign that
   holds the working directory. `README.md`, *Run from the plugin*, says how a script finds
   the folder. Nothing changes in a mount.
+- **In a session, each runnable instrument is a command by its name**, and an instrument of
+  the plugin refuses when it is not the version that the campaign's `.claude/settings.json`
+  pins. Act, once you run it from the plugin: after each change of the tag there, run the
+  commands that the refusal gives.
 
 ## v0.2.0 — 2026-12-26
 

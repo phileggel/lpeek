@@ -40,7 +40,7 @@ adds to the processor, and it serves no other machine.
 lpeek is a [Claude Code](https://claude.com/claude-code) plugin. In the project of the
 port:
 
-    claude plugin marketplace add phileggel/lpeek --scope project
+    claude plugin marketplace add phileggel/lpeek@<tag> --scope project
     claude plugin install lpeek@lpeek --scope project
 
 Then ask for `/lpeek:init`. It says which of the programs below this machine has, and
@@ -161,7 +161,8 @@ campaign's own tools import.
 
 `gates/checkinventory.py` keeps the list complete: an instrument with no
 entry here, an entry naming no file, or a runnable instrument with no
-command is a failure.
+command is a failure. It keeps the plugin's commands too: `bin/` has one for each runnable
+instrument, and no other.
 
 ### `frame:` — judging a frame
 
@@ -323,6 +324,9 @@ have no entry above; `docs/agentic-setup.md` says what each is for.
 
 ### Run from the plugin
 
+In a session of Claude Code, each runnable instrument is a command by its name, such as
+`citecheck HEAD` or `xrefs '$XXXXX'`.
+
 The folder of the installed plugin holds the same files, and a campaign needs no other
 copy: an instrument run from there reads the campaign that holds the working directory,
 the folder whose `re/` has a `project.json`, or any folder below it. One that
@@ -342,6 +346,21 @@ instruments by its name, with `capstone` from `ostraps`:
 
     sys.path.insert(0, os.environ["LPEEK"])
     from ostraps import capstone, stream
+
+The instruments import each other by name, so no module of the campaign's own is called
+`state` or by the name of another one of them.
+
+**An instrument refuses, in a campaign, when it is not the version that the campaign
+pins**, which is the tag its `.claude/settings.json` gives the lpeek marketplace. A change
+of that tag, by hand or by a commit, installs nothing, and `claude plugin update` alone
+answers that the old version is the latest. In the campaign's folder, this pins a version
+and installs it, for the next session:
+
+    claude plugin marketplace add phileggel/lpeek@<tag> --scope project
+    claude plugin uninstall lpeek@lpeek --scope project
+    claude plugin install lpeek@lpeek --scope project
+
+A mount at `toolkit/` or `re/toolkit/` is not concerned: its commit is its version.
 
 ## Starting a campaign
 

@@ -8,7 +8,7 @@ it, and whether it says so *well* is a reviewer's judgement — the same
 split `checkgeneric` keeps with `toolkit-reviewer`, and a gate that
 graded prose would be the second half done badly.
 
-Three failures, and they are the three ways the list stops being a list:
+Five failures. Three are the ways the list stops being a list:
 
 - an instrument with no entry, which is how a new file's commit prefix
   becomes a guess;
@@ -17,11 +17,18 @@ Three failures, and they are the three ways the list stops being a list:
 - a runnable instrument whose entry carries no command, which is the
   question the README is opened to answer.
 
+Two are the ways the plugin's commands stop being the instruments, since a
+session calls one by its name in `bin/`:
+
+- a runnable instrument with no command there that can be run;
+- a command there that is no runnable instrument.
+
 The root is this file's grandparent, not its own directory. Rooted at
 `gates/` the scan finds three files, calls the list complete, and reports
 **clean** with the inventory unenforced.
 """
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -113,6 +120,9 @@ def main():
                     if runnable and name in listed
                     and not any("toolkit/" + name in c for c in listed[name]))
 
+    commands = {p.name for p in ROOT.glob("bin/*") if os.access(p, os.X_OK)}
+    wanted = {Path(name).stem for name, runs in have.items() if runs}
+
     for name in missing:
         print("  MISSING   %s has no entry in README.md" % name)
     for name in unknown:
@@ -122,7 +132,14 @@ def main():
         print("  NO CALL   %s is runnable and its entry shows no "
               "`python3 toolkit/%s` command" % (name, name))
 
-    bad = len(missing) + len(unknown) + len(silent)
+    for name in sorted(wanted - commands):
+        print("  NO COMMAND  %s.py is runnable and bin/%s is not"
+              % (name, name))
+    for name in sorted(commands - wanted):
+        print("  NO TOOL   bin/%s runs no instrument" % name)
+
+    bad = (len(missing) + len(unknown) + len(silent)
+           + len(wanted ^ commands))
     runnable = sum(1 for r in have.values() if r)
     print("%s: %d instrument(s), %d runnable, %d entr(ies)"
           % ("FAILED" if bad else "complete", len(have), runnable,

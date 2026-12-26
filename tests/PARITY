@@ -30,6 +30,8 @@
 ...and a byte of each
 ...and a byte-order mark before the first title does not hide it
 ...and a citation at its first byte is passed over, not flagged
+...and a command for a library
+...and a command that cannot be run
 ...and a covered address with no room to decode says so
 ...and a fence is not credited from the prose above it
 ...and a fixture is read for a title, and for nothing else
@@ -65,6 +67,8 @@
 ...and appears beside real findings (flat)
 ...and appears beside real findings (nested)
 ...and appears beside real findings (plugin)
+...and asmbuild names the pinned one
+...and asmbuild says how to install it
 ...and at an odd last byte
 ...and banked nothing
 ...and banked the real ones
@@ -73,8 +77,14 @@
 ...and calls a glob that matches nothing stale (flat)
 ...and calls a glob that matches nothing stale (nested)
 ...and calls a glob that matches nothing stale (plugin)
+...and citeaddr names the pinned one
+...and citeaddr says how to install it
+...and citecheck names the pinned one
+...and citecheck says how to install it
 ...and clr as a write
+...and commentlint names the pinned one
 ...and commentlint refuses the same seed, asm decoded and all
+...and commentlint says how to install it
 ...and commits nothing
 ...and counts as computed only the others
 ...and counts as one reference
@@ -88,13 +98,21 @@
 ...and does not re-read what the ledger settled
 ...and every line names the source
 ...and exits 1 on it
+...and fat12x names the pinned one
+...and fat12x says how to install it
 ...and finds a MOVEM through its register mask
 ...and flags nothing in a clean file
+...and framediff names the pinned one
+...and framediff says how to install it
+...and gitscope names the pinned one
+...and gitscope says how to install it
 ...and goes on to its verdict
 ...and how many such operands the walk met, by register
 ...and in a commit, read at that commit (flat)
 ...and in a commit, read at that commit (nested)
 ...and in a commit, read at that commit (plugin)
+...and invented names the pinned one
+...and invented says how to install it
 ...and it finds no title then, rather than every line
 ...and its bytes are counted once
 ...and its subject carries a scope the convention allows
@@ -108,6 +126,8 @@
 ...and m68dis agrees behind a form only a 68020 has
 ...and m68dis agrees behind a line-A call
 ...and m68dis agrees behind a word nothing decodes
+...and m68dis names the pinned one
+...and m68dis says how to install it
 ...and makes no second draft
 ...and marks a reading the image is too short to settle
 ...and marks one the decoder reads past the end of
@@ -139,8 +159,14 @@
 ...and only advises on one in code
 ...and only one the listing covers
 ...and only the uncovered one is listed
+...and ostraps names the pinned one
+...and ostraps says how to install it
 ...and over how many bytes of the images
+...and placeholders names the pinned one
+...and placeholders says how to install it
 ...and prints none of it unasked
+...and reach names the pinned one
+...and reach says how to install it
 ...and reads a word only a 68020 decodes as data
 ...and reads every file
 ...and reads markdown outside templates too
@@ -177,11 +203,19 @@
 ...and says the stride rather than a solid span
 ...and says which left the images
 ...and says which line
+...and screen names the pinned one
+...and screen says how to install it
 ...and shows its notes first
 ...and so does an image given by its full path
 ...and so is one that holds a tracked file
+...and state names the pinned one
+...and state says how to install it
+...and statediff names the pinned one
+...and statediff says how to install it
 ...and stays quiet where no escape is near
 ...and stops nowhere
+...and stx2img names the pinned one
+...and stx2img says how to install it
 ...and survives fd 1 being closed
 ...and the calls through the others are not followed
 ...and the class it left is named
@@ -206,8 +240,12 @@
 ...and the version in the plugin's manifest
 ...and the zero is still honest
 ...and the zero stays honest
+...and uncited names the pinned one
+...and uncited says how to install it
 ...and with no --base it says it did not look
 ...and with no title it says that GAME was not checked
+...and xrefs names the pinned one
+...and xrefs says how to install it
 ...annotated
 ...beside a note that the column does not sum
 ...beside it, in 41F9 0001 2000
@@ -290,12 +328,19 @@ a byte that two slots share is counted once
 a byte two routines hold is one byte of the image
 a byte walked twice is counted once
 a campaign driver imports the toolkit as a package
+a campaign with a pin with no ref is told how to pin
+a campaign with no pin is told how to pin
+a campaign with no settings is told how to pin
+a campaign with settings it cannot read is told how to pin
 a campaign's tool imports from the plugin's folder
 a citation does not reach past its own block
 a citation inside an instruction ends the run before it and starts one after
 a citation of a slot cites the routine behind it
 a cited address between two instructions ends the run
 a classed run that --run does not ask for is neither named as classing nothing nor counted as left out
+a command called by its name reports what the path does
+a command called through a link reports what the path does
+a command refuses a version that is not pinned
 a comment or a blank line changes nothing
 a covered range sits beside an uncovered one
 a dash after a comma is a sign
@@ -383,6 +428,7 @@ asmbuild refuses a module name holding a path
 asmbuild refuses a module name that is a path
 asmbuild refuses a module name that is only dots
 asmbuild refuses a path climbing out
+asmbuild refuses a version that is not pinned
 asmbuild refuses an absolute path
 asmbuild refuses without a module list
 asmbuild reports a matching module (flat mount)
@@ -406,8 +452,10 @@ checkgeneric still catches HOSTPATH
 checkgeneric still catches LAYOUT
 checkgeneric still catches PROJECT
 checkgeneric still catches STATE
+checkinventory catches a command with no instrument
 checkinventory catches a runnable entry with no command
 checkinventory catches an entry naming no file
+checkinventory catches an instrument with no command in bin/
 checkinventory catches an instrument with no entry
 checkinventory covers every instrument
 checkinventory does not credit a commented-out entry
@@ -488,6 +536,7 @@ citeaddr reads the same files with GIT_WORK_TREE in the environment (plugin)
 citeaddr refuses a pattern that matches no anchor
 citeaddr refuses a payload it cannot count
 citeaddr refuses a target that is not there
+citeaddr refuses a version that is not pinned
 citeaddr refuses an anchor regex with no addr group
 citeaddr refuses anchors that run backwards
 citeaddr says nothing of ignored files when there is none
@@ -530,6 +579,7 @@ citecheck reads past a symlink to a directory
 citecheck reads the diff whatever diff.mnemonicPrefix says
 citecheck reads the diff whatever diff.noprefix says
 citecheck refuses a rule file it cannot read for tests
+citecheck refuses a version that is not pinned
 citecheck refuses an embedded repository it cannot diff
 citecheck sees a fully staged change
 citecheck sees a staged file from the re/ mount
@@ -552,6 +602,7 @@ commentlint --record lands beside it
 commentlint counts an over-budget block
 commentlint handles a campaign directory named re
 commentlint refuses a missing comment_sources
+commentlint refuses a version that is not pinned
 commentlint scans its own campaign, not a sibling
 eight digits with the top byte filled are not folded onto the bus
 every file parses under the stated Python floor
@@ -559,6 +610,7 @@ fat12x extracts every image it is given
 fat12x refuses a named pipe rather than waiting on it
 fat12x refuses a readable non-image (cut.img)
 fat12x refuses a readable non-image (empty.img)
+fat12x refuses a version that is not pinned
 fat12x refuses an option where the out root goes
 fat12x refuses an out root that is not a directory
 five digits before a register are an address, not a displacement
@@ -578,11 +630,13 @@ framediff refuses a PNG with lines missing
 framediff refuses a PNG with no colour numbers
 framediff refuses a PNG with pixels that do not unpack
 framediff refuses a file too short for a frame
+framediff refuses a version that is not pinned
 framediff says of two .idx what it did
 framediff says that a PNG has another palette
 framediff says the same of a.idx and b.png
 framediff says the same of a.png and b.idx
 framediff says the same of a.png and b.png
+gitscope refuses a version that is not pinned
 import asmbuild
 import citeaddr
 import citecheck
@@ -610,6 +664,7 @@ invented reads the same vocabulary citecheck does
 invented refuses a stale rule_paths (flat)
 invented refuses a stale rule_paths (nested)
 invented refuses a stale rule_paths (plugin)
+invented refuses a version that is not pinned
 invented refuses an unedited seed (flat)
 invented refuses an unedited seed (nested)
 invented refuses an unedited seed (plugin)
@@ -663,6 +718,7 @@ m68dis reads every brief index and an rte before data
 m68dis reads the same backward call
 m68dis reads the same lea
 m68dis refuses --at beside a positional file
+m68dis refuses a version that is not pinned
 m68dis refuses an --images it cannot parse
 m68dis refuses an --images that is not there
 m68dis refuses an offset and base that disagree
@@ -681,6 +737,7 @@ ostraps judges a push behind a word nothing decodes
 ostraps leaves a stubbed or later call unnamed
 ostraps names a BIOS call
 ostraps names a direct XBIOS call
+ostraps refuses a version that is not pinned
 ostraps reports a trap with no push as thunked
 ostraps reports no caller rather than inventing one
 placeholders counts seeded bytes against the original
@@ -692,6 +749,7 @@ placeholders names a seeded line written with lowercase hex
 placeholders names a seeded line written with the address ahead of the bytes
 placeholders names a seeded line written with the directive in capitals
 placeholders reads a dc.b in prose as prose
+placeholders refuses a version that is not pinned
 placeholders refuses without a module
 placeholders reports bytes alone without an original
 placeholders says so when the rule counts past the module
@@ -711,6 +769,7 @@ publish.py refuses with no draft: nothing published
 publish.py refuses with no terminal
 publish.py refuses with no terminal: nothing published
 publish.py takes no yes typed before its question
+reach refuses a version that is not pinned
 release.py names a merge in progress
 release.py prepares a version on a branch
 release.py refuses a shallow clone
@@ -735,12 +794,16 @@ release.py tags the commit of main and drafts the release
 release.py tags the last landing of a version
 ruff finds no errors
 rule_paths as a string refuses
+screen refuses a version that is not pinned
 screen survives planar -> idx -> png
 slots that lead round to each other are one routine
+state refuses a version that is not pinned
 state resolves to the project's re/
 state stays inside the checkout
+statediff refuses a version that is not pinned
 statediff reports the record and offset a reader acts on
 stx2img refuses a second positional
+stx2img refuses a version that is not pinned
 the branch condition names agree with capstone
 the d16(An) tables cover every form capstone knows
 the failing-git shim is the git that runs
@@ -799,6 +862,7 @@ uncited refuses a register value that is a number
 uncited refuses a register value that is no address
 uncited refuses a section it does not know
 uncited refuses a section written twice
+uncited refuses a version that is not pinned
 uncited refuses an empty entry_points
 uncited refuses an entry classed with an empty reason
 uncited refuses an entry in no image
@@ -854,6 +918,7 @@ xrefs refuses a --base for a register with no sites
 xrefs refuses a --base value that is not an address
 xrefs refuses a malformed --base
 xrefs refuses a register that does not exist
+xrefs refuses a version that is not pinned
 xrefs resolves a d16(An) variable, not just dispatch
 xrefs resolves d16(An) from a supplied base
 xrefs scans the manifest's image (flat)
