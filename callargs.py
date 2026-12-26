@@ -175,6 +175,20 @@ def frame(images, target):
     return "a7", 4, "as it starts" + where
 
 
+def passed_over(program, target):
+    """Names what looks like a call or a jump to `target`, and stands where
+    no instruction starts in the decoding of its image."""
+    seen = {(path, i.address) for path, insns in program.code for i in insns}
+    lost = sorted({(at, kind, path) for at, kind, path, *_ in
+                   callers(program.images, target)
+                   if (path, at) not in seen
+                   and kind.split()[0] in ("jsr", "jmp", *CONDITIONS)})
+    for at, kind, path in lost:
+        print("; $%08X looks like %s to it, and the decoding of %s passes "
+              "over it:\n;   data, or code that follows data. Read it with "
+              "m68dis --at" % (at, kind, path))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("address", help="$-hex (quote it), 0x-hex or decimal")
@@ -197,9 +211,7 @@ def main():
     print("%d call(s) to $%08X; offsets are off %s %s"
           % (len(calls), target, register, how))
     through = {id(insn): slot for insn, slot in calls}
-    seen = set()
     for path, insns in program.code:
-        seen.update((path, i.address) for i in insns)
         for at, insn in enumerate(insns):
             if id(insn) not in through:
                 continue
@@ -233,14 +245,7 @@ def main():
         print("; %d jump(s) come to it too, with what they or their callers "
               "pushed: %s" % (len(jumps),
                               ", ".join("$%08X" % a for a in jumps)))
-    lost = sorted({(at, kind, path) for at, kind, path, *_ in
-                   callers(program.images, target)
-                   if (path, at) not in seen
-                   and kind.split()[0] in ("jsr", "jmp", *CONDITIONS)})
-    for at, kind, path in lost:
-        print("; $%08X looks like %s to it, and the decoding of %s passes "
-              "over it:\n;   data, or code that follows data. Read it with "
-              "m68dis --at" % (at, kind, path))
+    passed_over(program, target)
     for form, at in sorted(program.computed.items()):
         print("; NOT listed: %d %s, whose target the program computes"
               % (len(at), form))
