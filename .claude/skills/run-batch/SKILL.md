@@ -25,6 +25,9 @@ owner's. `{flow}` is the `installPath` of `flow@daneel` for this project in the
    request goes on from there. No yes is asked between two issues: one line says what
    landed, and the next starts. A pull request is squashed once `Quality` is green on
    it, and a red one is that issue's to fix.
+   - The pull request of an issue is opened as soon as its review is done, a second pass
+     included. At most one issue is started ahead of the one that lands, and it goes In
+     progress when its branch is cut.
    - An issue whose report does not hold against the campaigns is named and left, with
      what was run in a comment.
    - An issue that waits for the owner, for a clause or for a finding of its review too,
