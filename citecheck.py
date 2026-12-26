@@ -8,10 +8,10 @@ citation on the *line*, and a change can sit under a correct-looking
 comment while diverging from it. This finds the lines a reviewer has to
 check and, more usefully, the ones nothing vouches for at all.
 
-    python3 toolkit/citecheck.py            the working tree vs HEAD
-    python3 toolkit/citecheck.py HEAD       the last commit
-    python3 toolkit/citecheck.py abc123     any commit
-    python3 toolkit/citecheck.py --record HEAD
+    citecheck            the working tree vs HEAD
+    citecheck HEAD       the last commit
+    citecheck abc123     any commit
+    citecheck --record HEAD
                                                bank what that commit's
                                                review confirmed
 
@@ -76,7 +76,7 @@ def rule_paths():
         if not all(isinstance(entry, str) and entry for entry in entries):
             raise SystemExit(
                 "rule_paths must be a list of path strings, got "
-                f"{entries!r}.\n  See the toolkit README, `The campaign's "
+                f"{entries!r}.\n  See lpeek's README, `The campaign's "
                 "project.json`."
             )
         _PATHS = tuple(entries)
@@ -100,7 +100,7 @@ def markers():
     nobody has read yet is debt and falls to zero as the rules land, while
     a port's own permanent host layer never falls. A campaign measuring the
     first needs its own token for the second, and the vocabulary for that
-    is the campaign's — the toolkit knows only that both are untraced.
+    is the campaign's — lpeek knows only that both are untraced.
 
     One list for `citecheck` and `invented`, from one key, so the two
     cannot report different untraced sets.
@@ -116,7 +116,7 @@ def markers():
         if not all(isinstance(t, str) and t.strip() for t in extra):
             raise SystemExit(
                 "untraced_markers must be a list of non-empty tokens, got "
-                f"{extra!r}.\n  See the toolkit README, `The campaign's "
+                f"{extra!r}.\n  See lpeek's README, `The campaign's "
                 "project.json`."
             )
         # A campaign that names the built-in too gets it once: the list is

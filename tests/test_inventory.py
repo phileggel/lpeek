@@ -25,7 +25,7 @@ COMPLETE = """## The instruments
 
 `run.py` — a thing a campaign runs.
 
-    python3 toolkit/run.py ARG
+    run ARG
 """
 
 
@@ -103,7 +103,7 @@ class TestEachOmissionIsCaught(Inventory):
 
     def test_a_runnable_instrument_with_no_command(self):
         base = self.planted(COMPLETE.replace(
-            "\n    python3 toolkit/run.py ARG\n", ""))
+            "\n    run ARG\n", ""))
         got, out = self.scan(base)
         self.check("checkinventory catches a runnable entry with no command",
                    "NO CALL   run.py", out, 0 if got.returncode else 1)
@@ -111,8 +111,8 @@ class TestEachOmissionIsCaught(Inventory):
     def test_a_command_for_the_wrong_tool_is_not_a_command(self):
         # A block that shows how to call something *else* answers the
         # question the README is opened with by naming the wrong file.
-        base = self.planted(COMPLETE.replace("toolkit/run.py",
-                                             "toolkit/other.py"))
+        base = self.planted(COMPLETE.replace("    run ARG",
+                                             "    other ARG"))
         got, out = self.scan(base)
         self.check("checkinventory does not credit another tool's command",
                    "NO CALL   run.py", out, 0 if got.returncode else 1)

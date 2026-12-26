@@ -1,6 +1,6 @@
 ---
 name: init
-description: Sets up what a port with lpeek needs - the programs of this machine (Hatari, hatarigato, vasm, a ROM image) and the project of the port (the instruments mounted at toolkit/, re/project.json) - proposing one step at a time and doing none without a yes. Run again, it checks and changes nothing. Use when a port starts, on a new machine, or when a tool says that something is missing.
+description: Sets up what a port with lpeek needs - the programs of this machine (Hatari, hatarigato, vasm, a ROM image) and the project of the port (the pinned version, re/project.json, re/lpeek) - proposing one step at a time and doing none without a yes. Run again, it checks and changes nothing. Use when a port starts, on a new machine, or when a tool says that something is missing.
 ---
 
 # Set up a port
@@ -12,8 +12,8 @@ command that needs it is given to the owner to run.
 ## 1. Where
 
 The project of the port is the git repository the session is in:
-`git rev-parse --show-toplevel`. With none, stop and say so: lpeek reads what git
-tracks, and a folder that is no repository has nothing for it to read.
+`git rev-parse --show-toplevel`. With none, stop and say so: lpeek reads the
+files through git, and a folder that is no repository has nothing for it to read.
 
 ## 2. Look
 
@@ -28,8 +28,8 @@ error.
 | hatarigato | a tool named `mcp__hatarigato__start` in this session, or `claude mcp get hatarigato` | driving Hatari: starting it, freezing it, reading its memory, capturing what a program does |
 | vasm | `command -v "${VASM:-vasmm68k_mot}"`. It is not run to ask its version: with no source it still writes an `a.out` where it stands | `asmbuild.py`: a decoded module assembles back to the same bytes. Without it that check is skipped, and says so |
 | A ROM image | ask the owner where it is | starting the machine. It is never committed to a repository that is public |
-| Capstone | `python3 -c "import sys; sys.path.insert(0, 'toolkit/pylib'); import capstone"`, once the instruments are mounted | `m68dis.py`, and what is built on it. The copy in `toolkit/pylib/` is a Linux x86-64 build |
-| The instruments | `git submodule status toolkit`, or `re/toolkit` | everything below |
+| Capstone | `m68dis --help`, which imports it, once the version is pinned | `m68dis.py`, and what is built on it. The copy that comes with it is a Linux x86-64 build |
+| The version of lpeek | `extraKnownMarketplaces.lpeek.source.ref` in `.claude/settings.json`, a tag, and `re/lpeek`, which prints a folder | every instrument: one of another version refuses |
 | The project's configuration | `re/project.json`, `re/images.json` | every instrument that asks the project something |
 
 ## 3. Say what was found
@@ -54,16 +54,26 @@ Only those a finding calls for.
 - **A ROM image**: [EmuTOS](https://emutos.sourceforge.io/) is free, and is
   downloaded on a yes. A ROM of the Atari's own system is never downloaded: the owner
   provides the one they have a right to.
-- **Capstone on another architecture**: `pip install --upgrade --target toolkit/pylib capstone`. Without `--upgrade`, pip leaves the folder that is there.
-- **The instruments**: `git submodule add https://github.com/phileggel/lpeek toolkit`.
-- **The configuration**: copy `toolkit/templates/project.json` to `re/project.json`.
-  It is a starting point: `toolkit/templates/README.md` says what always needs
+- **Capstone on another architecture**: `pip install --upgrade --target ~/.local/share/lpeek/pylib capstone==5.0.9`. The
+  plugin's own folder is replaced by each update, so nothing is put there.
+- **The version**: in the project's folder, `claude plugin marketplace add
+  phileggel/lpeek@<tag> --scope project`, with the tag of the version that runs, `v` and
+  the `version` of `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`. Then
+  `claude plugin install lpeek@lpeek --scope project`, for the next session. Where the
+  project had lpeek installed at another tag, or at none, `claude plugin uninstall
+  lpeek@lpeek --scope project` comes before it.
+- **The entry point outside a session**: copy `${CLAUDE_SKILL_DIR}/../../templates/lpeek`
+  to `re/lpeek`, executable.
+- **The configuration**: copy `${CLAUDE_SKILL_DIR}/../../templates/project.json` to
+  `re/project.json`. It is a starting point: the `README.md` beside it says what always needs
   editing, and an unedited copy refuses in every tool that reads it, which is what it
   is for. `re/images.json` is the project's to write: it says which file is loaded at
   which address.
 
-Never write a title, an address or a path of the game into anything of `toolkit/`:
-what the project knows goes in its `re/`.
+Never write into the plugin's folder: what the project knows goes in its `re/`.
+
+A project that holds a copy of lpeek at `toolkit/` or `re/toolkit/` works with it: say
+that `README.md` of lpeek, *Leave a mounted copy*, has the steps to do without it.
 
 ## 5. Check, and say what is left
 

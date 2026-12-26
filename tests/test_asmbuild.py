@@ -186,7 +186,7 @@ class TestItRefuses(Built):
         # The usage it prints, for the same reason: dropping the argument
         # guard raises IndexError, which exits non-zero and says nothing.
         self.check("asmbuild refuses without a module list",
-                   "asmbuild.py asm/modules.txt", out,
+                   "asmbuild asm/modules.txt", out,
                    0 if got.returncode else 1)
 
 

@@ -12,7 +12,7 @@ rule stays honest, so it is stated once and checked: a `dc.b` whose only
 trailing comment is an address marker is a seeded placeholder. Anything
 else — a label, a real comment, a table somebody classified — is not.
 
-    python3 toolkit/placeholders.py <module>.s [original]
+    placeholders <module>.s [original]
 
 Every way the rule can miss a seeded line reports those bytes as decoded,
 so a module reads as further along than anybody has read it. What is

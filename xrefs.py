@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Every reference to an address in a 68000 image, by the way it refers.
 
-    python3 toolkit/xrefs.py '$XXXXX'
-    python3 toolkit/xrefs.py 0xXXXXX --images path/PROGRAM.BIN@0xLOAD
+    xrefs '$XXXXX'
+    xrefs 0xXXXXX --images path/PROGRAM.BIN@0xLOAD
 
 Reports operand references (classified by the opcode in front of them),
 Bcc/BSR displacements, `jsr/jmp/lea/pea d16(pc)`, and hits with no opcode

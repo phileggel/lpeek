@@ -43,9 +43,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).parent / "pylib"))
-import capstone  # noqa: E402
 import state  # noqa: E402
+sys.path.insert(0, state.pylib())
+import capstone  # noqa: E402
 from xrefs import MANIFEST, load_images, parse_addr  # noqa: E402
 
 # The OS call tables live in ostraps.py, which is the tool about OS

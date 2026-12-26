@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lists what a walk of the program reaches and the port never cites.
 
-    python3 toolkit/uncited.py [--run N]
+    uncited [--run N]
 
 The citation checks go from a citation to the binary and say whether
 what is cited is right. This one goes the other way: it walks the
