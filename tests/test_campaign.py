@@ -4,8 +4,7 @@
 `__file__`, so they are only exercised honestly from inside a campaign —
 `toolkit/` mounted beside `re/`, or under it.
 
-Each test builds its own campaign. The shell suite shared one and relied
-on the order the file was written in; a test that depends on the state its
+Each test builds its own campaign: one that depends on the state its
 predecessor left is a test nobody can run alone.
 """
 

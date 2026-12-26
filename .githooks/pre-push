@@ -1,5 +1,5 @@
 #!/bin/sh
-# The gate before a push: the suite, one process per module, and the gates.
+# The gate before a push. `checkparity` runs the suite.
 # git exports its own location to a hook, and the fixtures build repositories.
 unset $(git rev-parse --local-env-vars)
 cd "$(dirname "$0")/.." || exit 1
@@ -13,17 +13,7 @@ clean() {
 }
 clean
 
-# It runs the suite a second time, for the names, so it runs beside it.
-python3 gates/checkparity.py & parity=$!
-
-ls tests/test_*.py | xargs -P 4 -I{} sh -c '
-    out=$(python3 -m unittest discover -s tests -t tests -p "$(basename {})" 2>&1) ||
-    { echo "$out"; echo "RED: {}"; exit 1; }'
-suite=$?
-wait "$parity" || { echo "RED: gates/checkparity.py"; exit 1; }
-[ "$suite" -eq 0 ] || exit 1
-
-for gate in checkgeneric checkinventory checksetup; do
+for gate in checkparity checkgeneric checkinventory checksetup; do
     python3 "gates/$gate.py" || exit 1
 done
 ruff check . || exit 1
