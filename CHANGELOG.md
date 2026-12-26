@@ -32,6 +32,9 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   the plugin refuses when it is not the version that the campaign's `.claude/settings.json`
   pins. Act, once you run it from the plugin: after each change of the tag there, run the
   commands that the refusal gives.
+- **`/lpeek:asm-analysis` and the agent `lpeek:reviewer-asm` come with the plugin.** Act,
+  if you keep a skill or a reviewer of your own for this: move what they say of your game
+  to `re/ANALYSIS.md`, then remove them.
 
 ## v0.2.0 — 2026-12-26
 
