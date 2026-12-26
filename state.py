@@ -10,19 +10,12 @@ It lives in the campaign's `re/`, so that the instruments carry no project
 state, and a tool holding a value it should be asking for is visible as an
 import that is not this one.
 
-The instruments of the installed plugin stand in no campaign, and take the
-one that holds the working directory. A copy mounted in a campaign never
-asks the working directory: its state directory is beside it, or is its
-parent where the copy is under `re/`.
+The instruments are run from the installed plugin, which stands in no
+campaign, and they take the one that holds the working directory.
 
-    RE_STATE=/somewhere citecheck    # override
-
-Each candidate has to carry evidence that it is a campaign. Accepting the
-parent directory of a copy on `is_dir()` alone is accepting every parent
-that has ever existed: the last candidate becomes unreachable, a bare
-clone resolves its state directory to whatever happens to sit above the
-checkout, and `citecheck.py --record` writes a ledger there. Reads tolerate
-a wrong answer; a write does not, so `path()` still answers anything and
+A campaign has to carry evidence that it is one. Without it there is none:
+a read then finds nothing, and a write is refused. Reads tolerate a wrong
+answer; a write does not, so `path()` still answers anything and
 `require()` is what a writer asks.
 """
 
@@ -33,9 +26,7 @@ from shlex import quote
 
 _HERE = Path(__file__).resolve().parent
 
-# A directory named re/ is the documented mount and needs nothing in it — a
-# campaign on its first day has no ledger yet. Anywhere else has to show one
-# of these before it is treated as a campaign's state directory.
+# A folder is a campaign when its re/ holds one of these.
 EVIDENCE = ("project.json", "verified.json", "images.json", "commentlint.json")
 
 
@@ -69,18 +60,6 @@ def _capstone(folder):
                             for p in folder.glob("capstone-*.dist-info")))
 
 
-def _mounted():
-    """Whether these files stand in a campaign, by any of the shapes below.
-
-    A repository around them is one too: `RE_STATE` can hold the state of a
-    campaign that has no `re/`. An installed plugin stands in none.
-    """
-    parent = _HERE.parent
-    return ((parent / "re").is_dir() or parent.name == "re"
-            or (parent / ".git").exists()
-            or any((parent / name).exists() for name in EVIDENCE))
-
-
 def _around():
     """The campaign that holds the working directory, or None.
 
@@ -98,12 +77,9 @@ def _around():
     return None
 
 
-# The campaign the working directory gives, where no mount gives one.
-AROUND = None if _mounted() else _around()
-
-# A folder of the campaign, whose repository is the one to read. None where
-# there is no campaign.
-INSIDE = _HERE.parent if _mounted() else AROUND
+# The campaign that holds the working directory, whose repository is the one
+# to read. None where there is no campaign.
+AROUND = _around()
 
 
 def _install(tag):
@@ -150,36 +126,13 @@ if AROUND:
     _pinned(AROUND)
 
 
-def _locate():
-    override = os.environ.get("RE_STATE")
-    if override:
-        return Path(override), True
-    if AROUND:
-        return AROUND / "re", True
-    # Mounted at the root, so state is the sibling re/.
-    candidate = _HERE.parent / "re"
-    if candidate.is_dir():
-        return candidate, True
-    # Mounted under re/, so state is the parent. Being *named* re/ is itself
-    # the evidence: a campaign on its first day has no state file yet, and
-    # telling it to remount — when it is mounted exactly as documented — is
-    # advice that cannot be followed, since the way out would be to create
-    # the file that --record was being run to write.
-    candidate = _HERE.parent
-    if candidate.name == "re" or any(
-            (candidate / name).exists() for name in EVIDENCE):
-        return candidate, True
-    # No campaign anywhere: a bare clone, or the smoke suite. Resolve inside
-    # these files so a read finds nothing and a write cannot land outside it.
-    return _HERE, False
-
-
-DIR, FOUND = _locate()
+# With no campaign, a folder where a read finds nothing.
+DIR, FOUND = (AROUND / "re", True) if AROUND else (_HERE, False)
 
 
 def nowhere():
     """What an instrument says when there is no campaign to read."""
-    return (f"no campaign found from {Path.cwd()}, nor around {_HERE}.\n"
+    return (f"no campaign found from {Path.cwd()}.\n"
             "  Run it from the campaign's folder, the one whose re/ holds "
             "project.json, or\n  from a folder below it. Refusing to read "
             "from a guess.")
@@ -188,39 +141,11 @@ def nowhere():
 def root():
     """The campaign root, which every path in its config is relative to.
 
-    Not always the parent of these files: mounted under `re/`, that parent is a
-    *subdirectory*, and a path taken from it silently matches nothing.
-    Derived from `__file__` and nothing else — `DIR` is not the campaign's
-    `re/` in every branch it resolves, and `RE_STATE` moves where state
-    lives without moving the tree to scan.
-    With no mount, it is the campaign that holds the working directory.
-
     Call it on use, never at import, for the reason `config` gives.
     """
-    if INSIDE is None:
+    if AROUND is None:
         raise SystemExit(nowhere())
-    if AROUND:
-        return AROUND
-    if (_HERE.parent / "re").is_dir():
-        # Beside `re/`. First, because a campaign may itself be named
-        # `re`, where the name test below would climb out of it.
-        return _HERE.parent
-    if _HERE.parent.name == "re":
-        # `RE_STATE` can hold the state of a campaign itself named `re`,
-        # and only a state file here tells that from the mount under `re/`.
-        # `RE_STATE` naming this directory says it is the state.
-        if (os.environ.get("RE_STATE")
-                and DIR.resolve() != _HERE.parent
-                and not any((_HERE.parent / name).exists()
-                            for name in EVIDENCE)):
-            raise SystemExit(
-                f"cannot tell whether {_HERE.parent} is the campaign or its "
-                "state directory:\n  RE_STATE is set and it holds no state "
-                "file. Refusing to read from a guess.\n"
-                "  Unset RE_STATE, or put these files beside an re/ "
-                "directory.")
-        return _HERE.parent.parent
-    return _HERE.parent
+    return AROUND
 
 
 def path(name):
@@ -320,10 +245,5 @@ def optional(key, shape=list):
 def require(name):
     """Where to write `name`. Refuses when there is no campaign to write to."""
     if not FOUND:
-        raise SystemExit(
-            f"{nowhere()}\n  Or set RE_STATE. Nothing was written to {name}."
-        )
-    # RE_STATE is taken on trust above, so this is where a typo in it lands.
-    if not DIR.is_dir():
-        raise SystemExit(f"state directory {DIR} does not exist")
+        raise SystemExit(f"{nowhere()}\n  Nothing was written to {name}.")
     return DIR / name

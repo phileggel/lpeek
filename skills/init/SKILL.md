@@ -74,9 +74,6 @@ Only those a finding calls for.
 
 Never write into the plugin's folder: what the project knows goes in its `re/`.
 
-A project that holds a copy of lpeek at `toolkit/` or `re/toolkit/` works with it: say
-that `README.md` of lpeek, *Leave a mounted copy*, has the steps to do without it.
-
 ## 5. Check, and say what is left
 
 Run the checks of step 2 again and give the same table, with what changed. Then what

@@ -134,7 +134,7 @@ def main(argv):
     if len(argv) != 2:
         print(__doc__)
         return 2
-    if state.INSIDE is None:
+    if state.AROUND is None:
         raise SystemExit(state.nowhere())
     if not GAMES:
         raise SystemExit(

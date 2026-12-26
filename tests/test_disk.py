@@ -7,7 +7,6 @@ protection. **An ID is a name, not a count**: taking the maximum allocates
 unrecoverable, which reads as "this disk has no filesystem".
 """
 
-import shutil
 import struct
 import unittest
 
@@ -144,45 +143,14 @@ class TestStx2Img(Suite):
                    self.refused(got))
 
 
-class TestPackageContract(Suite):
-    """Both campaigns' drivers do `from toolkit import screen`,
-    importing this repository as a package from outside it —
-    while every tool in here imports its siblings flat, as scripts. Both
-    are true at once and only the second was ever covered.
+class TestFlatImports(Suite):
 
-    It works with no `__init__.py` because an implicit namespace package
-    has needed none since 3.3, which is below the floor. That is a fact
-    about Python rather than about this tree, so it deserves a case: an
-    `__init__.py` added or removed must not change it.
-    """
-
-    def test_a_driver_imports_the_toolkit_as_a_package(self):
-        pkg = self.tmp() / "camp"
-        kit = pkg / "toolkit"
-        kit.mkdir(parents=True)
-        for f in KIT.glob("*.py"):
-            shutil.copy(str(f), str(kit))
-        shutil.copytree(str(KIT / "pylib"), str(kit / "pylib"))
-        verify = pkg / "re" / "verify"
-        verify.mkdir(parents=True)
-        (verify / "driver.py").write_text(
-            "import pathlib\n"
-            "import sys\n"
-            "sys.path.insert(0, str(pathlib.Path(__file__)"
-            ".resolve().parents[2]))\n"
-            "from toolkit import screen, statediff"
-            "   # noqa: E402,F401\n"
-            "print('driver imported the toolkit as a package')\n")
-        got = python(verify / "driver.py")
-        self.check("a campaign driver imports the toolkit as a package",
-                   "imported the toolkit as a package",
-                   got.stdout + got.stderr, got.returncode)
-        # ...and the tools still import each other flat, the other half.
+    def test_the_tools_import_each_other_flat(self):
         got = run("python3", "-c",
                   "import invented, citecheck\n"
                   "assert invented.markers is citecheck.markers\n"
-                  "print('flat sibling import ok')", cwd=kit)
-        self.check("...while the tools import each other flat",
+                  "print('flat sibling import ok')", cwd=KIT)
+        self.check("the tools import each other flat",
                    "flat sibling import ok", got.stdout + got.stderr,
                    got.returncode)
 

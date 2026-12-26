@@ -107,7 +107,7 @@ class TestReleaseCuts(Released):
         self.check("release.py prepares a version on a branch",
                    "v0.2.0 prepared on release", out, got.returncode)
         # The one commit subject this repository writes mechanically. It
-        # must be a scope the convention allows, or the toolkit re-asserts
+        # must be a scope the convention allows, or lpeek re-asserts
         # an abolished prefix on every release and nothing notices.
         subject = self.git(r, "log", "-1", "--format=%s").stdout.strip()
         self.check("...and its subject carries a scope the convention allows",

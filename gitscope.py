@@ -9,13 +9,10 @@ clean report is what a reader acts on. So every read here runs from
 `git rev-parse --show-toplevel` rather than from the campaign directory,
 and a root that cannot be established is a refusal.
 
-The two are not the same directory. `state.INSIDE` is a folder of the
-campaign: `<campaign>` in the `<campaign>/toolkit/` mount and from the
-plugin, `<campaign>/re` in the `<campaign>/re/toolkit/` one, a subdirectory
-of the git top level. `git diff` reports top-level-relative paths from any
-cwd; `git ls-files` enumerates only the cwd's subtree and prints
-cwd-relative names. Mixing the two reports an empty result that reads
-like a pass.
+The two are not always the same directory: a campaign may stand below the
+git top level. `git diff` reports top-level-relative paths from any cwd;
+`git ls-files` enumerates only the cwd's subtree and prints cwd-relative
+names. Mixing the two reports an empty result that reads like a pass.
 """
 
 import os
@@ -46,16 +43,16 @@ def _environment():
 
 def toplevel():
     """The git top level, or a refusal."""
-    if state.INSIDE is None:
+    if state.AROUND is None:
         # Whatever repository holds this file is not the one asked about.
         raise SystemExit(state.nowhere())
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                         cwd=state.INSIDE, env=_environment(),
+                         cwd=state.AROUND, env=_environment(),
                          capture_output=True, text=True)
     if top.returncode != 0:
         raise SystemExit(
             f"git rev-parse --show-toplevel failed (exit {top.returncode}) "
-            f"in {state.INSIDE}:\n  {top.stderr.strip()}\n"
+            f"in {state.AROUND}:\n  {top.stderr.strip()}\n"
             "  Refusing to report: without a repository root every read "
             "comes back empty,\n  which is indistinguishable from a clean "
             "tree."

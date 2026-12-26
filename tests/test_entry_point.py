@@ -17,7 +17,7 @@ class TestTheEntryPoint(Suite):
     def built(self, pin, installed):
         """A campaign with the template in its `re/`, the instruments apart,
         and a `claude` that lists them as `installed`."""
-        camp = self.campaign("plugin", project='{"rule_paths": ["src/"]}\n')
+        camp = self.campaign(project='{"rule_paths": ["src/"]}\n')
         camp.write("src/a.py", "x = 1  # INVENTED: a stand-in\n")
         self.pin(camp.root, pin)
         shutil.copy(str(KIT / "templates" / "lpeek"), str(camp.state))
@@ -63,16 +63,6 @@ class TestTheEntryPoint(Suite):
                    "pins v0.0.1.", got.stderr,
                    0 if got.returncode and not got.stdout else 1)
 
-    def test_a_copy_mounted_in_a_project_is_refused(self):
-        now = self.version()
-        camp, env = self.built(f"v{now}", now)
-        other = self.campaign("flat", project='{"rule_paths": ["src/"]}\n')
-        env["LPEEK"] = str(other.kit)
-        got = run(camp.state / "lpeek", "invented", cwd=camp.root, env=env)
-        self.check("re/lpeek refuses the copy that another project mounts",
-                   "mounted in a project", got.stderr,
-                   0 if got.returncode and not got.stdout else 1)
-
     def test_another_project_is_not_reported_on(self):
         now = self.version()
         camp, env = self.built(f"v{now}", now)
@@ -114,7 +104,7 @@ class TestCapstone(Suite):
 
     def asked(self, *versions):
         """What each reader of Capstone does with a copy of the user's own."""
-        camp = self.campaign("plugin", project="{}")
+        camp = self.campaign(project="{}")
         shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
         home = self.tmp() / "a home"
         own = home / ".local/share/lpeek/pylib"

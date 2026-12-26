@@ -28,8 +28,8 @@ README.md, of/no/interest, 345678: 1000 lines, 2026-12-26, commit 0f39a08.
 
 class TestTheDraft(Suite):
     def ask(self, text, project=PROJECT, images=IMAGES, games=SPELLED,
-            mount="flat", **more):
-        camp = self.campaign(mount, project=project, images=images)
+            **more):
+        camp = self.campaign(project=project, images=images)
         draft = self.tmp() / "draft.md"
         draft.write_text(text)
         env = dict(os.environ, LPEEK_GAMES=games,
@@ -41,12 +41,11 @@ class TestTheDraft(Suite):
         got, out = self.ask(text, **how)
         self.check(name, want, out, 0 if got.returncode else 1)
 
-    def test_a_clean_draft_passes_in_every_mount(self):
-        for mount in ("flat", "nested", "plugin"):
-            got, out = self.ask(CLEAN, mount=mount)
-            self.check(f"checkdraft passes a clean draft ({mount})",
-                       "no title of the 3 listed, no path and no address", out,
-                       got.returncode)
+    def test_a_clean_draft_passes(self):
+        got, out = self.ask(CLEAN)
+        self.check("checkdraft passes a clean draft",
+                   "no title of the 3 listed, no path and no address", out,
+                   got.returncode)
 
     def test_each_kind_is_refused(self):
         for what, held, want in (
@@ -92,7 +91,7 @@ class TestTheDraft(Suite):
                      "TITLE     line 1")
 
     def test_outside_a_campaign_it_refuses(self):
-        camp = self.campaign("plugin", project=PROJECT, images=IMAGES)
+        camp = self.campaign(project=PROJECT, images=IMAGES)
         draft = self.tmp() / "draft.md"
         draft.write_text(CLEAN)
         got = python(camp.kit / "checkdraft.py", draft, cwd=self.tmp(),

@@ -1,8 +1,7 @@
 """The tools inside the directory shape a consumer actually has.
 
-`citecheck`, `commentlint` and `invented` resolve their root from
-`__file__`, so they are only exercised honestly from inside a campaign —
-`toolkit/` mounted beside `re/`, or under it.
+`citecheck`, `commentlint` and `invented` read the campaign that holds the
+working directory, so they are only exercised honestly from inside one.
 
 Each test builds its own campaign: one that depends on the state its
 predecessor left is a test nobody can run alone.
@@ -26,9 +25,9 @@ IMAGES = '{"ranges": ["$1000..$1FFFF"]}\n'
 
 class Campaigned(Suite):
 
-    def seeded(self, mount="flat"):
+    def seeded(self):
         """A campaign with one committed rule file."""
-        camp = self.campaign(mount=mount, project=PROJECT, images=IMAGES)
+        camp = self.campaign(project=PROJECT, images=IMAGES)
         camp.write("src/game/rule.py", "x = 1\n")
         camp.commit("seed")
         return camp

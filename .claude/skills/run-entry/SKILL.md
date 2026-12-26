@@ -22,13 +22,13 @@ issue. `{flow}` is the `installPath` of `flow@daneel` for this project in the
    report that does not hold ends here: one comment on the issue with what was run, and
    the owner decides what becomes of it.
 3. **Prove the gap.** Write the check that will hold the change, and see it red. A
-   change touching git, paths or files is proven from the plugin's folder and in both
-   mounts.
+   change touching git, paths or files is proven from a campaign's root and from a folder
+   below it.
 4. **Build** the least that turns it green, with what its files owe: the `README.md`
    entry of an instrument, and the `CHANGELOG.md` line when a campaign must act. A change
    in what a tool reports is said in the commit's subject too.
 5. **Review.** Commit, so that new files are read too. Then the pass the change earns:
-   `python-reviewer` for an instrument, a gate, a test or a hook, and `toolkit-reviewer`
+   `python-reviewer` for an instrument, a gate, a test or a hook, and `generic-reviewer`
    as well when the change alters what a tool reports, or touches `templates/`,
    `state.py` or genericity. One or two sharp questions each. One pass. A finding that
    the change causes, or that contradicts a clause of *Done when*, is fixed and proven by

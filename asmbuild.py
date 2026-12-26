@@ -145,9 +145,9 @@ def main(argv):
         print(__doc__)
         return 2
     listing = Path(argv[1])
-    if state.INSIDE is None:
+    if state.AROUND is None:
         raise SystemExit(state.nowhere())
-    if state.AROUND and state.AROUND not in listing.resolve().parents:
+    if state.AROUND not in listing.resolve().parents:
         raise SystemExit(f"{listing} is not in {state.AROUND}, the campaign "
                          "that holds the working directory.")
 

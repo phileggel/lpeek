@@ -68,7 +68,7 @@ consuming campaign owns three things this repository never sees:
 
 A tool here never opens one of those by path. `state.py` locates the
 campaign's state directory and everything else asks it — that indirection
-is what makes a file copyable, so removing it is removing the feature.
+is what lets one tool serve every campaign.
 
 ## The campaign's `project.json`
 
@@ -328,9 +328,8 @@ sectors it could not recover.
 ### `state:` — finding the campaign
 
 `state.py` — locates the consuming project's root and its state directory,
-from the plugin or from a copy mounted in the project, so that no other instrument has to open an artefact by
-path. That indirection is what
-makes a file copyable between campaigns; `path()` answers anything, and
+from the working directory, so that no other instrument has to open an
+artefact by path. `path()` answers anything, and
 `require()` refuses to name a write target it had to guess.
 
 `checkdraft.py` — what a text meant for a public issue of lpeek says of the game: a title
@@ -361,8 +360,8 @@ and what stops a commit are the project's own: its hook calls the instruments.
 ### Run the instruments
 
 An instrument reads the campaign that holds the working directory: the folder whose `re/`
-has a `project.json`, or any folder below it. One that needs a campaign refuses outside
-of it.
+has a `project.json`, or a folder below it, up to a repository nested there. One that
+needs a campaign refuses outside of it.
 
 **In a session of Claude Code**, each runnable instrument is a command by its name, as
 the examples above show: `citecheck HEAD`.
@@ -407,24 +406,6 @@ user's, where an update of the plugin leaves it, at the version of the copy in `
 A copy of another version there is refused. Remove the folder before a copy takes
 the place of another: pip leaves the old one, and records it as the new.
 
-### Leave a mounted copy
-
-A copy of this repository at `toolkit/` or `re/toolkit/` still runs, and its commit is its
-version. A project that has one leaves it so:
-
-1. Pin the version and install the plugin, as above, and copy `templates/lpeek` to
-   `re/lpeek`.
-2. In the test command and the shell scripts, `python3 toolkit/x.py` becomes
-   `re/lpeek x`.
-3. In the git hook and the project's own Python, a path built on `toolkit/` becomes one
-   built on the folder that `re/lpeek` prints, and `from toolkit import x` becomes
-   `import x`, with that folder on `sys.path`. A test of the hook that knows the call by
-   `toolkit/x.py` or `x.py` follows.
-4. A check that `toolkit/` is there becomes one that `re/lpeek` succeeds.
-5. `git submodule deinit toolkit`, then `git rm toolkit`, or the same with
-   `re/toolkit`. `git grep toolkit` names what is left: prose, or something that would
-   break.
-6. Run the project's checks: they report what they did before.
 
 ## Starting a campaign
 
@@ -459,7 +440,7 @@ what each piece of its setup is for.
 **Python 3.7 or newer.** Measured, not assumed: every file parses under
 3.7's grammar and `subprocess.run(capture_output=)` sets the number. There
 is nothing to install — no package, no `src/`, no build step. The
-instruments are scripts you run out of the submodule, and the only
+instruments are scripts, run where the plugin is installed, and the only
 third-party code is the capstone build vendored in `pylib/`.
 
 `gates/` and `tests/` are what this repository runs on *itself*. Nothing in

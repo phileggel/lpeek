@@ -49,9 +49,9 @@ IMAGE = bytes([0xDE, 0xAD, 0xBE, 0xEF, 0xCA, 0xFE])
 
 class Built(Suite):
 
-    def campaign_with(self, mount="flat", listing="m  media/m.bin",
+    def campaign_with(self, listing="m  media/m.bin",
                       module=MODULE, image=IMAGE):
-        camp = self.campaign(mount=mount, project="{}", images=None,
+        camp = self.campaign(project="{}", images=None,
                              verified=None)
         stub = camp.root / "vasmstub"
         stub.write_text(STUB)
@@ -74,14 +74,13 @@ class Built(Suite):
 class TestItComparesBytes(Built):
 
     def test_a_module_that_matches_reports_its_placeholder_figure(self):
-        for mount in ("flat", "nested", "plugin"):
-            camp = self.campaign_with(mount=mount)
-            got, out = self.build(camp)
-            # The whole line, alignment included: a campaign reads its
-            # progress out of this format rather than out of a field.
-            self.check(f"asmbuild reports a matching module ({mount} mount)",
-                       "  m         ok   4 of 6 bytes placeholder, "
-                       "2 decoded (33.3%)", out, got.returncode)
+        camp = self.campaign_with()
+        got, out = self.build(camp)
+        # The whole line, alignment included: a campaign reads its
+        # progress out of this format rather than out of a field.
+        self.check("asmbuild reports a matching module",
+                   "  m         ok   4 of 6 bytes placeholder, "
+                   "2 decoded (33.3%)", out, got.returncode)
 
     def test_a_module_that_differs_names_the_first_bytes(self):
         # Differing at byte 0, because a scan starting at 1 reports the

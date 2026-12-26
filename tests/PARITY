@@ -1,9 +1,7 @@
 --record does not bank a suspect token
 --record on an annotated tag stamps the peeled commit
 --record refuses a ledger it cannot read
---record refuses an unreadable ledger (flat)
---record refuses an unreadable ledger (nested)
---record refuses an unreadable ledger (plugin)
+--record refuses an unreadable ledger
 --record refuses under the declaration, with a port
 --record refuses under the declaration, without a port
 --record refuses with no map to check against
@@ -23,8 +21,6 @@
 ...and LPEEK_GAMES holding only spaces and commas leaves the file read
 ...and Quality was read on that commit
 ...and README.md may not name a campaign either
-...and RE_STATE moves state, not the tree scanned
-...and RE_STATE naming that re/ settles it
 ...and UNKNOWN where one is not
 ...and __pycache__ is skipped inside a template too
 ...and `docs/pylib/x.md` is read like any document
@@ -68,17 +64,12 @@
 ...and an asm operand claims nothing
 ...and an entry written twice
 ...and an html separator ends a claim like a heading does
-...and an re/ that holds none is refused as ambiguous
 ...and an underlined heading is a boundary too
 ...and an unreadable template names itself
-...and appears beside real findings (flat)
-...and appears beside real findings (nested)
-...and appears beside real findings (plugin)
+...and appears beside real findings
 ...and asmbuild names the pinned one
 ...and asmbuild says how to install it
-...and asmbuild.py has something to say (flat)
-...and asmbuild.py has something to say (nested)
-...and asmbuild.py has something to say (plugin)
+...and asmbuild.py has something to say
 ...and at an odd last byte
 ...and banked nothing
 ...and banked the real ones
@@ -88,21 +79,15 @@
 ...and callargs says how to install it
 ...and callpath names the pinned one
 ...and callpath says how to install it
-...and calls a glob that matches nothing stale (flat)
-...and calls a glob that matches nothing stale (nested)
-...and calls a glob that matches nothing stale (plugin)
+...and calls a glob that matches nothing stale
 ...and checkdraft names the pinned one
 ...and checkdraft says how to install it
 ...and citeaddr names the pinned one
 ...and citeaddr says how to install it
-...and citeaddr.py has something to say (flat)
-...and citeaddr.py has something to say (nested)
-...and citeaddr.py has something to say (plugin)
+...and citeaddr.py has something to say
 ...and citecheck names the pinned one
 ...and citecheck says how to install it
-...and citecheck.py has something to say (flat)
-...and citecheck.py has something to say (nested)
-...and citecheck.py has something to say (plugin)
+...and citecheck.py has something to say
 ...and citecheck.py names the root and the paths
 ...and clr as a write
 ...and commentlint names the pinned one
@@ -134,9 +119,7 @@
 ...and gitscope says how to install it
 ...and goes on to its verdict
 ...and how many such operands the walk met, by register
-...and in a commit, read at that commit (flat)
-...and in a commit, read at that commit (nested)
-...and in a commit, read at that commit (plugin)
+...and in a commit, read at that commit
 ...and invented names the pinned one
 ...and invented says how to install it
 ...and invented.py names the root and the paths
@@ -156,9 +139,7 @@
 ...and leaves the record, on a module that is killed
 ...and leaves the record, on a module that prints no check
 ...and leaves the record, on a suite that is not there
-...and left it alone (flat)
-...and left it alone (nested)
-...and left it alone (plugin)
+...and left it alone
 ...and lists no variable through another
 ...and m68dis agrees behind a form only a 68020 has
 ...and m68dis agrees behind a line-A call
@@ -174,9 +155,7 @@
 ...and names a call that the decoding passes over
 ...and names each form
 ...and names the categories never swept at all
-...and names the comment source it did not read (flat)
-...and names the comment source it did not read (nested)
-...and names the comment source it did not read (plugin)
+...and names the comment source it did not read
 ...and names the dc.b line the rule declines
 ...and names the instruction it lands inside
 ...and names the key
@@ -192,9 +171,7 @@
 ...and not at all when another spelling of it was read
 ...and not those through the base
 ...and nothing is written
-...and one alone (flat)
-...and one alone (nested)
-...and one alone (plugin)
+...and one alone
 ...and one altered, added or missing is seen
 ...and one bad image in a list writes nothing at all
 ...and one instruction that does both is both
@@ -234,24 +211,14 @@
 ...and refuses where no instruction stands
 ...and refuses with an image that is not there
 ...and runs when one glob matches, empty siblings and all
-...and says a call it cannot follow (flat)
-...and says a call it cannot follow (nested)
-...and says a call it cannot follow (plugin)
-...and says a jump (flat)
-...and says a jump (nested)
-...and says a jump (plugin)
-...and says how many it did not read (flat)
-...and says how many it did not read (nested)
-...and says how many it did not read (plugin)
-...and says how many it left out (flat)
-...and says how many it left out (nested)
-...and says how many it left out (plugin)
+...and says a call it cannot follow
+...and says a jump
+...and says how many it did not read
+...and says how many it left out
 ...and says it could not ask git
 ...and says nothing about one that took
 ...and says nothing of it for two .idx
-...and says one it cannot read (flat)
-...and says one it cannot read (nested)
-...and says one it cannot read (plugin)
+...and says one it cannot read
 ...and says so
 ...and says so (indented as code)
 ...and says so (nested)
@@ -262,16 +229,13 @@
 ...and says so, after another word
 ...and says so, after n
 ...and says so, after nothing
-...and says the sources are not known (flat)
-...and says the sources are not known (nested)
-...and says the sources are not known (plugin)
+...and says the sources are not known
 ...and says the stride rather than a solid span
 ...and says which left the images
 ...and says which line
 ...and screen names the pinned one
 ...and screen says how to install it
 ...and shows its notes first
-...and so does an image given by its full path
 ...and so is one that holds a tracked file
 ...and state names the pinned one
 ...and state says how to install it
@@ -300,9 +264,7 @@
 ...and the tag is there
 ...and the titles are read from the user's configuration, one on a line
 ...and the unit follows the extension whatever its case
-...and the verdict counts what was classed (flat)
-...and the verdict counts what was classed (nested)
-...and the verdict counts what was classed (plugin)
+...and the verdict counts what was classed
 ...and the verdict says the length it looked for
 ...and the version in the plugin's manifest
 ...and the way to a slot
@@ -336,27 +298,19 @@
 ...beside it, in 6100 0010
 ...beside it, in 6700 0010
 ...beside those it had
-...by kind (flat)
-...by kind (nested)
-...by kind (plugin)
+...by kind
 ...counted apart from the other places it stopped
 ...counting both
 ...counts the calls it has
 ...even beside a found reference
-...follows the table (flat)
-...follows the table (nested)
-...follows the table (plugin)
+...follows the table
 ...from the entry points
 ...in its routine too
 ...in the last instruction too
-...lists all that a caller drops (flat)
-...lists all that a caller drops (nested)
-...lists all that a caller drops (plugin)
+...lists all that a caller drops
 ...lists what is called from there
 ...names a call that another image hides
-...naming the glob rather than blaming the shape (flat)
-...naming the glob rather than blaming the shape (nested)
-...naming the glob rather than blaming the shape (plugin)
+...naming the glob rather than blaming the shape
 ...naming the register
 ...nor one after a digit
 ...nor says a title in the name of a file
@@ -371,26 +325,14 @@
 ...says that a slot may be another image's
 ...says that one may be data
 ...says the other form was not looked for
-...sees a push that is written over (flat)
-...sees a push that is written over (nested)
-...sees a push that is written over (plugin)
-...sees an argument that is written (flat)
-...sees an argument that is written (nested)
-...sees an argument that is written (plugin)
+...sees a push that is written over
+...sees an argument that is written
 ...so the image is not sized from it
 ...so the image is the size of the disk
-...stops at a branch (flat)
-...stops at a branch (nested)
-...stops at a branch (plugin)
-...stops where a path comes in (flat)
-...stops where a path comes in (nested)
-...stops where a path comes in (plugin)
-...stops where a routine is run into (flat)
-...stops where a routine is run into (nested)
-...stops where a routine is run into (plugin)
-...stops where the stack is moved (flat)
-...stops where the stack is moved (nested)
-...stops where the stack is moved (plugin)
+...stops at a branch
+...stops where a path comes in
+...stops where a routine is run into
+...stops where the stack is moved
 ...taken from the boot sector, with the tracks agreeing
 ...the ghost claim's own line provably reached the scan
 ...the older value only where it lists a call
@@ -403,9 +345,9 @@
 ...which alone goes on to its target
 ...which is not to say that nothing leads there
 ...which is still reported
-...while --help still answers
 ...while citeaddr:mid on the line exempts it
-...while the tools import each other flat
+...while commentlint.py --help still answers
+...while xrefs.py $1000 still answers
 ...with its line, for a control character between two words
 ...with its line, for a lone CR between two lines
 ...with its line, for a name Hatari would cut
@@ -420,9 +362,7 @@
 ...with the span it covers
 ...with the version heading dated
 ...with unreadable sectors past its end named separately
-...without naming a file in neither list (flat)
-...without naming a file in neither list (nested)
-...without naming a file in neither list (plugin)
+...without naming a file in neither list
 ...without taking the flag for a path
 Quality runs the hook, on a pull request and on main
 Quality with a hook step that a hidden blank goes on with is caught
@@ -441,8 +381,6 @@ Quality with another name is caught
 Quality with no hook step is caught
 Quality with triggers that sit under another key is caught
 README.md names the Capstone of pylib/ and no other
-RE_STATE alone does not say which tree the plugin reads
-RE_STATE is honoured where re/ holds a state file
 a PC-relative displacement past a register mask resolves
 a blank untraced marker refuses rather than marking every line
 a block below the routines that reach it goes to the nearest of them
@@ -450,7 +388,6 @@ a boot sector absurd in one field is rejected
 a byte that two slots share is counted once
 a byte two routines hold is one byte of the image
 a byte walked twice is counted once
-a campaign driver imports the toolkit as a package
 a campaign with a pin with no ref is told how to pin
 a campaign with no pin is told how to pin
 a campaign with no settings is told how to pin
@@ -469,14 +406,10 @@ a covered range sits beside an uncovered one
 a dash after a comma is a sign
 a dash after a word is not a sign
 a dash between two displacements is not the sign of the second
-a declared untraced marker is honoured (flat)
-a declared untraced marker is honoured (nested)
-a declared untraced marker is honoured (plugin)
+a declared untraced marker is honoured
 a displacement cited as its sixteen bits is the same variable
 a displacement off the base register cites no address
-a failing git read refuses (flat)
-a failing git read refuses (nested)
-a failing git read refuses (plugin)
+a failing git read refuses
 a failing git read refuses rather than reporting clean
 a fall into a routine is one of its callers
 a fully dumped map says nothing
@@ -486,9 +419,6 @@ a manifest naming an absent image refuses
 a marker inside a longer word does not mark the line
 a missing key is a refusal naming the key
 a missing ledger is a first day, not a fault
-a mount answers from a working directory that is gone
-a mount reads its own campaign from any folder
-a mount with no re/ reads its own campaign
 a non-ASCII, spaced name keeps its own citation
 a number marked as a value cites no routine
 a report refuses a ledger it cannot read
@@ -500,9 +430,7 @@ a routine takes nothing from the image after its own
 a routine that is itself listed is given no run
 a routine that jumps into another's body is the one listed
 a rule path is a segment, not a string prefix
-a rule path matching nothing refuses (flat)
-a rule path matching nothing refuses (nested)
-a rule path matching nothing refuses (plugin)
+a rule path matching nothing refuses
 a rule path matching nothing under the root refuses
 a rule_paths entry that is not a string refuses
 a run ends at another routine's instruction even inside one of its own
@@ -524,9 +452,7 @@ an absent untraced_markers leaves the built-in marker alone
 an address cited as a short one prints is that address
 an address classed as a routine does not class the variable there
 an address inside an instruction cites its routine, whatever starts before it
-an entry classed in uncited.json is not listed (flat)
-an entry classed in uncited.json is not listed (nested)
-an entry classed in uncited.json is not listed (plugin)
+an entry classed in uncited.json is not listed
 an entry point that is a slot is the routine behind it
 an exported constant is not an export statement
 an indexed operand is counted
@@ -554,18 +480,12 @@ asmbuild refuses a path climbing out
 asmbuild refuses a version that is not pinned
 asmbuild refuses an absolute path
 asmbuild refuses without a module list
-asmbuild reports a matching module (flat mount)
-asmbuild reports a matching module (nested mount)
-asmbuild reports a matching module (plugin mount)
+asmbuild reports a matching module
 asmbuild resolves each original against the repository root
 asmbuild skips green with no assembler
 asmbuild skips green with no module list
-asmbuild.py reads its campaign, whatever GIT_DIR names (flat)
-asmbuild.py reads its campaign, whatever GIT_DIR names (nested)
-asmbuild.py reads its campaign, whatever GIT_DIR names (plugin)
-callargs counts the calls (flat)
-callargs counts the calls (nested)
-callargs counts the calls (plugin)
+asmbuild.py reads its campaign, whatever GIT_DIR names
+callargs counts the calls
 callargs names a jump that is run into, and branched to
 callargs reads each image as its own
 callargs refuses a version that is not pinned
@@ -586,9 +506,7 @@ callpath finds a way through the middle of a routine
 callpath gives a slot the callers of its routine
 callpath gives the way
 callpath gives the way with the fewest calls
-callpath goes down the calls (flat)
-callpath goes down the calls (nested)
-callpath goes down the calls (plugin)
+callpath goes down the calls
 callpath goes up the calls
 callpath keeps what runs into a jmp that is called
 callpath leaves a routine out of the code after it
@@ -598,9 +516,7 @@ callpath refuses $40000 $90000
 callpath refuses $40000 --callees 0
 callpath refuses $40001 --callers 1
 callpath refuses a version that is not pinned
-checkdraft passes a clean draft (flat)
-checkdraft passes a clean draft (nested)
-checkdraft passes a clean draft (plugin)
+checkdraft passes a clean draft
 checkdraft reads the title line
 checkdraft refuses a configuration that is broken
 checkdraft refuses a file beside an image
@@ -747,19 +663,15 @@ checksetup refuses a document holding a tilde fence
 checksetup refuses a document holding an HTML block
 checksetup refuses over a tree with no pieces
 checksetup refuses with no document to read
-citeaddr --changed maps git's names in the re/ mount
+citeaddr --changed maps git's names below its top
 citeaddr asks git for a folder by its name, whatever the name
 citeaddr counts once a file two entries left out
 citeaddr does not count as left out a file it read
-citeaddr does not read a file git ignores (flat)
-citeaddr does not read a file git ignores (nested)
-citeaddr does not read a file git ignores (plugin)
+citeaddr does not read a file git ignores
 citeaddr does not read an ignored file through a linked folder
 citeaddr flags a citation inside an instruction
 citeaddr gives git's own reason when git cannot answer
-citeaddr judges a citation (flat)
-citeaddr judges a citation (nested)
-citeaddr judges a citation (plugin)
+citeaddr judges a citation
 citeaddr leaves out an ignored file whatever its name
 citeaddr names a folder whose name is not UTF-8
 citeaddr names a span no image covers
@@ -768,32 +680,16 @@ citeaddr reads a listed folder inside a submodule
 citeaddr reads a tracked file an ignore pattern matches
 citeaddr reads an ignored file that is named outright
 citeaddr reads an ignored folder listed under a listed folder
-citeaddr reads an ignored folder that is named outright (flat)
-citeaddr reads an ignored folder that is named outright (nested)
-citeaddr reads an ignored folder that is named outright (plugin)
+citeaddr reads an ignored folder that is named outright
 citeaddr reads every file where git is not installed
 citeaddr reads every file where there is no repository
-citeaddr reads the same files with GIT_DIR in the environment (flat)
-citeaddr reads the same files with GIT_DIR in the environment (nested)
-citeaddr reads the same files with GIT_DIR in the environment (plugin)
-citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (flat)
-citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (nested)
-citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (plugin)
-citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (flat)
-citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (nested)
-citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (plugin)
-citeaddr reads the same files with GIT_INDEX_FILE in the environment (flat)
-citeaddr reads the same files with GIT_INDEX_FILE in the environment (nested)
-citeaddr reads the same files with GIT_INDEX_FILE in the environment (plugin)
-citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (flat)
-citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (nested)
-citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (plugin)
-citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (flat)
-citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (nested)
-citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (plugin)
-citeaddr reads the same files with GIT_WORK_TREE in the environment (flat)
-citeaddr reads the same files with GIT_WORK_TREE in the environment (nested)
-citeaddr reads the same files with GIT_WORK_TREE in the environment (plugin)
+citeaddr reads the same files with GIT_DIR in the environment
+citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment
+citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment
+citeaddr reads the same files with GIT_INDEX_FILE in the environment
+citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment
+citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment
+citeaddr reads the same files with GIT_WORK_TREE in the environment
 citeaddr refuses a pattern that matches no anchor
 citeaddr refuses a payload it cannot count
 citeaddr refuses a target that is not there
@@ -802,13 +698,9 @@ citeaddr refuses an anchor regex with no addr group
 citeaddr refuses anchors that run backwards
 citeaddr says nothing of ignored files when there is none
 citeaddr's default summary states the verdict alone
-citeaddr.py reads its campaign, whatever GIT_DIR names (flat)
-citeaddr.py reads its campaign, whatever GIT_DIR names (nested)
-citeaddr.py reads its campaign, whatever GIT_DIR names (plugin)
+citeaddr.py reads its campaign, whatever GIT_DIR names
 citecheck --disasm reads the instruction at a cited address
-citecheck --disasm reads the same image (flat)
-citecheck --disasm reads the same image (nested)
-citecheck --disasm reads the same image (plugin)
+citecheck --disasm reads the same image
 citecheck --record banks an address
 citecheck --record banks the address and not the value
 citecheck and citeaddr spell the value escape alike
@@ -845,30 +737,20 @@ citecheck reads the diff whatever diff.noprefix says
 citecheck refuses a rule file it cannot read for tests
 citecheck refuses a version that is not pinned
 citecheck refuses an embedded repository it cannot diff
-citecheck sees a commit of a named file from its hook (flat)
-citecheck sees a commit of a named file from its hook (nested)
-citecheck sees a commit of a named file from its hook (plugin)
-citecheck sees a commit whole from its hook (flat)
-citecheck sees a commit whole from its hook (nested)
-citecheck sees a commit whole from its hook (plugin)
+citecheck sees a commit of a named file from its hook
+citecheck sees a commit whole from its hook
 citecheck sees a fully staged change
-citecheck sees a staged file from the re/ mount
+citecheck sees a staged file from a campaign below the top of git
+citecheck sees a staged file from a folder below
 citecheck sees an uncited rule line
 citecheck sees an untracked file
-citecheck sees an untracked file from the re/ mount
-citecheck skips a line added deep in a test module (flat)
-citecheck skips a line added deep in a test module (nested)
-citecheck skips a line added deep in a test module (plugin)
+citecheck sees an untracked file from a campaign below the top of git
+citecheck sees an untracked file from a folder below
+citecheck skips a line added deep in a test module
 citecheck still cites an address marked citeaddr:mid
-citecheck still reports no rule lines (flat)
-citecheck still reports no rule lines (nested)
-citecheck still reports no rule lines (plugin)
-citecheck still reports over an unusable comment_sources (flat)
-citecheck still reports over an unusable comment_sources (nested)
-citecheck still reports over an unusable comment_sources (plugin)
-citecheck.py reads its campaign, whatever GIT_DIR names (flat)
-citecheck.py reads its campaign, whatever GIT_DIR names (nested)
-citecheck.py reads its campaign, whatever GIT_DIR names (plugin)
+citecheck still reports no rule lines
+citecheck still reports over an unusable comment_sources
+citecheck.py reads its campaign, whatever GIT_DIR names
 citecheck.py refuses a declaration beside a port
 citecheck.py refuses a declaration over a file
 citecheck.py refuses a declaration over a path from the root
@@ -942,20 +824,14 @@ import stx2img
 import uncited
 import xrefs
 instructions that share bytes are one run
-invented counts what the campaign holds (flat)
-invented counts what the campaign holds (nested)
-invented counts what the campaign holds (plugin)
+invented counts what the campaign holds
 invented does not count a marker inside a longer word
 invented lists the untraced line
 invented names a file it could not read as text
 invented reads the same vocabulary citecheck does
-invented refuses a stale rule_paths (flat)
-invented refuses a stale rule_paths (nested)
-invented refuses a stale rule_paths (plugin)
+invented refuses a stale rule_paths
 invented refuses a version that is not pinned
-invented refuses an unedited seed (flat)
-invented refuses an unedited seed (nested)
-invented refuses an unedited seed (plugin)
+invented refuses an unedited seed
 invented totals them
 invented.py refuses a declaration beside a port
 invented.py refuses a declaration over a file
@@ -973,9 +849,7 @@ invented.py says that there is no port, where declared
 invented.py sees a port below the top of git
 m68dis --at derives the offset from the load address
 m68dis --at names the image it resolved
-m68dis --at reads the manifest's image (flat)
-m68dis --at reads the manifest's image (nested)
-m68dis --at reads the manifest's image (plugin)
+m68dis --at reads the manifest's image
 m68dis --at takes --symbols
 m68dis --symbols leaves 2039 0001 2000 plain
 m68dis --symbols leaves 207C 0001 2000 plain
@@ -1088,7 +962,6 @@ re/lpeek refuses '', which is no command
 re/lpeek refuses 'nothing', which is no command
 re/lpeek refuses 'reach', which is no command
 re/lpeek refuses 'state', which is no command
-re/lpeek refuses the copy that another project mounts
 re/lpeek refuses to report on another project
 re/lpeek runs an instrument with its arguments
 re/lpeek takes the folder that LPEEK gives
@@ -1124,7 +997,6 @@ skills/init/SKILL.md names the Capstone of pylib/ and no other
 slots that lead round to each other are one routine
 state refuses a version that is not pinned
 state resolves to the project's re/
-state stays inside the checkout
 statediff refuses a version that is not pinned
 statediff reports the record and offset a reader acts on
 stx2img refuses a second positional
@@ -1141,8 +1013,8 @@ the root shim fails only rev-parse
 the seed config refuses until a campaign edits it
 the seed names no campaign's layout
 the staged fixture reached the staged state
+the tools import each other flat
 the unreadable ledger was left alone
-toolkit under re/ resolves on day one
 two base registers are both looked for
 uncited counts the operands through a register that is no base
 uncited counts the slots among the bytes it walked
@@ -1157,18 +1029,10 @@ uncited follows each form of jump and stops at each form of return
 uncited gives a routine its size and its callers
 uncited gives a run its length and its routine
 uncited gives a variable its store and read sites
-uncited lists exactly the routines nothing cites (flat)
-uncited lists exactly the routines nothing cites (nested)
-uncited lists exactly the routines nothing cites (plugin)
-uncited lists exactly the variables nothing cites (flat)
-uncited lists exactly the variables nothing cites (nested)
-uncited lists exactly the variables nothing cites (plugin)
-uncited lists the routine, the two variables and the run, and nothing else (flat)
-uncited lists the routine, the two variables and the run, and nothing else (nested)
-uncited lists the routine, the two variables and the run, and nothing else (plugin)
-uncited lists the routines behind a table (flat)
-uncited lists the routines behind a table (nested)
-uncited lists the routines behind a table (plugin)
+uncited lists exactly the routines nothing cites
+uncited lists exactly the variables nothing cites
+uncited lists the routine, the two variables and the run, and nothing else
+uncited lists the routines behind a table
 uncited names a classed entry it does not list
 uncited names each place the walk stopped, and no other
 uncited reads an absolute short and a 24-bit long as one address, and a jump to a routine as a call
@@ -1217,6 +1081,7 @@ untraced_markers written as a scalar refuses
 what carries a rule is a question about the language
 with no --run a short run is not listed
 with no base_register uncited lists the absolute variables alone
+with no campaign, a read is made beside the instruments
 with no campaign, asmbuild.py none.txt refuses
 with no campaign, citeaddr.py refuses
 with no campaign, citecheck.py --record HEAD refuses
@@ -1246,9 +1111,7 @@ xrefs refuses a register that does not exist
 xrefs refuses a version that is not pinned
 xrefs resolves a d16(An) variable, not just dispatch
 xrefs resolves d16(An) from a supplied base
-xrefs scans the manifest's image (flat)
-xrefs scans the manifest's image (nested)
-xrefs scans the manifest's image (plugin)
+xrefs scans the manifest's image
 xrefs sees a .w covering an odd interior byte
 xrefs sees a PC-relative operand that is not a call
 xrefs sees a backward jsr d16(pc)

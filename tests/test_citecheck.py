@@ -10,7 +10,6 @@ on the subject's own complaint.
 
 import json
 import os
-import shutil
 import unittest
 
 from support import KIT, Suite, python, run
@@ -25,8 +24,8 @@ IMAGES = '{"ranges": ["$1000..$1FFFF"]}\n'
 
 class Checked(Suite):
 
-    def seeded(self, mount="flat", project=PROJECT, images=IMAGES):
-        camp = self.campaign(mount=mount, project=project, images=images)
+    def seeded(self, project=PROJECT, images=IMAGES):
+        camp = self.campaign(project=project, images=images)
         camp.write("src/game/rule.py", "x = 1\n")
         camp.commit("seed")
         # One uncommitted cited line, always. A clean tree returns before
@@ -183,7 +182,7 @@ class TestNoPortYet(Checked):
         project = {"rule_paths": paths}
         if declared is not None:
             project["no_port_yet"] = declared
-        camp = self.campaign("plugin", project=json.dumps(project))
+        camp = self.campaign(project=json.dumps(project))
         if port:
             camp.write("src/rules/a.py", "x = 1\n")
         for tool in ("citecheck.py", "invented.py"):
@@ -231,7 +230,7 @@ class TestNoPortYet(Checked):
     def test_a_ledger_is_not_written_under_it(self):
         for port, want in ((False, "--record: nothing was recorded"),
                            (True, "Remove 'no_port_yet'")):
-            camp = self.campaign("plugin", project=json.dumps(
+            camp = self.campaign(project=json.dumps(
                 {"rule_paths": ["src/rules/"], "no_port_yet": True}))
             if port:
                 camp.write("src/rules/a.py", "x = 1  # $1234\n")
@@ -243,25 +242,20 @@ class TestNoPortYet(Checked):
 
     def test_a_port_is_seen_from_the_top_of_git(self):
         """`citecheck` reads `rule_paths` from there."""
-        camp = self.campaign("plugin", git=False, project=json.dumps(
-            {"rule_paths": [], "no_port_yet": True}))
-        over = camp.root.parent / (camp.root.name + "-over")
-        self.addCleanup(shutil.rmtree, str(over), True)
-        over.mkdir()
+        over = self.tmp()
         run("git", "init", "-q", over)
-        shutil.move(str(camp.root), str(over / "camp"))
-        (over / "camp/re/project.json").write_text(json.dumps(
+        camp = self.campaign(git=False, at=over / "camp", project=json.dumps(
             {"rule_paths": ["camp/src/"], "no_port_yet": True}))
-        (over / "camp/src").mkdir()
+        (camp.root / "src").mkdir()
         for tool in ("citecheck.py", "invented.py"):
-            got = python(camp.kit / tool, cwd=over / "camp")
+            got = python(camp.kit / tool, cwd=camp.root)
             self.check(f"{tool} sees a port below the top of git",
                        f"camp/src/ exists under {over}",
                        got.stdout + got.stderr, 0 if got.returncode else 1)
 
     @unittest.skipIf(os.geteuid() == 0, "root reads every folder")
     def test_a_folder_it_cannot_read_is_no_answer(self):
-        camp = self.campaign("plugin", project=json.dumps(
+        camp = self.campaign(project=json.dumps(
             {"rule_paths": ["src/rules/"], "no_port_yet": True}))
         (camp.root / "src").mkdir(mode=0)
         self.addCleanup((camp.root / "src").chmod, 0o700)
@@ -1129,11 +1123,11 @@ class TestATestBodyIsFoundFromTheWholeFile(Checked):
                       for i in range(40))
             + "    }\n}\n")
 
-    def edited(self, mount):
+    def edited(self):
         """One line added outside the tests, one deep in a helper of the
         module and one in the middle of a test. The first is what keeps
         the check from passing on a report that holds nothing."""
-        camp = self.seeded(mount=mount)
+        camp = self.seeded()
         camp.write("src/game/screen.rs", self.BASE)
         camp.commit("a rule file with its tests")
         lines = self.BASE.split("\n")
@@ -1150,22 +1144,21 @@ class TestATestBodyIsFoundFromTheWholeFile(Checked):
                 else "ONLY-THE-RULE-LINE")
 
     def test_a_line_added_inside_a_test_module_is_skipped(self):
-        for mount in ("flat", "nested", "plugin"):
-            camp = self.edited(mount)
-            got, report = camp.tool("citecheck.py")
-            self.check("citecheck skips a line added deep in a test module "
-                       "(%s)" % mount, "ONLY-THE-RULE-LINE",
-                       self.verdict(report), got.returncode)
-            camp.commit("the edit")
-            got, report = camp.tool("citecheck.py", "HEAD")
-            self.check("...and in a commit, read at that commit (%s)" % mount,
-                       "ONLY-THE-RULE-LINE", self.verdict(report),
-                       got.returncode)
+        camp = self.edited()
+        got, report = camp.tool("citecheck.py")
+        self.check("citecheck skips a line added deep in a test module",
+                   "ONLY-THE-RULE-LINE",
+                   self.verdict(report), got.returncode)
+        camp.commit("the edit")
+        got, report = camp.tool("citecheck.py", "HEAD")
+        self.check("...and in a commit, read at that commit",
+                   "ONLY-THE-RULE-LINE", self.verdict(report),
+                   got.returncode)
 
     def test_a_commit_is_read_at_its_own_revision(self):
         """The working tree has since lost its test module, so a range
         taken from the file on disk would report the test lines."""
-        camp = self.edited("flat")
+        camp = self.edited()
         camp.commit("the edit")
         camp.write("src/game/screen.rs", "pub fn rule() -> u8 {\n    1\n}\n")
         got, report = camp.tool("citecheck.py", "HEAD")

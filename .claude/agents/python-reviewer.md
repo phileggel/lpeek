@@ -1,6 +1,6 @@
 ---
 name: python-reviewer
-description: Fast bug pass over a Python diff — reads only the changed lines and what they touch, and reports defects that would produce a wrong answer or a crash. The default review for any change here. Not for judging genericity, not for output semantics, not for prose: those are toolkit-reviewer's, and only when the change earns one. Read-only.
+description: Fast bug pass over a Python diff — reads only the changed lines and what they touch, and reports defects that would produce a wrong answer or a crash. The default review for any change here. Not for judging genericity, not for output semantics, not for prose: those are generic-reviewer's, and only when the change earns one. Read-only.
 tools: Bash, Read, Glob
 model: inherit
 ---
@@ -25,7 +25,7 @@ You are reading a Python diff in `lpeek` and looking for defects in it. You do n
 
 Run the whole suite once at the end, to confirm nothing else moved.
 
-**Reuse the suite's own fixtures.** They build projects at both mounts, and with the plugin's folder apart, already. Hand-rolling a scratch campaign costs more than most questions are worth — do it only when no existing fixture reaches the code.
+**Reuse the suite's own fixtures.** They build a campaign, with the instruments in a folder apart, already. Hand-rolling a scratch campaign costs more than most questions are worth — do it only when no existing fixture reaches the code.
 
 If a question genuinely needs longer — an emulator, a full-tree sweep, a build — **answer UNDETERMINED and name the experiment.** The caller decides whether to spend it. Guessing, or silently running for twenty minutes, are both worse.
 

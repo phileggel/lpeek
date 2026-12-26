@@ -78,9 +78,9 @@ PROJECT = {
 
 class Cited(Suite):
 
-    def built(self, mount="flat", git=False):
+    def built(self, git=False):
         camp = self.campaign(
-            mount=mount, project=json.dumps(PROJECT),
+            project=json.dumps(PROJECT),
             images='{"images": ["re/alt.bin@0x40000", '
                    '"re/code.bin@0x40000", "re/pay.bin@0x50000"]}\n',
             verified=None, git=git)
@@ -244,24 +244,23 @@ class TestWhatGitIgnores(Cited):
         n = re.search(r"^citeaddr: (\d+)", out, re.M)
         return n.group(1) if n else "no verdict"
 
-    def ignoring(self, mount="flat"):
-        camp = self.built(mount, git=True)
+    def ignoring(self):
+        camp = self.built(git=True)
         camp.write(".gitignore", "*.log\ncaps/\n")
         camp.write("docs/trace.log", self.WRONG)
         return camp
 
-    def test_an_ignored_file_is_not_read_in_either_mount(self):
-        for mount in ("flat", "nested", "plugin"):
-            camp = self.ignoring(mount)
-            _, out = camp.tool("citeaddr.py")
-            self.check(f"citeaddr does not read a file git ignores ({mount})",
-                       "counted 3",
-                       f"counted {self.flagged(out)}"
-                       + (", and listed the ignored file"
-                          if "trace.log" in out else ""),
-                       1 if "trace.log" in out else 0)
-            self.check(f"...and says how many it left out ({mount})",
-                       "1 file(s) that git ignores", out)
+    def test_an_ignored_file_is_not_read(self):
+        camp = self.ignoring()
+        _, out = camp.tool("citeaddr.py")
+        self.check("citeaddr does not read a file git ignores",
+                   "counted 3",
+                   f"counted {self.flagged(out)}"
+                   + (", and listed the ignored file"
+                      if "trace.log" in out else ""),
+                   1 if "trace.log" in out else 0)
+        self.check("...and says how many it left out",
+                   "1 file(s) that git ignores", out)
 
     def test_nothing_is_said_when_nothing_is_left_out(self):
         camp = self.built(git=True)
@@ -280,12 +279,11 @@ class TestWhatGitIgnores(Cited):
     def test_an_ignored_folder_named_outright_is_read(self):
         """Every file under it is ignored, so leaving them out reads
         nothing and reports a clean folder."""
-        for mount in ("flat", "nested", "plugin"):
-            camp = self.ignoring(mount)
-            camp.write("caps/run.txt", self.WRONG)
-            _, out = camp.tool("citeaddr.py", "caps")
-            self.check("citeaddr reads an ignored folder that is named "
-                       f"outright ({mount})", "run.txt:1: $00040006", out)
+        camp = self.ignoring()
+        camp.write("caps/run.txt", self.WRONG)
+        _, out = camp.tool("citeaddr.py", "caps")
+        self.check("citeaddr reads an ignored folder that is named "
+                   "outright", "run.txt:1: $00040006", out)
 
     def listing(self, camp, *paths):
         d = dict(PROJECT, citeaddr_paths=list(paths) + ["labels.s",
@@ -364,26 +362,25 @@ class TestWhatGitIgnores(Cited):
         folder look untracked, another index does the same, and a switch
         on how a path is read makes git refuse the question. The pattern
         sits in the folder, where git finds it from there."""
-        for mount in ("flat", "nested", "plugin"):
-            camp = self.ignoring(mount)
-            camp.write("docs/.gitignore", "*.log\n")
-            camp.write("docs/kept.log", self.WRONG)
-            camp.git("add", "-f", "docs/kept.log")
-            for name, value in (
-                    ("GIT_DIR", camp.root / ".git"),
-                    ("GIT_INDEX_FILE", camp.root / "no-such-index"),
-                    ("GIT_WORK_TREE", camp.root / "docs"),
-                    ("GIT_LITERAL_PATHSPECS", 1),
-                    ("GIT_GLOB_PATHSPECS", 1),
-                    ("GIT_NOGLOB_PATHSPECS", 1),
-                    ("GIT_ICASE_PATHSPECS", 1)):
-                _, out = camp.tool("citeaddr.py",
-                                   env=dict(os.environ, **{name: str(value)}))
-                ok = ("kept.log:1: $00040006" in out
-                      and "1 file(s) that git ignores" in out)
-                self.check(f"citeaddr reads the same files with {name} in "
-                           f"the environment ({mount})", "SAME-FILES",
-                           "SAME-FILES" if ok else f"OTHER-FILES: {out}")
+        camp = self.ignoring()
+        camp.write("docs/.gitignore", "*.log\n")
+        camp.write("docs/kept.log", self.WRONG)
+        camp.git("add", "-f", "docs/kept.log")
+        for name, value in (
+                ("GIT_DIR", camp.root / ".git"),
+                ("GIT_INDEX_FILE", camp.root / "no-such-index"),
+                ("GIT_WORK_TREE", camp.root / "docs"),
+                ("GIT_LITERAL_PATHSPECS", 1),
+                ("GIT_GLOB_PATHSPECS", 1),
+                ("GIT_NOGLOB_PATHSPECS", 1),
+                ("GIT_ICASE_PATHSPECS", 1)):
+            _, out = camp.tool("citeaddr.py",
+                               env=dict(os.environ, **{name: str(value)}))
+            ok = ("kept.log:1: $00040006" in out
+                  and "1 file(s) that git ignores" in out)
+            self.check(f"citeaddr reads the same files with {name} in "
+                       f"the environment", "SAME-FILES",
+                       "SAME-FILES" if ok else f"OTHER-FILES: {out}")
 
     def test_a_folder_outside_the_campaign_is_named_and_read(self):
         camp = self.built()

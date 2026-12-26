@@ -21,7 +21,16 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   Act, if your commit hook looks for the port's folder before it calls one of them: put
   `"no_port_yet": true` in `re/project.json`, with `rule_paths` naming where the port will
   be, and call the tool directly. Both refuse once an entry of `rule_paths` exists, until
-  you remove the key; a port put anywhere else is not seen. A campaign that has a port does nothing.
+  you remove the key; a port put anywhere else is not seen.
+  A campaign that has a port does nothing.
+- **An instrument runs from the installed plugin alone.** Act, if your campaign mounts a
+  copy of lpeek, at `toolkit/` or `re/toolkit/`: leave the mount first, at v0.3.0. The steps
+  are in that version's
+  [README, *Leave a mounted copy*](https://github.com/phileggel/lpeek/blob/v0.3.0/README.md#leave-a-mounted-copy).
+  Take this version after them.
+- **`RE_STATE` is read no more, and nothing says so where it is still set.** Act, if you set
+  it: move the state files that it names into the campaign's `re/`, remove it, and run the
+  instrument from the campaign's folder. Left set, the instrument reads that `re/` instead.
 
 ## v0.3.0 — 2026-12-26
 
