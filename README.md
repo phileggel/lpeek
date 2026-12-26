@@ -33,7 +33,7 @@ adds to the processor, and it serves no other machine.
   its configuration.
 - It holds nothing of a game: no ROM, no disk image, no memory dump.
 - It does not drive the emulator. [hatarigato](https://github.com/phileggel/hatarigato)
-  does, and the instruments read the memory it saves to a file. The three instruments under `oracle:` below
+  does, and the instruments read the memory it saves to a file. The two instruments under `oracle:` below
   still drive Hatari themselves.
 
 ## Install
@@ -155,9 +155,9 @@ also finds the token inside a longer word, which neither tool counts.
 
 ## The instruments
 
-Twenty-one files, grouped by the commit scope each belongs to — so this list
+Twenty files, grouped by the commit scope each belongs to — so this list
 is also the answer to "what do I prefix a commit touching it with". Thirteen
-are runnable and carry the command; the other eight are libraries a
+are runnable and carry the command; the other seven are libraries a
 campaign's own tools import.
 
 `gates/checkinventory.py` keeps the list complete: an instrument with no
@@ -176,9 +176,6 @@ started.
 
 `memory.py` — reading emulated memory back out. `savebin` is asynchronous,
 so a naive read races the debugger.
-
-`exectrace.py` — execution coverage from Hatari's instruction trace, for
-when the profiler cannot be read back over the FIFO.
 
 ### `frame:` — judging a frame
 

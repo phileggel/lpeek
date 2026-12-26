@@ -29,11 +29,10 @@ that is high with nothing to say so.
 be: classification is as readily a label and the prose above the line as a
 note on it, so a rule counting bare lines calls a finished table unread.
 
-This measures **transcription**, not comprehension, and it is a fourth
-sense of the word coverage in this repository — `exectrace` reports
-execution coverage, `citeaddr` reports reach, and a campaign's own tools
-report region coverage. Naming it for what it inventories is what keeps the
-four apart.
+This measures **transcription**, not comprehension, and it is a third
+sense of the word coverage in this repository — `citeaddr` reports reach,
+and a campaign's own tools report region coverage. Naming it for what it
+inventories is what keeps the three apart.
 """
 
 import pathlib

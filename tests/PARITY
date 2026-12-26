@@ -549,7 +549,6 @@ import asmbuild
 import citeaddr
 import citecheck
 import commentlint
-import exectrace
 import fat12x
 import framediff
 import gitscope
@@ -630,7 +629,7 @@ m68dis refuses an --images that is not there
 m68dis refuses an offset and base that disagree
 m68dis says when it could not check a base
 m68dis without --symbols prints what it did
-memory, exectrace and the capture size floor run without an emulator
+memory and the capture size floor run without an emulator
 no config is a refusal naming the key
 one address may be classed as a routine and as a variable
 one opword carries the form twice

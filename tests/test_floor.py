@@ -16,7 +16,7 @@ from support import GATES, KIT, Suite, python, run
 # stops importing should fail here, and a glob would simply stop listing
 # it.
 MODULES = (
-    "state", "gitscope", "hatari", "memory", "exectrace", "screen",
+    "state", "gitscope", "hatari", "memory", "screen",
     "framediff", "statediff", "xrefs", "citeaddr", "citecheck",
     "commentlint", "invented", "placeholders", "asmbuild",
     "fat12x", "stx2img", "reach", "uncited",
