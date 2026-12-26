@@ -493,6 +493,10 @@ red until the copy follows it. On its branch:
    a tool reports: a line of `CHANGELOG.md` says which instructions, and what a
    campaign does about it.
 
+The suite compares each file of `pylib/` with the hash that the wheel's own
+`RECORD` gives it. That holds against a mistake, and not against a change that
+rewrites `RECORD` too.
+
 ## Credits
 
 lpeek rests on the work of others, and includes only the first of them:

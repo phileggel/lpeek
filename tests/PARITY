@@ -184,12 +184,14 @@
 ...and no shared address where it lists a call
 ...and no shared address where it lists none
 ...and no tag yet
+...and none that Python writes is in the repository
 ...and not at all when another spelling of it was read
 ...and not those through the base
 ...and nothing is written
 ...and one alone (flat)
 ...and one alone (nested)
 ...and one alone (plugin)
+...and one altered, added or missing is seen
 ...and one bad image in a list writes nothing at all
 ...and one instruction that does both is both
 ...and one sector is unrecovered inside the filesystem
@@ -871,6 +873,7 @@ commentlint handles a campaign directory named re
 commentlint refuses a missing comment_sources
 commentlint refuses a version that is not pinned
 commentlint scans its own campaign, not a sibling
+each file of pylib/ is as the wheel's record says
 eight digits with the top byte filled are not folded onto the bus
 every file parses under the stated Python floor
 fat12x extracts every image it is given
