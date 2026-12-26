@@ -1,0 +1,42 @@
+# This is not a Python package: no build backend, no install step,
+# no `[project]` table. What lives here is `[tool.*]` and nothing
+# else — one config file instead of two, which is the whole reason
+# it exists.
+
+[tool.ruff]
+# The Python linter for this repository, run by the suite.
+#
+# Ruff's default rule set — pyflakes (F) plus the pycodestyle errors that
+# are errors (E4 imports, E7 statements, E9 syntax/IO) — and E501, which is
+# not a default. The first three catch what is *wrong*: an unused import
+# left by a refactor, an f-string with no placeholder, a name that does not
+# exist. E501 is the one style rule here, kept because the tree is under it
+# and a gate that is already satisfied costs nothing to hold.
+#
+# What is deliberately not enabled, so the next person does not re-litigate
+# it: UP031 would rewrite every `"%s" % x` as an f-string. These tools speak
+# %-formatting throughout and the debugger commands in hatari.py read better
+# for it; that is 19 diffs of churn across files a campaign has reviewed,
+# buying nothing.
+#
+# Adding a rule here is cheap and reversible. Adding one that reformats
+# working code is not: this repository ships shas that campaigns pin.
+
+line-length = 88
+# The oldest interpreter these tools run on, measured: every file parses
+# under 3.7's grammar and `subprocess.run(capture_output=)` is what sets
+# the number. Stated here so a rule that rewrites for a newer Python
+# cannot be enabled by accident; the suite's floor check is what enforces it.
+target-version = "py37"
+# Not the same exclusions as checkgeneric.py's SKIP_DIRS, deliberately.
+# That gate skips `tests/` because a fixture is *allowed* to know a game;
+# this one lints it, because a fixture still has to be valid Python.
+# Different questions, so the two lists are kept apart rather than shared.
+exclude = ["pylib", "__pycache__"]
+
+
+[tool.ruff.lint]
+# Named rather than implied — `ruff check` with no config would drift as
+# ruff's defaults change, and a linter that quietly changes what it reports
+# is the failure mode CLAUDE.md is about.
+select = ["E4", "E7", "E9", "F", "E501"]

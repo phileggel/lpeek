@@ -1,0 +1,25 @@
+{
+  "plan-batch": {
+    "workflow": "CLAUDE.md",
+    "owner": "phileggel",
+    "number": 12
+  },
+  "backlog": {
+    "target": 20
+  },
+  "flow-audit": {
+    "round_workflow": "Quality",
+    "commit_types": [
+      "oracle",
+      "frame",
+      "binary_read",
+      "binary_port",
+      "disk",
+      "state",
+      "gates",
+      "fix",
+      "review",
+      "doc"
+    ]
+  }
+}

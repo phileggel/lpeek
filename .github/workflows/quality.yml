@@ -1,0 +1,28 @@
+name: Quality
+
+# The gate of a pull request. It runs the hook a push runs, so the two
+# cannot differ: what the gate holds is the hook's to say, never this file's.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install ruff==0.17.0
+      # The titles the genericity gate looks for are a secret of the repository:
+      # written here, they would say which programs were read. A pull request from
+      # a fork has no secret, and the gate then says that it did not look.
+      - run: sh .githooks/pre-push
+        env:
+          LPEEK_GAMES: ${{ secrets.LPEEK_GAMES }}

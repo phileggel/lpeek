@@ -1,0 +1,32 @@
+#!/bin/sh
+# The gate before a push: the suite, one process per module, and the gates.
+# git exports its own location to a hook, and the fixtures build repositories.
+unset $(git rev-parse --local-env-vars)
+cd "$(dirname "$0")/.." || exit 1
+
+# What runs below is the working tree, so it has to be the commit.
+clean() {
+    [ -z "$(git status --porcelain --untracked-files=normal)" ] && return
+    echo "RED: the working tree is not the commit being pushed:"
+    git status --short --untracked-files=normal
+    exit 1
+}
+clean
+
+# It runs the suite a second time, for the names, so it runs beside it.
+python3 gates/checkparity.py & parity=$!
+
+ls tests/test_*.py | xargs -P 4 -I{} sh -c '
+    out=$(python3 -m unittest discover -s tests -t tests -p "$(basename {})" 2>&1) ||
+    { echo "$out"; echo "RED: {}"; exit 1; }'
+suite=$?
+wait "$parity" || { echo "RED: gates/checkparity.py"; exit 1; }
+[ "$suite" -eq 0 ] || exit 1
+
+for gate in checkgeneric checkinventory checksetup; do
+    python3 "gates/$gate.py" || exit 1
+done
+ruff check . || exit 1
+
+# `checkparity` records a check that was added, and the record is committed.
+clean

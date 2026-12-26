@@ -1,0 +1,32 @@
+{
+  "_comment": "Per-campaign configuration for the otherwise game-agnostic tools in the toolkit. It exists so citecheck.py and commentlint.py copy between games unchanged: the paths a campaign calls 'game rules' are its state, not tooling.",
+
+  "_required": "rule_paths and comment_sources are REQUIRED and both hold placeholders. There are no defaults — a missing file or a missing key is a refusal naming what to add, and these placeholders resolve to nothing, so citecheck.py, commentlint.py and invented.py refuse an unedited copy rather than scan a scope smaller than it claims. A real layout here would be one campaign's, in a repository whose one rule is that nothing in it may know a game.",
+
+  "_untraced_markers": "OPTIONAL, and empty is the ordinary state: citecheck.py and invented.py know INVENTED: whether it is listed or not. Add a token only where one is needed to separate a stand-in for a rule nobody has read yet — debt, which falls to zero as the rules land — from code that is the port's own for good, which never falls. Both are untraced and the toolkit knows no more than that; which is which is the campaign's measurement, taken by grepping for whichever token it counts.",
+
+  "_not_here": "Address validity — it comes from re/images.json, which needs `images` (path@load) and, for a region a campaign cites but has never dumped, `ranges` ($START..$END).",
+
+  "rule_paths": [
+    "REPLACE-ME/the/directories/this/port/calls/game/rules/",
+    "REPLACE-ME/each/single/rule/file.ext"
+  ],
+
+  "comment_sources": [
+    ["REPLACE-ME/**/*.ext", ["///", "//"]],
+    ["REPLACE-ME-asm/*.s", [";"]],
+    ["REPLACE-ME-asm/*.i", [";"]]
+  ],
+
+  "untraced_markers": [],
+
+  "_citeaddr": "citeaddr.py's keys, required by it alone. Anchors: [asm-path, regex] pairs where the regex matches an address-marked line and names the address in (?P<addr>...), hex digits without the $; a (?P<bytes>...) group holds the payload where the line itself emits bytes, spelled one $XX per byte — any other spelling is a refusal, because the extent is counted from it. Paths: every file carrying an address claim. citeaddr_data, optional, adds a campaign's data macros to the assembler's own dc./ds./even.",
+
+  "citeaddr_anchors": [
+    ["REPLACE-ME-asm/game.s", "^(?P<label>[A-Za-z_][A-Za-z0-9_]*):\\s*;\\s*\\$(?P<addr>[0-9A-F]+)\\s*$"]
+  ],
+
+  "citeaddr_paths": [
+    "REPLACE-ME/every/path/whose/text/claims/an/address/"
+  ]
+}

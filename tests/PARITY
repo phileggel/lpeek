@@ -1,0 +1,665 @@
+--record does not bank a suspect token
+--record on an annotated tag stamps the peeled commit
+--record refuses a ledger it cannot read
+--record refuses an unreadable ledger (flat)
+--record refuses an unreadable ledger (nested)
+--record refuses with no map to check against
+--record with no rev refuses
+...a variable through any register among them
+...and '$123456789' among the routines
+...and '$20(a4)x' among the variables
+...and '$40004-$40018x' among the runs
+...and '-$41000' among the variables
+...and --verbose adds the reach
+...and -o writes where it is told
+...and LPEEK_GAMES holding only spaces and commas leaves the file read
+...and README.md may not name a campaign either
+...and RE_STATE moves state, not the tree scanned
+...and RE_STATE naming that re/ settles it
+...and __pycache__ is skipped inside a template too
+...and `docs/pylib/x.md` is read like any document
+...and `docs/tests/x.md` is read like any document
+...and a MOVE destination past its source
+...and a PC-relative comparison
+...and a byte of each
+...and a byte-order mark before the first title does not hide it
+...and a citation at its first byte is passed over, not flagged
+...and a covered address with no room to decode says so
+...and a fence is not credited from the prose above it
+...and a fixture is read for a title, and for nothing else
+...and a heading vouches for nothing beneath it
+...and a jump backwards
+...and a link whose target names a campaign is found
+...and a list of titles it cannot read is refused by name, with no traceback
+...and a manifest of ranges alone still answers
+...and a payload anchor's span is judged too
+...and a region's last byte is a legitimate citation
+...and a routine named as a displacement
+...and a run that names one instruction
+...and a section that is one
+...and a sibling item does not inherit the one above it
+...and a source file still gets the code unit
+...and a store through the second is half a variable
+...and a table row without a leading pipe is still a row
+...and a template name that is not UTF-8 still reports
+...and a template subdirectory named tests is still read
+...and a title hyphenated is still a title
+...and a title joined by an underscore is still a title
+...and a title with two spaces is still a title
+...and a title wrapped onto the next line is still a title
+...and a variable that is neither an address nor a displacement
+...and a wrapped list item carries its own citation
+...and an address is advisory in code, silent in prose
+...and an asm operand claims nothing
+...and an entry written twice
+...and an html separator ends a claim like a heading does
+...and an re/ that holds none is refused as ambiguous
+...and an underlined heading is a boundary too
+...and an unreadable template names itself
+...and appears beside real findings (flat)
+...and appears beside real findings (nested)
+...and banked nothing
+...and banked the real ones
+...and banks the address without the reading
+...and bytes behind a marked dc.b are not judged
+...and calls a glob that matches nothing stale (flat)
+...and calls a glob that matches nothing stale (nested)
+...and clr as a write
+...and commentlint refuses the same seed, asm decoded and all
+...and counts as one reference
+...and counts every arm it swept, not just movem
+...and counts it among the sites it swept
+...and counts only what no entry read
+...and does not claim a neighbour's marker
+...and does not count it among those it left out
+...and does not count it as a routine
+...and does not disown the sweep it just performed
+...and does not re-read what the ledger settled
+...and every line names the source
+...and exits 1 on it
+...and finds a MOVEM through its register mask
+...and flags nothing in a clean file
+...and goes on to its verdict
+...and how many such operands the walk met, by register
+...and in a commit, read at that commit (flat)
+...and in a commit, read at that commit (nested)
+...and it finds no title then, rather than every line
+...and its subject carries a scope the convention allows
+...and leaves a complete reading uncaptioned
+...and leaves out what the submodule ignores
+...and leaves the committed line alone
+...and left it alone (flat)
+...and left it alone (nested)
+...and lists no variable through another
+...and m68dis agrees behind a form only a 68020 has
+...and m68dis agrees behind a line-A call
+...and m68dis agrees behind a word nothing decodes
+...and marks a reading the image is too short to settle
+...and marks one the decoder reads past the end of
+...and names each form
+...and names the categories never swept at all
+...and names the comment source it did not read (flat)
+...and names the comment source it did not read (nested)
+...and names the dc.b line the rule declines
+...and names the instruction it lands inside
+...and names the registers the negative is over
+...and never at the working tree's
+...and no does-not-sum caveat where there is no such column
+...and no seed names a build system or a language
+...and not at all when another spelling of it was read
+...and not those through the base
+...and one bad image in a list writes nothing at all
+...and one instruction that does both is both
+...and one sector is unrecovered inside the filesystem
+...and one variable
+...and one whose reason is no text
+...and one written ' $4001A', not as the report prints it
+...and one written '$4_001A', not as the report prints it
+...and one written '0x4001A', not as the report prints it
+...and one written '262170', not as the report prints it
+...and one written '4001A', not as the report prints it
+...and only advises on one in code
+...and only the uncovered one is listed
+...and over how many bytes of the images
+...and prints none of it unasked
+...and reads a word only a 68020 decodes as data
+...and reads every file
+...and reads markdown outside templates too
+...and reads nothing of them
+...and reads past a line shaped like a diff header
+...and reads the decoder's own longest instruction whole
+...and reads tst as a read
+...and refuses a listing with nothing in it
+...and refuses a missing image before writing
+...and refuses an unreadable image
+...and runs when one glob matches, empty siblings and all
+...and says how many it did not read (flat)
+...and says how many it did not read (nested)
+...and says how many it left out (flat)
+...and says how many it left out (nested)
+...and says it could not ask git
+...and says nothing about one that took
+...and says so
+...and says so (indented as code)
+...and says so (nested)
+...and says so (starred)
+...and says so when no image covers one
+...and says so when the escape wrapped off the line
+...and says the sources are not known (flat)
+...and says the sources are not known (nested)
+...and says the stride rather than a solid span
+...and says which line
+...and so does an image given by its full path
+...and so is one that holds a tracked file
+...and stays quiet where no escape is near
+...and stops nowhere
+...and survives fd 1 being closed
+...and the class it left is named
+...and the continuation lines cite what the paragraph cites
+...and the ones after it
+...and the other two readers agree on a bftst
+...and the other two readers agree on a full-format index
+...and the other two readers agree on a scaled index
+...and the other two readers agree on an index behind a register mask
+...and the other two readers agree on an index behind an absolute source
+...and the other two readers agree on an index behind an immediate
+...and the other two readers agree on an index on a move's destination
+...and the range is spelled out
+...and the share of each image it covered
+...and the tag is there
+...and the titles are read from the user's configuration, one on a line
+...and the unit follows the extension whatever its case
+...and the verdict counts what was classed (flat)
+...and the verdict counts what was classed (nested)
+...and the verdict says the length it looked for
+...and the zero is still honest
+...and the zero stays honest
+...and with no --base it says it did not look
+...and with no title it says that GAME was not checked
+...beside a note that the column does not sum
+...by kind (flat)
+...by kind (nested)
+...counted apart from the other places it stopped
+...counting both
+...even beside a found reference
+...in its routine too
+...naming the glob rather than blaming the shape (flat)
+...naming the glob rather than blaming the shape (nested)
+...naming the register
+...nor one after a digit
+...nor the last ones under a short address
+...over an otherwise clean zero
+...says the other form was not looked for
+...so the image is not sized from it
+...so the image is the size of the disk
+...taken from the boot sector, with the tracks agreeing
+...the ghost claim's own line provably reached the scan
+...wherever the config says it is
+...which is still reported
+...while --help still answers
+...while citeaddr:mid on the line exempts it
+...while the tools import each other flat
+...with the span it covers
+...with the version heading dated
+...with unreadable sectors past its end named separately
+...without naming a file in neither list (flat)
+...without naming a file in neither list (nested)
+...without taking the flag for a path
+Quality runs the hook, on a pull request and on main
+Quality with a hook step that may fail is caught
+Quality with a hook step under a condition is caught
+Quality with a job under a condition is caught
+Quality with a pull request trigger with a filter is caught
+Quality with a push trigger with a second filter is caught
+Quality with a second job is caught
+Quality with a step before the hook is caught
+Quality with a step of its own is caught
+Quality with another name is caught
+Quality with no hook step is caught
+Quality with triggers that sit under another key is caught
+RE_STATE is honoured where re/ holds a state file
+a PC-relative displacement past a register mask resolves
+a blank untraced marker refuses rather than marking every line
+a block below the routines that reach it goes to the nearest of them
+a boot sector absurd in one field is rejected
+a byte two routines hold is one byte of the image
+a byte walked twice is counted once
+a campaign driver imports the toolkit as a package
+a citation does not reach past its own block
+a citation inside an instruction ends the run before it and starts one after
+a cited address between two instructions ends the run
+a classed run that --run does not ask for is neither named as classing nothing nor counted as left out
+a comment or a blank line changes nothing
+a covered range sits beside an uncovered one
+a dash after a comma is a sign
+a dash after a word is not a sign
+a dash between two displacements is not the sign of the second
+a declared untraced marker is honoured (flat)
+a declared untraced marker is honoured (nested)
+a displacement cited as its sixteen bits is the same variable
+a displacement off the base register cites no address
+a failing git read refuses (flat)
+a failing git read refuses (nested)
+a failing git read refuses rather than reporting clean
+a fall into a routine is one of its callers
+a fully dumped map says nothing
+a launch that never sees its fifo leaves nothing behind
+a lowercase tail mark truncates the span it closes
+a malformed ledger entry refuses, not raises
+a manifest naming an absent image refuses
+a marker inside a longer word does not mark the line
+a missing key is a refusal naming the key
+a missing ledger is a first day, not a fault
+a non-ASCII, spaced name keeps its own citation
+a number marked as a value cites no routine
+a report refuses a ledger it cannot read
+a report with no map says it could not check
+a resolved register reports what it checked
+a routine named outside rule_paths is listed
+a routine takes nothing from the image after its own
+a routine that is itself listed is given no run
+a routine that jumps into another's body is the one listed
+a rule path is a segment, not a string prefix
+a rule path matching nothing refuses (flat)
+a rule path matching nothing refuses (nested)
+a rule path matching nothing under the root refuses
+a rule_paths entry that is not a string refuses
+a run ends at another routine's instruction even inside one of its own
+a run ends where another routine's code stands
+a run goes on over bytes the walk never read
+a run is read in the order of the addresses
+a run shorter than --run is not listed
+a run that grew past its class is listed again
+a run with findings still exits 0
+a staged deletion invents no rule line
+a token in no mapped range is not an address
+a value marker after a displacement leaves the address before it cited
+a write refuses rather than guessing
+an absent untraced_markers leaves the built-in marker alone
+an address cited as a short one prints is that address
+an address classed as a routine does not class the variable there
+an address inside an instruction cites its routine, whatever starts before it
+an entry classed in uncited.json is not listed (flat)
+an entry classed in uncited.json is not listed (nested)
+an exported constant is not an export statement
+an indexed operand is counted
+an out-of-range sector ID does not set the geometry
+an overlapping anchors entry does not inflate coverage
+an undumped region is named as unscanned
+an unlocatable root refuses rather than guessing
+an unreadable boot sector falls back to the modal count
+an unresolved variable is counted, not silently absent
+and counts it as a reference
+and says which address the offset really is
+and still reports the honest zero
+and that run had findings to report
+asmbuild names a module nobody has seeded
+asmbuild names a size mismatch as a size mismatch
+asmbuild names an original the tree does not hold
+asmbuild names where a differing module first differs
+asmbuild passes on what the assembler said
+asmbuild refuses a module list line naming no path
+asmbuild refuses a module name holding a path
+asmbuild refuses a module name that is a path
+asmbuild refuses a module name that is only dots
+asmbuild refuses a path climbing out
+asmbuild refuses an absolute path
+asmbuild refuses without a module list
+asmbuild reports a matching module (flat mount)
+asmbuild reports a matching module (nested mount)
+asmbuild resolves each original against the repository root
+asmbuild skips green with no assembler
+asmbuild skips green with no module list
+checkgeneric catches an address as m68dis prints it
+checkgeneric fails on a layout path in prose
+checkgeneric fails on an address inside a template
+checkgeneric gives the same answer under the C locale
+checkgeneric is clean
+checkgeneric reads a template's markdown
+checkgeneric reads this repository's own prose
+checkgeneric refuses a tree git cannot list
+checkgeneric scans every instrument, gate and template
+checkgeneric still catches ADDRESS
+checkgeneric still catches GAME
+checkgeneric still catches HOSTPATH
+checkgeneric still catches LAYOUT
+checkgeneric still catches PROJECT
+checkgeneric still catches STATE
+checkinventory catches a runnable entry with no command
+checkinventory catches an entry naming no file
+checkinventory catches an instrument with no entry
+checkinventory covers every instrument
+checkinventory does not credit a commented-out entry
+checkinventory does not credit an entry inside a fence
+checkinventory does not credit another tool's command
+checkinventory is complete
+checkinventory passes a tree with every entry
+checkinventory refuses over a tree with no instruments
+checkinventory refuses with no README to read
+checksetup catches a file written as a folder
+checksetup catches a gate with no line
+checksetup catches a line naming no file
+checksetup catches a path from the host's root
+checksetup catches a path listed twice
+checksetup catches a path the filesystem resolves away
+checksetup catches a path written through a dot
+checksetup catches a skill with no line
+checksetup catches an agent prompt with no line
+checksetup does not credit a line that is indented as code
+checksetup does not credit a line that is nested
+checksetup does not credit a line that is starred
+checksetup fails on a nested line with nothing missing
+checksetup is complete over every piece
+checksetup passes a tree with every line
+checksetup refuses a document holding a comment
+checksetup refuses a document holding a fence
+checksetup refuses a document holding a tilde fence
+checksetup refuses a document holding an HTML block
+checksetup refuses over a tree with no pieces
+checksetup refuses with no document to read
+citeaddr --changed maps git's names in the re/ mount
+citeaddr asks git for a folder by its name, whatever the name
+citeaddr counts once a file two entries left out
+citeaddr does not count as left out a file it read
+citeaddr does not read a file git ignores (flat)
+citeaddr does not read a file git ignores (nested)
+citeaddr does not read an ignored file through a linked folder
+citeaddr flags a citation inside an instruction
+citeaddr gives git's own reason when git cannot answer
+citeaddr judges a citation (flat)
+citeaddr judges a citation (nested)
+citeaddr leaves out an ignored file whatever its name
+citeaddr names a folder whose name is not UTF-8
+citeaddr names a span no image covers
+citeaddr reads a folder outside the campaign that no repository holds
+citeaddr reads a listed folder inside a submodule
+citeaddr reads a tracked file an ignore pattern matches
+citeaddr reads an ignored file that is named outright
+citeaddr reads an ignored folder listed under a listed folder
+citeaddr reads an ignored folder that is named outright (flat)
+citeaddr reads an ignored folder that is named outright (nested)
+citeaddr reads every file where git is not installed
+citeaddr reads every file where there is no repository
+citeaddr reads the same files with GIT_DIR in the environment (flat)
+citeaddr reads the same files with GIT_DIR in the environment (nested)
+citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (flat)
+citeaddr reads the same files with GIT_GLOB_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (flat)
+citeaddr reads the same files with GIT_ICASE_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_INDEX_FILE in the environment (flat)
+citeaddr reads the same files with GIT_INDEX_FILE in the environment (nested)
+citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (flat)
+citeaddr reads the same files with GIT_LITERAL_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (flat)
+citeaddr reads the same files with GIT_NOGLOB_PATHSPECS in the environment (nested)
+citeaddr reads the same files with GIT_WORK_TREE in the environment (flat)
+citeaddr reads the same files with GIT_WORK_TREE in the environment (nested)
+citeaddr refuses a pattern that matches no anchor
+citeaddr refuses a payload it cannot count
+citeaddr refuses a target that is not there
+citeaddr refuses an anchor regex with no addr group
+citeaddr refuses anchors that run backwards
+citeaddr says nothing of ignored files when there is none
+citeaddr's default summary states the verdict alone
+citecheck --disasm reads the instruction at a cited address
+citecheck --disasm reads the same image (flat)
+citecheck --disasm reads the same image (nested)
+citecheck --record banks an address
+citecheck --record banks the address and not the value
+citecheck and citeaddr spell the value escape alike
+citecheck asks for the token to be read, not moved
+citecheck banks the whole address, not a prefix of it
+citecheck does not list a marker on a MARKED line
+citecheck exempts a marked value, a real address first
+citecheck exempts a marked value, an immediate
+citecheck exempts a marked value, the value first
+citecheck honours the markers
+citecheck keeps an ambiguous marker's token, a noun sits between
+citecheck keeps an ambiguous marker's token, the token is a real address
+citecheck left the index alone
+citecheck maps a register at the address m68dis prints
+citecheck names a marker that did not take
+citecheck names the line the marker is written on
+citecheck numbers a file holding a byte that is not UTF-8 as git does, in a commit
+citecheck numbers a file holding a byte that is not UTF-8 as git does, in the working tree
+citecheck numbers a form feed above the hunk as git does, in a commit
+citecheck numbers a form feed above the hunk as git does, in the working tree
+citecheck numbers a lone carriage return far above the hunk as git does, in a commit
+citecheck numbers a lone carriage return far above the hunk as git does, in the working tree
+citecheck numbers a rule line after a file with no final newline as git does, in a commit
+citecheck numbers a rule line after a file with no final newline as git does, in the working tree
+citecheck numbers a test line appended where there was no final newline as git does, in a commit
+citecheck numbers a test line appended where there was no final newline as git does, in the working tree
+citecheck reads a digest as no address at all
+citecheck reads a marker wrapped onto the next line
+citecheck reads a wrapped paragraph as one claim
+citecheck reads past a line shaped like a diff header
+citecheck reads past a symlink to a directory
+citecheck reads the diff whatever diff.mnemonicPrefix says
+citecheck reads the diff whatever diff.noprefix says
+citecheck refuses a rule file it cannot read for tests
+citecheck refuses an embedded repository it cannot diff
+citecheck sees a fully staged change
+citecheck sees a staged file from the re/ mount
+citecheck sees an uncited rule line
+citecheck sees an untracked file
+citecheck sees an untracked file from the re/ mount
+citecheck skips a line added deep in a test module (flat)
+citecheck skips a line added deep in a test module (nested)
+citecheck still cites an address marked citeaddr:mid
+citecheck still reports no rule lines (flat)
+citecheck still reports no rule lines (nested)
+citecheck still reports over an unusable comment_sources (flat)
+citecheck still reports over an unusable comment_sources (nested)
+classing one entry leaves the others listed
+comment_sources as a string refuses
+commentlint --record lands beside it
+commentlint counts an over-budget block
+commentlint handles a campaign directory named re
+commentlint refuses a missing comment_sources
+commentlint scans its own campaign, not a sibling
+eight digits with the top byte filled are not folded onto the bus
+every file parses under the stated Python floor
+fat12x extracts every image it is given
+fat12x refuses a named pipe rather than waiting on it
+fat12x refuses a readable non-image (cut.img)
+fat12x refuses a readable non-image (empty.img)
+fat12x refuses an option where the out root goes
+fat12x refuses an out root that is not a directory
+five digits before a register are an address, not a displacement
+framediff reads the .idx contract through screen
+hatari builds the commands its debugger documents
+import asmbuild
+import citeaddr
+import citecheck
+import commentlint
+import exectrace
+import fat12x
+import framediff
+import gitscope
+import hatari
+import invented
+import memory
+import placeholders
+import reach
+import screen
+import state
+import statediff
+import stx2img
+import uncited
+import xrefs
+instructions that share bytes are one run
+invented counts what the campaign holds (flat)
+invented counts what the campaign holds (nested)
+invented does not count a marker inside a longer word
+invented lists the untraced line
+invented names a file it could not read as text
+invented reads the same vocabulary citecheck does
+invented refuses a stale rule_paths (flat)
+invented refuses a stale rule_paths (nested)
+invented refuses an unedited seed (flat)
+invented refuses an unedited seed (nested)
+invented totals them
+liveness
+m68dis --at derives the offset from the load address
+m68dis --at names the image it resolved
+m68dis --at reads the manifest's image (flat)
+m68dis --at reads the manifest's image (nested)
+m68dis decodes the jmp
+m68dis derives a missing base from the manifest
+m68dis reads a bftst only a 68020 has as data
+m68dis reads a full-format index only a 68020 has as data
+m68dis reads a scaled index only a 68020 has as data
+m68dis reads an index behind a register mask only a 68020 has as data
+m68dis reads an index behind an absolute source only a 68020 has as data
+m68dis reads an index behind an immediate only a 68020 has as data
+m68dis reads an index on a move's destination only a 68020 has as data
+m68dis reads every brief index and an rte before data
+m68dis reads the same backward call
+m68dis reads the same lea
+m68dis refuses --at beside a positional file
+m68dis refuses an --images it cannot parse
+m68dis refuses an --images that is not there
+m68dis refuses an offset and base that disagree
+m68dis says when it could not check a base
+memory, exectrace and the capture size floor run without an emulator
+no config is a refusal naming the key
+one address may be classed as a routine and as a variable
+one opword carries the form twice
+ostraps admits when a stub entry is unknown
+ostraps covers the ST's calls exactly
+ostraps does not read a push across a boundary
+ostraps finds the stub entry after a boundary
+ostraps judges a push behind a form only a 68020 has
+ostraps judges a push behind a line-A call
+ostraps judges a push behind a word nothing decodes
+ostraps leaves a stubbed or later call unnamed
+ostraps names a BIOS call
+ostraps names a direct XBIOS call
+ostraps reports a trap with no push as thunked
+ostraps reports no caller rather than inventing one
+placeholders counts seeded bytes against the original
+placeholders is silent about a Devpac * comment, as it says
+placeholders is silent about a marker written 0x, as it says
+placeholders is silent about dc.w of packed words, as it says
+placeholders names a seeded line written with a label ahead of the directive
+placeholders names a seeded line written with lowercase hex
+placeholders names a seeded line written with the address ahead of the bytes
+placeholders names a seeded line written with the directive in capitals
+placeholders reads a dc.b in prose as prose
+placeholders refuses without a module
+placeholders reports bytes alone without an original
+placeholders says so when the rule counts past the module
+placeholders survives an original of no bytes
+quit ends an emulator that ignores the command
+quit is harmless where nothing was launched
+release.py cuts and tags in one operation
+release.py names a merge in progress
+release.py refuses an empty Unreleased
+release.py refuses unrelated staged work
+ruff finds no errors
+rule_paths as a string refuses
+screen survives planar -> idx -> png
+send delivers a batch larger than the pipe buffer
+send refuses a fifo nothing is reading
+send returns while something is reading the fifo
+send waits out a reader that closes and reopens
+state resolves to the project's re/
+state stays inside the checkout
+statediff reports the record and offset a reader acts on
+stx2img refuses a second positional
+the branch condition names agree with capstone
+the d16(An) tables cover every form capstone knows
+the failing-git shim is the git that runs
+the hook Quality runs is in the repository
+the ledger lands in the campaign's re/
+the real citation survives beside a deletion
+the root shim fails only rev-parse
+the seed config refuses until a campaign edits it
+the seed names no campaign's layout
+the staged fixture reached the staged state
+the unreadable ledger was left alone
+toolkit under re/ resolves on day one
+two base registers are both looked for
+uncited counts the operands through a register that is no base
+uncited counts the variables it found and those nothing cites
+uncited counts what it saw stored and never read, and read and never stored
+uncited does not read a target from a cut bra
+uncited does not read a target from a cut dbra
+uncited does not read a target from a cut jsr
+uncited ends with the calls it could not follow
+uncited follows a call backwards
+uncited follows each form of jump and stops at each form of return
+uncited gives a routine its size and its callers
+uncited gives a run its length and its routine
+uncited gives a variable its store and read sites
+uncited lists exactly the routines nothing cites (flat)
+uncited lists exactly the routines nothing cites (nested)
+uncited lists exactly the variables nothing cites (flat)
+uncited lists exactly the variables nothing cites (nested)
+uncited lists the routine, the two variables and the run, and nothing else (flat)
+uncited lists the routine, the two variables and the run, and nothing else (nested)
+uncited names a classed entry it does not list
+uncited names each place the walk stopped, and no other
+uncited reads an absolute short and a 24-bit long as one address, and a jump to a routine as a call
+uncited reads no variable from a base-register operand the image ends inside
+uncited reads no variable from an absolute operand the image ends inside
+uncited refuses --run 0
+uncited refuses --run many
+uncited refuses a base_register that is no address register
+uncited refuses a classed entry that is no address
+uncited refuses a section it does not know
+uncited refuses a section written twice
+uncited refuses an empty entry_points
+uncited refuses an entry classed with an empty reason
+uncited refuses an entry in no image
+uncited refuses an entry that is no address
+uncited refuses an image that holds no byte
+uncited refuses an odd entry
+uncited refuses an uncited.json it cannot read
+uncited refuses an uncited.json that is a folder
+uncited refuses an uncited.json that is a list
+uncited refuses images that share addresses
+uncited refuses one routine named twice, in two spellings
+uncited refuses rule_paths that are not there
+uncited refuses to walk part of the program
+uncited refuses with no entry_points
+uncited says how a variable through a base register must be written to count as cited
+uncited says there is no base_register where the walk met no operand through a register
+uncited says where an entry stands on no instruction
+uncited says which file of rule_paths it did not read
+uncited states how many routines it reached
+uncited steps over the whole of a computed call
+uncited stops a path at the end of its image
+uncited takes the base register the campaign names
+untraced_markers adds a campaign's token to the built-in
+untraced_markers written as a scalar refuses
+what carries a rule is a question about the language
+with no --run a short run is not listed
+with no base_register uncited lists the absolute variables alone
+with two base registers each citation goes to its own
+xrefs counts a .w-only register as unswept
+xrefs counts d16(An) it cannot resolve
+xrefs counts the backward call
+xrefs counts the lea and the pea
+xrefs covers an odd byte under a word whose mnemonic has no size
+xrefs finds the jmp operand
+xrefs names a .l beginning at target-2
+xrefs names a movem that spans the target
+xrefs names the movem sites it could not sweep
+xrefs reaches a movep.l six bytes past its start
+xrefs refuses a --base for a register with no sites
+xrefs refuses a --base value that is not an address
+xrefs refuses a malformed --base
+xrefs refuses a register that does not exist
+xrefs resolves a d16(An) variable, not just dispatch
+xrefs resolves d16(An) from a supplied base
+xrefs scans the manifest's image (flat)
+xrefs scans the manifest's image (nested)
+xrefs sees a .w covering an odd interior byte
+xrefs sees a PC-relative operand that is not a call
+xrefs sees a backward jsr d16(pc)
+xrefs sees a movep.w reaching every other byte
+xrefs sees lea d16(pc)
+xrefs sees pea d16(pc)
+xrefs states what it cannot see

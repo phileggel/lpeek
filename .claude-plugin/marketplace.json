@@ -1,0 +1,16 @@
+{
+  "name": "lpeek",
+  "owner": {
+    "name": "phileggel"
+  },
+  "metadata": {
+    "description": "lpeek, served as a Claude Code plugin."
+  },
+  "plugins": [
+    {
+      "name": "lpeek",
+      "source": "./",
+      "description": "The method and the instruments to port an Atari ST game from its binary, and to hold the port to the original: every rule cites the address it comes from."
+    }
+  ]
+}

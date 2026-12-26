@@ -1,0 +1,58 @@
+# The agentic setup
+
+What each piece of the setup is for, in one line, and what it must never do. The
+content of a piece differs from one repository to another; its responsibility does not.
+This document is complete on its own: no command reads a second repository.
+
+`gates/checksetup.py` fails when a gate, a skill or an agent prompt exists without a
+line here, or when a line names a path that is gone. A piece is a list item opened by
+its path.
+
+## Generic
+
+Written to read the same in every repository that works this way.
+
+### Documents
+
+- `CLAUDE.md` — what the agent reads every turn: authority, forbidden actions, and
+  the rules of the process. Never: states a rule that has a home elsewhere.
+- `.claude/rules/instruments.md` — how an instrument, a gate or a test is written,
+  loaded when a Python file is read. Never: a rule of the process.
+- `.claude/settings.json` — which plugins the project enables. Never: edited by the
+  agent.
+- `.claude/daneel.json` — what the flow's pieces read of this project: its board, the
+  size of its backlog, its commit scopes. Never: a rule of the process.
+- `.githooks/pre-push` — the suite and the gates, before a push leaves. Never: skipped
+  to land something red.
+- `.github/workflows/quality.yml` — runs the hook on every pull request and on `main`.
+  Never: a list of its own.
+
+### Gates
+
+- `gates/checksetup.py` — one line here per piece. Never: judges what a line says.
+- `gates/release.py` — cuts the version heading and tags, once the owner has
+  approved. Never: decides the version, nor pushes.
+
+## This project
+
+The pieces only this repository has: the skills that run its issues, the reviewers of
+its one rule, the gates of its inventory.
+
+- `.claude-plugin/` — what makes this repository a plugin and its own marketplace: the
+  manifest and the list that names it. Never: a version, before one is released.
+- `skills/init/` — the plugin's skill that sets up a port: the programs of the machine
+  and the project. Never: a step without the owner's yes, nor a file written twice.
+- `.claude/skills/run-entry/` — takes one issue from Queued to closed. Never: a second
+  issue in the same call, nor a guess where a question is owed.
+- `.claude/skills/run-batch/` — runs the batch the owner approved, then ends it with its
+  tag and its audit. Never: adds to the batch, reorders it or cuts it.
+- `.claude/agents/python-reviewer.md` — the defects in a Python diff that give a wrong
+  answer or a crash. Never: genericity, output semantics or prose.
+- `.claude/agents/toolkit-reviewer.md` — the one rule, and an output change that could
+  invalidate what a campaign concluded. Never: a question it was not asked.
+- `gates/checkgeneric.py` — sorts what may name a game, a host path or a state file.
+  Never: judges what it sorted.
+- `gates/checkinventory.py` — every instrument has a `README.md` entry, and every
+  entry an instrument. Never: grades the wording.
+- `gates/checkparity.py` — no check name disappears from the suite. Never: refuses
+  one that was added.

@@ -1,0 +1,49 @@
+name: Bug
+description: An instrument that answers falsely, or crashes
+labels: ["bug"]
+projects: ["phileggel/12"]
+body:
+  - type: markdown
+    attributes:
+      value: "This repository is public. Name no game and no campaign, and paste no address, byte, count or layout of a game: say what kind of program it is, and how many campaigns show it."
+  - type: textarea
+    id: doing
+    attributes:
+      label: What I was doing
+      description: "The task, and the point at which the tool stopped being enough. A request with no evidence produces a tool shaped like the request rather than like the problem."
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What the tool did
+      description: "Command and output, or the behaviour observed."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What I expected, and why
+      description: "What the right answer is and how you know: the binary, not the plausibility."
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Does it change what an existing tool reports?
+      description: "If so, say so plainly: an output change can invalidate entries in a consuming campaign's verified.json."
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: "S: one commit, nothing from the owner. M: any other single commit. L: two or three commits. XL: a programme, sliced before it is started."
+      options: [S, M, L, XL]
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: "The checkable clause that closes this issue."
+    validations:
+      required: true

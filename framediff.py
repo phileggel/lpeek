@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Compares two .idx frames — game-agnostic.
+
+Indices compare directly — the colour-cycled slot means the same pixel on
+both sides even mid-pulse. Reports the mismatch count, a per-region summary,
+and writes a PNG with differing pixels in red over the original.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import screen  # noqa: E402
+
+# The .idx layout and the PNG writer are screen.py's. Two readers of one
+# format is where the two drift, and a change would have to be made twice
+# with nothing to catch a miss.
+W, H = screen.W, screen.H
+
+def main(a_path, b_path, out_path, masks=()):
+    a, pal = screen.load_idx(a_path)
+    b, _ = screen.load_idx(b_path)
+    boxes = []
+    for m in masks:
+        x, y, w, h = (int(v) for v in m.split(","))
+        boxes.append((x, y, w, h))
+    masked = set()
+    for x, y, w, h in boxes:
+        for yy in range(y, min(y + h, H)):
+            for xx in range(x, min(x + w, W)):
+                masked.add(yy * W + xx)
+    diff = [i for i in range(W * H) if a[i] != b[i] and i not in masked]
+    print(f"{len(diff)} differing pixels of {W * H} ({100 * len(diff) / (W * H):.2f}%)")
+
+    cells = {}
+    for i in diff:
+        key = ((i % W) // 8, (i // W) // 8)
+        cells[key] = cells.get(key, 0) + 1
+    rows = {}
+    for (cx, cy), n in cells.items():
+        rows.setdefault(cy, []).append((cx, n))
+    for cy in sorted(rows):
+        cols = sorted(c for c, _ in rows[cy])
+        total = sum(n for _, n in rows[cy])
+        print(f"  text row {cy:2}: cols {cols[0]}..{cols[-1]} "
+              f"({len(cols)} cells, {total}px)")
+
+    rgb_rows = []
+    for y in range(H):
+        row = bytearray()
+        for x in range(W):
+            i = y * W + x
+            if a[i] != b[i]:
+                row += b"\xff\x00\x00"
+            else:
+                p = a[i] * 3
+                row += bytes(
+                    (pal[p] * 255 // 7, pal[p + 1] * 255 // 7, pal[p + 2] * 255 // 7)
+                )
+        rgb_rows.append(bytes(row))
+    screen.write_png(out_path, rgb_rows)
+    print("wrote", out_path)
+
+
+if __name__ == "__main__":
+    main(
+        sys.argv[1],
+        sys.argv[2],
+        sys.argv[3] if len(sys.argv) > 3 else "diff.png",
+        sys.argv[4:],
+    )

@@ -1,0 +1,35 @@
+name: Task
+description: "Something no campaign sees: a refactor, a gate, a document"
+labels: ["task"]
+projects: ["phileggel/12"]
+body:
+  - type: markdown
+    attributes:
+      value: "This repository is public. Name no game and no campaign, and paste no address, byte, count or layout of a game."
+  - type: input
+    id: found-by
+    attributes:
+      label: Found by
+      description: The task, the reviewer or the tool, and the date.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Observation
+      description: "What is true, where, and what it costs. One observation."
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: "S: one commit, nothing from the owner. M: any other single commit. L: two or three commits. XL: a programme, sliced before it is started."
+      options: [S, M, L, XL]
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: "The checkable clause that closes this issue."
+    validations:
+      required: true

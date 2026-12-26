@@ -1,0 +1,197 @@
+"""Where this project's reverse-engineering state lives.
+
+`toolkit/` is instruments and nothing else: every file in it should copy to
+another game unchanged. What a campaign has *established* — which binaries
+have a load address, which addresses a review confirmed, what this project
+calls a game rule — is not an instrument, and does not belong here however
+convenient it is to open a file beside the tool that reads it.
+
+It lives in `re/`, which is what makes "copy the toolkit" a safe operation
+with no project state riding along, and what makes a tool holding a value
+it should be asking for visible as an import that is not this one.
+
+The search order also makes this file itself portable. A campaign that
+mounts the toolkit at the root has its state directory beside it; one that
+keeps it under `re/toolkit/` has the state directory as its parent.
+
+    RE_STATE=/somewhere python3 toolkit/citecheck.py    # override
+
+Each candidate has to carry evidence that it is a campaign. Accepting the
+toolkit's parent directory on `is_dir()` alone is accepting every parent
+that has ever existed: the last candidate becomes unreachable, a bare
+clone resolves its state directory to whatever happens to sit above the
+checkout, and `citecheck.py --record` writes a ledger there. Reads tolerate
+a wrong answer; a write does not, so `path()` still answers anything and
+`require()` is what a writer asks.
+"""
+
+import json
+import os
+from pathlib import Path
+
+_HERE = Path(__file__).resolve().parent
+
+# A directory named re/ is the documented mount and needs nothing in it — a
+# campaign on its first day has no ledger yet. Anywhere else has to show one
+# of these before it is treated as a campaign's state directory.
+EVIDENCE = ("project.json", "verified.json", "images.json", "commentlint.json")
+
+
+def _locate():
+    override = os.environ.get("RE_STATE")
+    if override:
+        return Path(override), True
+    # Mounted at the root, so state is the sibling re/.
+    candidate = _HERE.parent / "re"
+    if candidate.is_dir():
+        return candidate, True
+    # Mounted under re/, so state is the parent. Being *named* re/ is itself
+    # the evidence: a campaign on its first day has no state file yet, and
+    # telling it to remount — when it is mounted exactly as documented — is
+    # advice that cannot be followed, since the way out would be to create
+    # the file that --record was being run to write.
+    candidate = _HERE.parent
+    if candidate.name == "re" or any(
+            (candidate / name).exists() for name in EVIDENCE):
+        return candidate, True
+    # No campaign anywhere: a bare clone, or the smoke suite. Resolve inside
+    # the toolkit so a read finds nothing and a write cannot land outside it.
+    return _HERE, False
+
+
+DIR, FOUND = _locate()
+
+
+def root():
+    """The campaign root, which every path in its config is relative to.
+
+    Not always the toolkit's parent: mounted under `re/`, that parent is a
+    *subdirectory*, and a path taken from it silently matches nothing.
+    Derived from `__file__` and nothing else — `DIR` is not the campaign's
+    `re/` in every branch it resolves, and `RE_STATE` moves where state
+    lives without moving the tree to scan.
+
+    Call it on use, never at import, for the reason `config` gives.
+    """
+    if (_HERE.parent / "re").is_dir():
+        # Beside `re/`. First, because a campaign may itself be named
+        # `re`, where the name test below would climb out of it.
+        return _HERE.parent
+    if _HERE.parent.name == "re":
+        # `RE_STATE` can hold the state of a campaign itself named `re`,
+        # and only a state file here tells that from the mount under `re/`.
+        # `RE_STATE` naming this directory says it is the state.
+        if (os.environ.get("RE_STATE")
+                and DIR.resolve() != _HERE.parent
+                and not any((_HERE.parent / name).exists()
+                            for name in EVIDENCE)):
+            raise SystemExit(
+                f"cannot tell whether {_HERE.parent} is the campaign or its "
+                "state directory:\n  RE_STATE is set and it holds no state "
+                "file. Refusing to read from a guess.\n"
+                "  Unset RE_STATE, or put the toolkit beside an re/ "
+                "directory.")
+        return _HERE.parent.parent
+    # No campaign: a bare clone or the smoke suite, where nothing matches.
+    return _HERE.parent
+
+
+def path(name):
+    """Where `name` would be. May not exist, and may be nowhere in particular."""
+    return DIR / name
+
+
+def _document():
+    """The campaign's project.json as `(doc, where)`, or `(None, where)`.
+
+    `None` is "no file", and nothing else. A file that exists and cannot be
+    parsed refuses here for every key, mandatory or not: a reader that fell
+    back to its built-in answer would report a smaller set than the
+    campaign wrote, and a smaller set is the shape nothing downstream can
+    tell from a correct one.
+    """
+    where = path("project.json")
+    try:
+        return json.loads(where.read_text()), where
+    except FileNotFoundError:
+        return None, where
+    except (OSError, ValueError) as why:
+        raise SystemExit(f"cannot read {where}:\n  {why}")
+
+
+def _as_list(doc, key, where):
+    # Every key here is a list. A scalar written by hand is the silent
+    # shape: a string iterates into characters, so the tool reading it
+    # gets nine entries that match nothing rather than an error.
+    if not isinstance(doc[key], list):
+        raise SystemExit(
+            f"{where}: {key!r} must be a list, not a "
+            f"{type(doc[key]).__name__}.\n"
+            "  See the toolkit README, `The campaign's project.json`."
+        )
+    return doc[key]
+
+
+def config(key):
+    """A required key from the campaign's project.json, or a refusal.
+
+    One reader for every key: `citecheck` wants `rule_paths`,
+    `commentlint` wants `comment_sources`, and two copies of this would be
+    two answers to "what does a missing key mean". This module owns where a
+    campaign's state is; which of its keys are mandatory is the same
+    question.
+
+    No defaults. A default here names a layout inside a consuming project,
+    which the one rule forbids, and it is a branch with no consumer: every
+    campaign states these keys, so a fallback is untested by construction.
+
+    Call it on use, never at import. At import a refusal makes `import
+    citecheck` fail in a bare clone, takes `invented.py` with it, and turns
+    the suite's import check into a campaign check.
+    """
+    doc, where = _document()
+    if doc is None:
+        raise SystemExit(
+            f"no campaign config at {where}.\n"
+            f"  It must set {key!r}. See the toolkit README, "
+            "`The campaign's project.json`."
+        )
+    if key not in doc:
+        raise SystemExit(
+            f"{where} has no {key!r}.\n"
+            "  See the toolkit README, `The campaign's project.json`."
+        )
+    return _as_list(doc, key, where)
+
+
+def optional(key):
+    """A key the format leaves optional: its list, or `[]` where it is absent.
+
+    Absent is an answer here rather than a refusal, and that is what
+    separates this door from `config`. The distinction is the *format's*,
+    not a convenience: a key one campaign declares and the other does not
+    has an empty case that carries every run of one of them, where a key
+    every campaign states has a fallback no campaign reaches.
+
+    What is present is held to `config`'s standard. Only absence is
+    tolerated, so a campaign that wrote the key and got its shape wrong is
+    told, rather than being read as a campaign that never wrote it.
+    """
+    doc, where = _document()
+    if doc is None or key not in doc:
+        return []
+    return _as_list(doc, key, where)
+
+
+def require(name):
+    """Where to write `name`. Refuses when there is no campaign to write to."""
+    if not FOUND:
+        raise SystemExit(
+            f"no campaign state directory found above {_HERE}.\n"
+            "  Mount the toolkit beside an re/ directory, or under one, or\n"
+            f"  set RE_STATE. Refusing to write {name} to a guess."
+        )
+    # RE_STATE is taken on trust above, so this is where a typo in it lands.
+    if not DIR.is_dir():
+        raise SystemExit(f"state directory {DIR} does not exist")
+    return DIR / name
