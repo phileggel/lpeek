@@ -37,6 +37,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 # The repository this gate checks, which is its *parent*: these live in
@@ -83,6 +84,21 @@ def games():
     return found
 
 
+def plain(text):
+    """`text` as it is compared: no case, no accent, no invisible character."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
+                   if unicodedata.category(c) not in ("Mn", "Cf"))
+
+
+def title(name):
+    """A title, whatever stands between its words: a wrap, a quote, a star.
+    One of a letter or two, or of none, is looked for as it is written."""
+    words = re.findall(r"[^\W_]+", plain(name))
+    if len(words) < 2 and len("".join(words)) < 3:
+        return re.escape(plain(name))
+    return r"[\W_]*".join(map(re.escape, words))
+
+
 GAMES = games()
 STATE_FILES = ("verified.json", "images.json", "commentlint.json",
                "project.json")
@@ -106,11 +122,9 @@ FIXTURES = "tests"
 TEMPLATES = "templates"
 
 CHECKS = [
-    # A title of two words is prose like the rest: it is hyphenated, and
-    # it wraps. The gap is any run of space, newline, `-` or `_`. With no
-    # title the pattern would match the empty string at every position.
-    *([("GAME", re.compile("|".join(
-        re.escape(g).replace(r"\ ", r"[\s_-]*") for g in GAMES), re.I))]
+    # With no title the pattern would match the empty string at every
+    # position.
+    *([("GAME", re.compile("|".join(map(title, GAMES)), re.I))]
       if GAMES else []),
     ("HOSTPATH", re.compile(r"/home/[a-z]|/Users/[a-z]")),
     ("STATE", re.compile(r"""["'](%s)["']""" % "|".join(
@@ -260,8 +274,9 @@ def scan():
             lines = text.split("\n")
             if kind == "GAME":
                 # Over the whole text, because the title wraps.
-                for m in pattern.finditer(text):
-                    n = text.count("\n", 0, m.start()) + 1
+                compared = plain(text)
+                for m in pattern.finditer(compared):
+                    n = compared.count("\n", 0, m.start()) + 1
                     hits.append((kind, rel, n, lines[n - 1].strip(),
                                  " ".join(m.group(0).split())))
                 continue

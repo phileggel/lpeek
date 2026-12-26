@@ -485,11 +485,20 @@ checkdraft refuses a path with a tail
 checkdraft refuses a path with the other slash
 checkdraft refuses a path with two
 checkdraft refuses a title
+checkdraft refuses a title hyphenated
 checkdraft refuses a title in a quote
 checkdraft refuses a title in bold
+checkdraft refuses a title in capitals
+checkdraft refuses a title in mathematical capitals
+checkdraft refuses a title in one word
+checkdraft refuses a title joined by an underscore
 checkdraft refuses a title split unseen
+checkdraft refuses a title split unseen in a word
 checkdraft refuses a title with a dot
+checkdraft refuses a title with a dotless i
 checkdraft refuses a title with an accent
+checkdraft refuses a title with two spaces
+checkdraft refuses a title wrapped onto the next line
 checkdraft refuses a version that is not pinned
 checkdraft refuses an address nothing gives
 checkdraft refuses an empty draft
@@ -511,6 +520,36 @@ checkdraft refuses with no project.json
 checkgeneric catches an address as m68dis prints it
 checkgeneric fails on a layout path in prose
 checkgeneric fails on an address inside a template
+checkgeneric finds !!! where it is written
+checkgeneric finds Q++ where it is written
+checkgeneric finds a title hyphenated in NOTES.md
+checkgeneric finds a title hyphenated in tests/fixture.py
+checkgeneric finds a title in a quote in NOTES.md
+checkgeneric finds a title in a quote in tests/fixture.py
+checkgeneric finds a title in bold in NOTES.md
+checkgeneric finds a title in bold in tests/fixture.py
+checkgeneric finds a title in capitals in NOTES.md
+checkgeneric finds a title in capitals in tests/fixture.py
+checkgeneric finds a title in mathematical capitals in NOTES.md
+checkgeneric finds a title in mathematical capitals in tests/fixture.py
+checkgeneric finds a title in one word in NOTES.md
+checkgeneric finds a title in one word in tests/fixture.py
+checkgeneric finds a title joined by an underscore in NOTES.md
+checkgeneric finds a title joined by an underscore in tests/fixture.py
+checkgeneric finds a title split unseen in NOTES.md
+checkgeneric finds a title split unseen in a word in NOTES.md
+checkgeneric finds a title split unseen in a word in tests/fixture.py
+checkgeneric finds a title split unseen in tests/fixture.py
+checkgeneric finds a title with a dot in NOTES.md
+checkgeneric finds a title with a dot in tests/fixture.py
+checkgeneric finds a title with a dotless i in NOTES.md
+checkgeneric finds a title with a dotless i in tests/fixture.py
+checkgeneric finds a title with an accent in NOTES.md
+checkgeneric finds a title with an accent in tests/fixture.py
+checkgeneric finds a title with two spaces in NOTES.md
+checkgeneric finds a title with two spaces in tests/fixture.py
+checkgeneric finds a title wrapped onto the next line in NOTES.md
+checkgeneric finds a title wrapped onto the next line in tests/fixture.py
 checkgeneric gives the same answer under the C locale
 checkgeneric is clean
 checkgeneric reads a template's markdown
