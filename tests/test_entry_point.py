@@ -149,6 +149,12 @@ class TestCapstone(Suite):
             self.check(f"{name} names the Capstone of pylib/ and no other",
                        "['%s']" % self.BUNDLED[0], f"{sorted(set(named))}")
 
+    def test_what_dependabot_watches_is_the_bundled_version(self):
+        said = [line for line in (KIT / "requirements.txt").read_text()
+                .splitlines() if line and not line.startswith("#")]
+        self.check("requirements.txt declares the Capstone of pylib/ alone",
+                   "['capstone==%s']" % self.BUNDLED[0], str(said))
+
 
 if __name__ == "__main__":
     unittest.main()

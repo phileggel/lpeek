@@ -896,6 +896,7 @@ release.py refuses unrelated staged work
 release.py says that the draft failed
 release.py tags the commit of main and drafts the release
 release.py tags the last landing of a version
+requirements.txt declares the Capstone of pylib/ alone
 ruff finds no errors
 rule_paths as a string refuses
 screen refuses a version that is not pinned
