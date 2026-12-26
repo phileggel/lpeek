@@ -2,8 +2,8 @@
 
 `lpeek` gives an agent the method and the instruments to port an **Atari ST** title from
 its binary, and to hold the port to the original running in Hatari. Campaigns that each
-port one game mount this repository as a submodule, pin a sha, and file issues here; they
-do not commit here.
+port one game install this plugin at a tag, and file issues here; they do not commit
+here. One may still mount a copy of the repository.
 
 **This repository is public.** No file, commit, issue, pull request or comment here names
 a game or a campaign, or holds anything of a game: no disk image, memory dump or capture,
@@ -30,8 +30,8 @@ below change only by the owner's word.
 3. **A wrong answer must not read like a clean one.** A wrong root does not error, it
    reports clean. A tool that cannot establish its root or its scope refuses, and every
    git read runs from the resolved top level. A change touching git, paths or files is
-   run in both mounts, `toolkit/` and `re/toolkit/`. How an instrument is written is
-   [`.claude/rules/instruments.md`](.claude/rules/instruments.md).
+   run from the plugin's folder and in both mounts, `toolkit/` and `re/toolkit/`. How an
+   instrument is written is [`.claude/rules/instruments.md`](.claude/rules/instruments.md).
 4. **Challenge a report before building on it**, against every campaign: the diagnosis in
    an issue is a hypothesis. Run it, and say for each campaign whether it is affected and
    whether the fix helps; "unaffected" is a finding. Ask where they are checked out.
