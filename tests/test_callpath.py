@@ -99,6 +99,11 @@ class TestCallpath(Suite):
         self.says("...says that one may be data",
                   ("$40018", "--callers", "2"),
                   "a caller above may be text or\n;   a table")
+        self.says("...and that one further up may be missing",
+                  ("$40018", "--callers", "2"),
+                  "NOT seen, where neither the walk nor the decoding comes "
+                  "to it: a call through a\n;   slot of a jump table, and "
+                  "any call to another address than $00040018\n")
         self.says("...through a table, and past a branch",
                   ("$40020", "--callers", "1"),
                   "$00040020\n"
@@ -161,15 +166,17 @@ class TestCallpath(Suite):
                    "$00040012\n    code from $00040000",
                    register_values={"a5": "$40000"})
 
-    def alone(self, what, code, args, want, status=0,
-              **project):
-        """One program at $40000, and what is said of it."""
+    def lone(self, code, args, **project):
+        """One program at $40000, and the run on it."""
         camp = self.campaign(
             project=json.dumps(project),
             images='{"images": ["a.bin@0x40000"]}')
         shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
         (camp.root / "a.bin").write_bytes(bytes.fromhex(code))
-        got, out = camp.tool("callpath.py", *args)
+        return camp.tool("callpath.py", *args)
+
+    def alone(self, what, code, args, want, status=0, **project):
+        got, out = self.lone(code, args, **project)
         self.check(what, want, out, 0 if got.returncode == status else 1)
 
     def test_a_routine_that_is_entered_past_its_start(self):
@@ -244,7 +251,25 @@ class TestCallpath(Suite):
         self.alone("...and names a call that the decoding passes over",
                    "4E75203961044E754E714E7561FC4E75",
                    ("$4000A", "--callers", "1"),
-                   "$00040004 looks like bsr to it")
+                   "$00040004 looks like bsr to $0004000A")
+        # $40000 bsr $40010; rts; $40004 data over bsr $40010; rts
+        # $40010 nop; nop; rts
+        self.alone("...to the routine that holds the address too",
+                   "610E4E752039610861064E754E754E754E714E714E75",
+                   ("$40012", "--callers", "1"),
+                   "looks like bsr to $00040010")
+        self.alone("...and excepts both addresses from what is not seen",
+                   "610E4E752039610861064E754E754E754E714E714E75",
+                   ("$40012", "--callers", "1"),
+                   "another address than $00040010 or $00040012\n")
+        # $40000 bra $40006, over data that swallows $40006 bsr $40010; rts
+        got, out = self.lone("60044E71203961084E754E714E714E714E75",
+                             ("$40010", "--callers", "1"),
+                             entry_points=["$40000"])
+        self.check("...a call that the walk reaches is a caller",
+                   "$00040000  at $00040006", out, got.returncode)
+        self.check("...and is not named again as data", "0",
+                   str(out.count("looks like")), got.returncode)
         self.alone("...and refuses where no instruction stands",
                    "4E75FFFF4E75", ("$40002", "--callers", "1"),
                    "holds no instruction", 1)

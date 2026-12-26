@@ -18,7 +18,8 @@ campaign's `project.json` gives the table's register.
 `--callers` walks from every call in the images, and from `entry_points` where
 `project.json` gives them. Code that neither reaches has no caller to go up
 to: the line gives its first instruction, which a table or a register may hold.
-A call that the decoding passes over is named for ADDRESS alone.
+A call that both pass over is named where it holds ADDRESS, or the
+start of the routine that ADDRESS is in, and not where it goes through a slot.
 
 **What is not found is not absent.** The report ends with each instruction
 whose target the program computes: in what was walked, for `--callees` and a
@@ -292,7 +293,8 @@ def callers(start, levels, held, values):
                         insn.address)
 
     listing(first, levels, lambda e: up.get(e, {}))
-    passed_over(program, start)
+    for target in sorted({first, start}):
+        passed_over(program, target, walked.steps)
     stops = sorted((at, form) for form, sites in program.computed.items()
                    for at in sites)
     print("; %d call(s) and jump(s) whose target the program computes: any "
@@ -304,6 +306,10 @@ def callers(start, levels, held, values):
     print("; Code that the walk does not reach is called through what is "
           "listed here, or is\n;   the rest of a routine, past a jump of "
           "this list: it is not dead for that")
+    print("; NOT seen, where neither the walk nor the decoding comes to it: "
+          "a call through a\n;   slot of a jump table, and any call to "
+          "another address than %s" % " or ".join(
+              "$%08X" % a for a in sorted({first, start})))
     print(UNSEEN)
     return 0
 

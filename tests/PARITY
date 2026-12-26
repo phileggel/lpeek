@@ -10,6 +10,7 @@
 ...$00040028 with its caller and its own size
 ...$0004002C with its caller and its own size
 ...$00040030 with its caller and its own size
+...a call that the walk reaches is a caller
 ...a variable through any register among them
 ...and '$123456789' among the routines
 ...and '$20(a4)x' among the variables
@@ -117,6 +118,7 @@
 ...and does not re-read what the ledger settled
 ...and does not split a routine where data calls into it
 ...and every line names the source
+...and excepts both addresses from what is not seen
 ...and exits 1 on it
 ...and fat12x names the pinned one
 ...and fat12x says how to install it
@@ -134,6 +136,7 @@
 ...and in a commit, read at that commit (plugin)
 ...and invented names the pinned one
 ...and invented says how to install it
+...and is not named again as data
 ...and it finds no title then, rather than every line
 ...and its bytes are counted once
 ...and its subject carries a scope the convention allows
@@ -169,6 +172,8 @@
 ...and never at the working tree's
 ...and no does-not-sum caveat where there is no such column
 ...and no seed names a build system or a language
+...and no shared address where it lists a call
+...and no shared address where it lists none
 ...and no tag yet
 ...and not at all when another spelling of it was read
 ...and not those through the base
@@ -262,6 +267,7 @@
 ...and stx2img names the pinned one
 ...and stx2img says how to install it
 ...and survives fd 1 being closed
+...and that one further up may be missing
 ...and the calls through the others are not followed
 ...and the class it left is named
 ...and the continuation lines cite what the paragraph cites
@@ -343,6 +349,7 @@
 ...or from one
 ...over an otherwise clean zero
 ...says none where every call is resolved
+...says that a slot may be another image's
 ...says that one may be data
 ...says the other form was not looked for
 ...sees a push that is written over (flat)
@@ -367,8 +374,11 @@
 ...stops where the stack is moved (plugin)
 ...taken from the boot sector, with the tracks agreeing
 ...the ghost claim's own line provably reached the scan
+...the older value only where it lists a call
+...the older value only where it lists none
 ...the release is a draft
 ...through a table, and past a branch
+...to the routine that holds the address too
 ...wherever the config says it is
 ...which a table without its register is
 ...which alone goes on to its target
@@ -536,6 +546,8 @@ callargs counts the calls (plugin)
 callargs names a jump that is run into, and branched to
 callargs reads each image as its own
 callargs refuses a version that is not pinned
+callargs says that a call through a slot may be missing
+callargs says that a value may be an older one
 callargs says that it follows no table
 callargs says that nothing calls an address
 callargs sees a load of a7 among others before a call

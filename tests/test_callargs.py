@@ -168,6 +168,29 @@ class TestCallargs(Suite):
             (camp.root / f"{n}.bin").write_bytes(bytes.fromhex(code))
         return camp.tool("callargs.py", "$41000")
 
+    def test_it_says_what_it_does_not_see(self):
+        # movea.l a7,a0; move.w d1,-(a7); move.w d2,-(a0); jsr; addq.l #2,a7
+        got, out = self.given([(0x40000, "204F3F0131024EB900041000548F4E75"),
+                               (0x41000, "4E5600004E75")])
+        for what, want in (
+                ("a value may be an older one", "NOT seen: a write on the "
+                 "stack through another register. A value listed above,\n;   "
+                 "under \"all\" too, may then be an older one"),
+                ("a call through a slot may be missing", "NOT seen: a call "
+                 "through a slot of a jump table, where the decoding passes "
+                 "over it")):
+            self.check(f"callargs says that {what}", want, out,
+                       got.returncode)
+
+        for what, calls, count in (("lists a call", "4EB900041000", 1),
+                                   ("lists none", "4E71", 0)):
+            _, out = self.given([(0x40000, calls + "4E75"),
+                                 (0x41000, "4E75")])
+            self.check(f"...the older value only where it {what}", str(count),
+                       str(out.count("a write on the stack through")))
+            self.check(f"...and no shared address where it {what}", "0",
+                       str(out.count("Images share addresses")))
+
     def test_every_jump_to_it_is_named(self):
         got, out = self.given([
             (0x40000, "4A40" "6704" "7201" "7401" "4EF900041000"
@@ -188,6 +211,9 @@ class TestCallargs(Suite):
             (0x40F00, "4E71" * 0x90), (0x41000, "4E5600004E75")])
         self.check("callargs reads each image as its own", "1 call(s) to",
                    out, got.returncode)
+        self.check("...says that a slot may be another image's",
+                   "Images share addresses: a slot is read in the image of "
+                   "the call", out, got.returncode)
         self.check("...names a call that another image hides",
                    "$00040002 looks like jsr", out, got.returncode)
         self.check("...and the image that its offsets are read in",
