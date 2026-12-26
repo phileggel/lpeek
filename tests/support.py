@@ -30,6 +30,24 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 GATES = KIT / "gates"
 
+# Titles as the user's list gives them, and what each search for one has
+# to find.
+SPELLED = "Star Port,Zog,Kip"
+SPELLINGS = (("in capitals", "STAR PORT"),
+             ("wrapped onto the next line", "STAR\nport"),
+             ("hyphenated", "Star-Port"),
+             ("joined by an underscore", "Star_Port"),
+             ("with two spaces", "Star  Port"),
+             ("in one word", "starport"),
+             ("in a quote", "Star\n> port"),
+             ("in bold", "Star **Port**"),
+             ("with a dot", "star.port"),
+             ("split unseen", "Star\u200bPort"),
+             ("split unseen in a word", "St\u200bar Port"),
+             ("with an accent", "Zo\u0308g"),
+             ("in mathematical capitals", "\U0001d419\U0001d40e\U0001d406"),
+             ("with a dotless i", "K\u0131p"))
+
 
 def run(*args, cwd=None, env=None):
     """A tool, run the way a campaign runs it.

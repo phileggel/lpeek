@@ -4,7 +4,7 @@ import json
 import os
 import unittest
 
-from support import Suite, python
+from support import SPELLED, SPELLINGS, Suite, python
 
 PROJECT = json.dumps({
     "_comment": "of/no/interest $00345678",
@@ -27,7 +27,7 @@ README.md, of/no/interest, 345678: 1000 lines, 2026-12-26, commit 0f39a08.
 
 
 class TestTheDraft(Suite):
-    def ask(self, text, project=PROJECT, images=IMAGES, games="Star Port,Zog",
+    def ask(self, text, project=PROJECT, images=IMAGES, games=SPELLED,
             mount="flat", **more):
         camp = self.campaign(mount, project=project, images=images)
         draft = self.tmp() / "draft.md"
@@ -45,7 +45,7 @@ class TestTheDraft(Suite):
         for mount in ("flat", "nested", "plugin"):
             got, out = self.ask(CLEAN, mount=mount)
             self.check(f"checkdraft passes a clean draft ({mount})",
-                       "no title of the 2 listed, no path and no address", out,
+                       "no title of the 3 listed, no path and no address", out,
                        got.returncode)
 
     def test_each_kind_is_refused(self):
@@ -65,11 +65,6 @@ class TestTheDraft(Suite):
                 ("a low address", "beq.w $918", "ADDRESS"),
                 ("a label that holds one", "bsr L41A20", "ADDRESS"),
                 ("a longer label", "the CloseAt41A20 routine", "ADDRESS"),
-                ("a title in a quote", "Star\n> port", "TITLE "),
-                ("a title in bold", "Star **Port**", "TITLE "),
-                ("a title with a dot", "star.port", "TITLE "),
-                ("a title split unseen", "Star\u200bPort", "TITLE "),
-                ("a title with an accent", "Zo\u0308g", "TITLE "),
                 ("a home with a capital", "/Users/Someone/x", "HOME "),
                 ("a home by its sign", "~/games/x", "HOME "),
                 ("a folder given with a dot", "other/code/a.c", "PATH "),
@@ -90,6 +85,9 @@ class TestTheDraft(Suite):
                 ("one as a listing prints it", "00041a20  4e75", "ADDRESS")):
             self.refused(f"checkdraft refuses {what}", CLEAN + held + "\n",
                          want)
+        for what, held in SPELLINGS:
+            self.refused(f"checkdraft refuses a title {what}",
+                         CLEAN + held + "\n", "TITLE ")
         self.refused("checkdraft reads the title line", "Zog: " + CLEAN,
                      "TITLE     line 1")
 

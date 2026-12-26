@@ -17,7 +17,7 @@ import shutil
 import subprocess
 import unittest
 
-from support import GATES, KIT, Suite, python
+from support import GATES, KIT, SPELLED, SPELLINGS, Suite, python
 
 OFFENDER = '''"""A file that breaks every rule at once, so each check has \
 something to
@@ -191,6 +191,26 @@ class TestTheDocumentsAreScanned(Generic):
             self.check("...and a title %s is still a title" % name, "FOUND",
                        "FOUND" if re.search(r"GAME.*NOTES\.md", out)
                        else "MISSED")
+
+    def test_a_title_is_found_however_it_is_spelled(self):
+        for what, held in SPELLINGS:
+            root = self.planted()
+            (root / "tests").mkdir()
+            for name in ("NOTES.md", "tests/fixture.py"):
+                (root / name).write_text("One line.\n%s\n" % held)
+                got, out = self.scan(root, titles=SPELLED)
+                self.check(f"checkgeneric finds a title {what} in {name}",
+                           f"GAME      {name}:2 ", out,
+                           0 if got.returncode else 1)
+
+    def test_a_title_of_no_word_is_looked_for_as_it_is(self):
+        for listed in ("!!!", "Q++"):
+            root = self.planted()
+            (root / "NOTES.md").write_text("A quiet line!\nOf %s.\n" % listed)
+            _, out = self.scan(root, titles=listed)
+            self.check(f"checkgeneric finds {listed} where it is written",
+                       "['NOTES.md:2']", str(re.findall(
+                           r"GAME +(NOTES\S+)", out)))
 
     def test_a_fixture_is_read_for_a_title_and_nothing_else(self):
         """`tests/` holds host paths, addresses and state files on

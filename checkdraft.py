@@ -21,13 +21,12 @@ read by eye.
 import json
 import re
 import sys
-import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parent / "gates"))
 import state  # noqa: E402
-from checkgeneric import GAMES, LISTED  # noqa: E402
+from checkgeneric import GAMES, LISTED, plain, title  # noqa: E402
 from citecheck import MACHINE  # noqa: E402
 from xrefs import parse_addr  # noqa: E402
 
@@ -47,17 +46,6 @@ ADDRESS = re.compile(
 HOME = re.compile(r"/(?:home|users)/\w|~/(?!\.(?:config|local)/)")
 # The folders of `re/` that every campaign has.
 COMMON = ("re/", "re/tools/", "re/verify/", "re/issues/")
-
-
-def plain(text):
-    """`text` as it is compared: no case, no accent, no invisible character."""
-    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
-                   if unicodedata.category(c) not in ("Mn", "Cf"))
-
-
-def title(name):
-    """A title, whatever stands between its words: a wrap, a quote, a star."""
-    return r"[\W_]*".join(map(re.escape, re.findall(r"[^\W_]+", plain(name))))
 
 
 def path(name):
@@ -134,7 +122,8 @@ def found(text):
     hits = [(compared, m, kind) for kind, patterns in (
                 ("TITLE", map(title, GAMES)), ("PATH", map(path, paths)),
                 ("HOME", [HOME.pattern]))
-            for pattern in patterns for m in re.finditer(pattern, compared)]
+            for pattern in patterns
+            for m in re.finditer(pattern, compared, re.I)]
     hits += [(text, m, "ADDRESS") for m in ADDRESS.finditer(text)
              if is_address(m, spans)]
     return sorted((where.count("\n", 0, m.start()) + 1, kind,
