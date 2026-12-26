@@ -1,5 +1,8 @@
 """`templates/lpeek`: how a campaign runs an instrument outside a session."""
 
+import base64
+import csv
+import hashlib
 import json
 import os
 import re
@@ -154,6 +157,42 @@ class TestCapstone(Suite):
                 .splitlines() if line and not line.startswith("#")]
         self.check("requirements.txt declares the Capstone of pylib/ alone",
                    "['capstone==%s']" % self.BUNDLED[0], str(said))
+
+    def unlike_its_record(self, pylib):
+        """The files of `pylib` that are not as the wheel's own record says,
+        those it does not name and those it names that are not there. What
+        Python writes when it runs is no part of either."""
+        info = f"capstone-{self.BUNDLED[0]}.dist-info/RECORD"
+        with (pylib / info).open(newline="", encoding="utf-8") as lines:
+            record = {name: digest for name, digest, _ in csv.reader(lines)}
+        held = {p.relative_to(pylib).as_posix(): p for p in
+                pylib.rglob("*") if (p.is_symlink() or not p.is_dir())
+                and "__pycache__" not in p.parts}
+        # The record gives no hash of itself.
+        wrong = [name for name in record.keys() & held.keys()
+                 if name != info and record[name] != "sha256="
+                 + base64.urlsafe_b64encode(hashlib.sha256(
+                     held[name].read_bytes()).digest()).rstrip(b"=").decode()]
+        return sorted(wrong + list(record.keys() ^ held.keys()))
+
+    def test_the_bundled_files_are_those_of_the_wheel(self):
+        self.check("each file of pylib/ is as the wheel's record says", "[]",
+                   str(self.unlike_its_record(KIT / "pylib")))
+        # Python takes one before the source it stands beside.
+        tracked = run("git", "-C", KIT, "ls-files", "pylib")
+        self.check("...and none that Python writes is in the repository",
+                   "none", "none" if "__pycache__" not in tracked.stdout
+                   else tracked.stdout, tracked.returncode)
+        copy = self.tmp() / "pylib"
+        shutil.copytree(str(KIT / "pylib"), str(copy))
+        with (copy / "capstone/m68k.py").open("a") as altered:
+            altered.write("\n")
+        (copy / "capstone/lib/libcapstone.so").unlink()
+        (copy / "capstone/added.py").write_text("")
+        (copy / "argparse").symlink_to(self.tmp())
+        self.check("...and one altered, added or missing is seen",
+                   "['argparse', 'capstone/added.py', 'capstone/lib/libcapstone.so', "
+                   "'capstone/m68k.py']", str(self.unlike_its_record(copy)))
 
 
 if __name__ == "__main__":
