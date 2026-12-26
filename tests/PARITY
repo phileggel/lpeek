@@ -158,11 +158,16 @@
 ...and says so (starred)
 ...and says so when no image covers one
 ...and says so when the escape wrapped off the line
+...and says so, after Ctrl-D
+...and says so, after another word
+...and says so, after n
+...and says so, after nothing
 ...and says the sources are not known (flat)
 ...and says the sources are not known (nested)
 ...and says the stride rather than a solid span
 ...and says which left the images
 ...and says which line
+...and shows its notes first
 ...and so does an image given by its full path
 ...and so is one that holds a tracked file
 ...and stays quiet where no escape is near
@@ -654,6 +659,21 @@ placeholders refuses without a module
 placeholders reports bytes alone without an original
 placeholders says so when the rule counts past the module
 placeholders survives an original of no bytes
+publish.py leaves a draft answered with Ctrl-D
+publish.py leaves a draft answered with another word
+publish.py leaves a draft answered with n
+publish.py leaves a draft answered with nothing
+publish.py leaves the latest to the highest version
+publish.py publishes each draft, oldest version first
+publish.py refuses a draft with no tag
+publish.py refuses a draft with no tag: nothing published
+publish.py refuses a tag that has two releases
+publish.py refuses a tag that has two releases: nothing published
+publish.py refuses with no draft
+publish.py refuses with no draft: nothing published
+publish.py refuses with no terminal
+publish.py refuses with no terminal: nothing published
+publish.py takes no yes typed before its question
 quit ends an emulator that ignores the command
 quit is harmless where nothing was launched
 release.py names a merge in progress

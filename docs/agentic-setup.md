@@ -30,6 +30,8 @@ Written to read the same in every repository that works this way.
 
 ### Gates
 
+- `gates/publish.py` — publishes the drafts, a yes for each, behind
+  `just publish-release`. Never: run by the agent.
 - `gates/checksetup.py` — one line here per piece. Never: judges what a line says.
 - `gates/release.py` — prepares a version on a branch, then tags its commit on
   `main` and drafts the release, once the owner has approved. Never: decides the
