@@ -294,7 +294,6 @@ a failing git read refuses (nested)
 a failing git read refuses rather than reporting clean
 a fall into a routine is one of its callers
 a fully dumped map says nothing
-a launch that never sees its fifo leaves nothing behind
 a lowercase tail mark truncates the span it closes
 a malformed ledger entry refuses, not raises
 a manifest naming an absent image refuses
@@ -544,7 +543,6 @@ framediff says that a PNG has another palette
 framediff says the same of a.idx and b.png
 framediff says the same of a.png and b.idx
 framediff says the same of a.png and b.png
-hatari builds the commands its debugger documents
 import asmbuild
 import citeaddr
 import citecheck
@@ -552,9 +550,7 @@ import commentlint
 import fat12x
 import framediff
 import gitscope
-import hatari
 import invented
-import memory
 import placeholders
 import reach
 import screen
@@ -575,7 +571,6 @@ invented refuses a stale rule_paths (nested)
 invented refuses an unedited seed (flat)
 invented refuses an unedited seed (nested)
 invented totals them
-liveness
 m68dis --at derives the offset from the load address
 m68dis --at names the image it resolved
 m68dis --at reads the manifest's image (flat)
@@ -629,7 +624,6 @@ m68dis refuses an --images that is not there
 m68dis refuses an offset and base that disagree
 m68dis says when it could not check a base
 m68dis without --symbols prints what it did
-memory and the capture size floor run without an emulator
 no config is a refusal naming the key
 one address may be classed as a routine and as a variable
 one opword carries the form twice
@@ -673,8 +667,6 @@ publish.py refuses with no draft: nothing published
 publish.py refuses with no terminal
 publish.py refuses with no terminal: nothing published
 publish.py takes no yes typed before its question
-quit ends an emulator that ignores the command
-quit is harmless where nothing was launched
 release.py names a merge in progress
 release.py prepares a version on a branch
 release.py refuses a shallow clone
@@ -700,10 +692,6 @@ release.py tags the last landing of a version
 ruff finds no errors
 rule_paths as a string refuses
 screen survives planar -> idx -> png
-send delivers a batch larger than the pipe buffer
-send refuses a fifo nothing is reading
-send returns while something is reading the fifo
-send waits out a reader that closes and reopens
 slots that lead round to each other are one routine
 state resolves to the project's re/
 state stays inside the checkout

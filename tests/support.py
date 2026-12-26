@@ -10,7 +10,7 @@ success over the thing it was watching:
 
 - **A check consults the exit status *and* an expected substring.** An
   empty substring matches anything, so a check fed one prints `ok import
-  hatari` over a module raising `ImportError`, run after run.
+  screen` over a module raising `ImportError`, run after run.
 - **A skip is counted and named.** A check that quietly does nothing
   reads exactly like a check that passed.
 

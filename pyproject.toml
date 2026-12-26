@@ -15,8 +15,7 @@
 #
 # What is deliberately not enabled, so the next person does not re-litigate
 # it: UP031 would rewrite every `"%s" % x` as an f-string. These tools speak
-# %-formatting throughout and the debugger commands in hatari.py read better
-# for it; that is 19 diffs of churn across files a campaign has reviewed,
+# %-formatting throughout; that is 19 diffs of churn across files a campaign has reviewed,
 # buying nothing.
 #
 # Adding a rule here is cheap and reversible. Adding one that reformats

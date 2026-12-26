@@ -24,7 +24,7 @@ error.
 |---|---|---|
 | Python 3.7 or later | `python3 --version` | every instrument |
 | git | `git --version` | every instrument that reads the project |
-| Hatari | `"${HATARI:-hatari}" --version` | the original, running. hatarigato needs 2.6.1 or later; the instruments that drive it themselves need 2.3.0 |
+| Hatari | `"${HATARI:-hatari}" --version` | the original, running. hatarigato needs 2.6.1 or later |
 | hatarigato | a tool named `mcp__hatarigato__start` in this session, or `claude mcp get hatarigato` | driving Hatari: starting it, freezing it, reading its memory, capturing what a program does |
 | vasm | `command -v "${VASM:-vasmm68k_mot}"`. It is not run to ask its version: with no source it still writes an `a.out` where it stands | `asmbuild.py`: a decoded module assembles back to the same bytes. Without it that check is skipped, and says so |
 | A ROM image | ask the owner where it is | starting the machine. It is never committed to a repository that is public |

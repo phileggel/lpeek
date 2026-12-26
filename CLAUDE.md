@@ -105,8 +105,8 @@ numbers, and what is left as an issue, a proposal or a fix. Nothing else.
 
 A pull request's subject is its commit on `main`. Subject line only, no body:
 `scope: What it does (#n)`, with `(#n)` when an issue holds the change. The scopes are
-the headings of `README.md`'s inventory — `oracle`, `frame`, `binary_read`,
-`binary_port`, `disk`, `state` — and:
+the headings of `README.md`'s inventory — `frame`, `binary_read`, `binary_port`,
+`disk`, `state` — and:
 
 - `gates`: `gates/`, `tests/`, `pyproject.toml`, `.githooks/`, `.claude/`
 - `fix`: one review finding no scope fits; `review`: findings spanning scopes

@@ -33,8 +33,7 @@ adds to the processor, and it serves no other machine.
   its configuration.
 - It holds nothing of a game: no ROM, no disk image, no memory dump.
 - It does not drive the emulator. [hatarigato](https://github.com/phileggel/hatarigato)
-  does, and the instruments read the memory it saves to a file. The two instruments under `oracle:` below
-  still drive Hatari themselves.
+  does, and the instruments read the memory it saves to a file.
 
 ## Install
 
@@ -155,27 +154,14 @@ also finds the token inside a longer word, which neither tool counts.
 
 ## The instruments
 
-Twenty files, grouped by the commit scope each belongs to — so this list
+Eighteen files, grouped by the commit scope each belongs to — so this list
 is also the answer to "what do I prefix a commit touching it with". Thirteen
-are runnable and carry the command; the other seven are libraries a
+are runnable and carry the command; the other five are libraries a
 campaign's own tools import.
 
 `gates/checkinventory.py` keeps the list complete: an instrument with no
 entry here, an entry naming no file, or a runnable instrument with no
 command is a failure.
-
-### `oracle:` — driving the emulator
-
-`hatari.py` — one Hatari process over the command FIFO: launch options,
-debugger commands (breakpoints, memory read/write, `savebin`, state
-save/load), screenshots, and exact framebuffer capture through the video
-base registers. `$HATARI` or `exe=` picks a build, and the log records
-which one answered. `send` refuses a FIFO nothing is reading rather than
-waiting for a reader that is not coming; `quit` reaps what `launch`
-started.
-
-`memory.py` — reading emulated memory back out. `savebin` is asynchronous,
-so a naive read races the debugger.
 
 ### `frame:` — judging a frame
 
@@ -335,42 +321,6 @@ makes a file copyable between campaigns; `path()` answers anything, and
 in `gates/` and the suite under `tests/`. They are not instruments and
 have no entry above; `docs/agentic-setup.md` says what each is for.
 
-### Capturing a frame that actually existed
-
-`grab_frame` takes its three reads at one breakpoint. Three separate
-`savebin`s down the command fifo do not work: the machine does not stop
-for a fifo command — `tests/liveness.py` measures this — so the reads land
-up to **97 ticks apart, about 24 frames at 50 Hz**. On a screen that holds
-still every read returns the same thing, which is what hides it for a
-campaign; on a moving screen the result is a frame that never existed, and
-diffing against it accuses the port of a defect it does not have.
-
-The reads now go in a breakpoint's own command file. `:trace :file` runs it
-on hit and continues *without* entering the debugger, so it needs no
-terminal — and the machine is stopped for the whole file. Measured delta
-across the 32000-byte dump: **zero ticks**.
-
-    emu.grab_frame("title")                     atomic, not pinned
-    emu.grab_frame("title", at="VBL = 900")     a chosen frame
-    emu.grab_sequence("walk", range(900, 910))  consecutive frames
-
-`grab_sequence` arms every breakpoint **before any of them fires**, which
-is the only way consecutive frames work: arming one costs about half a
-second and the machine runs 25 VBLs in that time.
-
-This is what makes a capture evidence — `PLAYBOOK.md` asks for exactly it
-and assumed it unavailable: *"a frame is evidence only once the state that
-produced it is pinned to a tick and a frame index"*.
-
-**It is not a recording.** Each frame costs a round trip. For watching a
-sequence at speed to find *where* something diverges, use Hatari's AVI
-recorder; its frames are 832x552 with borders, so they are for looking,
-not for diffing. The oracle locates, and this pins what it located.
-
-Needs Hatari 2.3.0 or later, for the debugger's `screenshot` command —
-the `:file` breakpoint option itself is 1.5.0, and the command FIFO 2.2.0,
-so the screenshot command is what sets the floor.
-
 ## Starting a campaign
 
 `/lpeek:init` proposes each step. `templates/` seeds a campaign with a
@@ -410,14 +360,6 @@ either is for a campaign: `gates/checkgeneric.py` asks whether a tool here
 knows a game, which your code is supposed to; `gates/release.py`
 maintains this repository's own versions.
 
-Give the suite a TOS image and it also runs `tests/liveness.py`, which asks
-the emulator whether a debugger command actually stops it. It does not,
-unless Hatari's stdin is a tty — so a driver run by hand halts and the same
-driver run from a script does not, and a detached capture spans ~97 ticks
-of emulated time rather than being atomic. Skipped, visibly, without a ROM.
-
-    TOS=/path/to/tos.rom python3 -m unittest discover -s tests -t tests
-
 The suite runs `ruff` over the instruments as its lint step, configured by
 `pyproject.toml` — ruff's default rules, which catch what is wrong rather than
 what is unfashionable, plus E501 for line length. It is the one optional
@@ -444,7 +386,7 @@ lpeek rests on the work of others, and includes only the first of them:
   Falcon, in which the original runs.
 - [hatarigato](https://github.com/phileggel/hatarigato), which lets an agent use Hatari.
 - [EmuTOS](https://emutos.sourceforge.io/), the free system of the Atari: a ROM image
-  that the tests of the emulator's behaviour can start the machine with.
+  that the machine can start with.
 - [vasm](http://sun.hasenbraten.de/vasm/), the assembler `asmbuild.py` calls.
 - [Pasti](http://pasti.fxatari.com/), whose `.stx` format `stx2img.py` reads.
 - [ruff](https://docs.astral.sh/ruff/), which lints the instruments.
