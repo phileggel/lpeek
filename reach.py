@@ -18,6 +18,12 @@ because a routine reached only through one is missing from everything
 else this returns, and a caller that prints a list without them prints a
 negative it cannot support.
 
+**A register whose value the caller gives is followed.** `jsr d16(aN)`
+and `jmp d16(aN)` through it are then calls to the address they reach, a
+`jmp` being one that does not come back. Where that address holds a `jmp`
+to a routine it is a slot of a table: the routine has the slot's callers,
+and the slot is no routine.
+
 **What it takes on trust**, and reports nowhere, because the bytes do
 not say otherwise: a `trap` comes back, though the one that ends the
 program does not, and what follows it is then read as code; a return
@@ -32,13 +38,16 @@ from ostraps import decode, is_data
 
 # `falls`: the next instruction runs after this one. `jumps` and `calls`
 # are the targets the bytes state. `blind` is why the walk stops here, or
-# None.
-Step = namedtuple("Step", "size falls jumps calls blind")
+# None. `through`: the register the call went through,
+# where the caller gave its value.
+Step = namedtuple("Step", "size falls jumps calls blind through",
+                  defaults=(None,))
 
 # `steps` {address: Step}, `owner` {address: its routine's entry},
 # `callers` {entry: [the address of each call or jump to it]}, `blind`
-# [(address, why)], in address order.
-Reach = namedtuple("Reach", "steps owner callers blind")
+# [(address, why)], in address order. `slots` {address: the routine its
+# `jmp` goes to}.
+Reach = namedtuple("Reach", "steps owner callers blind slots")
 
 RETURNS = (0x4E75, 0x4E73, 0x4E77)      # rts, rte, rtr
 ILLEGAL = 0x4AFC                        # takes its exception, never the next
@@ -59,7 +68,7 @@ def image_of(images, addr):
 THROUGH = {2: ("(a%d)", 2), 5: ("d16(a%d)", 4), 6: ("d8(a%d,xn)", 4)}
 
 
-def step(images, addr):
+def step(images, addr, values):
     """The instruction at `addr`, as the walk needs it.
 
     Sizes are capstone's, through the one decoder every reader here
@@ -115,6 +124,9 @@ def step(images, addr):
             said, size = THROUGH[ea >> 3][0] % (ea & 7), THROUGH[ea >> 3][1]
         if not whole(size):
             return Step(0, False, (), (), CUT)
+        if ea >> 3 == 5 and ea & 7 in values:
+            target = (values[ea & 7] + word(2)) & 0xFFFFFF
+            return Step(size, call, (), (target,), None, ea & 7)
         if said:
             return Step(size, call, (), (),
                         "%s %s" % ("jsr" if call else "jmp", said))
@@ -132,19 +144,37 @@ def step(images, addr):
     return Step(insn.size, True, (), (), None)
 
 
-def walk(images, entries):
+def slot(images, addr, values):
+    """The routine that a `jmp` at `addr` goes to, or None where `addr`
+    holds anything else, or a `jmp` to no other place in the images."""
+    image = image_of(images, addr)
+    if image is None or addr & 1:
+        return None
+    at = addr - image[0]
+    if int.from_bytes(image[1][at:at + 2], "big") & 0xFFC0 != 0x4EC0:
+        return None
+    here = step(images, addr, values)
+    for target in here.jumps + here.calls:
+        if target != addr and not target & 1 and image_of(images, target):
+            return target
+    return None
+
+
+def walk(images, entries, values=()):
     """Everything the entries reach, as a `Reach`.
 
     `images` is `[(load, bytes)]`, no two sharing an address; `entries`
-    are even addresses inside them. Both are the caller's to establish.
+    are even addresses inside them. `values` is `{register: address}`, the
+    address registers that hold one value wherever a call goes through
+    them. All are the caller's to establish.
     """
-    steps, blind, called, after = {}, [], {}, {}
+    steps, blind, called, after, slots = {}, [], {}, {}, {}
     todo = list(entries)
     while todo:
         addr = todo.pop()
         if addr in steps:
             continue
-        here = steps[addr] = step(images, addr)
+        here = steps[addr] = step(images, addr, values)
         # Where a path goes from here without calling: what a routine is
         # made of, and the same paths the walk itself took.
         onward = after[addr] = []
@@ -152,6 +182,12 @@ def walk(images, entries):
             blind.append((addr, here.blind))
         for target in here.calls:
             called.setdefault(target, []).append(addr)
+            # A slot may lead to another one.
+            while here.through is not None and target not in slots:
+                behind = slot(images, target, values)
+                if behind is None:
+                    break
+                slots[target] = target = behind
         for target in list(here.jumps) + list(here.calls):
             if target & 1:
                 blind.append((addr, "an odd address"))
@@ -169,6 +205,27 @@ def walk(images, entries):
                 onward.append(addr + here.size)
             else:
                 blind.append((addr, "the end of its image"))
+
+    # Whoever calls a slot calls the routine behind it, and an entry that
+    # is a slot is that routine. Slots that lead round to each other are
+    # one routine, at the lowest of them.
+    def routine(addr):
+        met = []
+        while addr in slots:
+            if addr in met:
+                return min(met[met.index(addr):])
+            met.append(addr)
+            addr = slots[addr]
+        return addr
+
+    if slots:
+        entries = [routine(addr) for addr in entries]
+        direct, called = called, {}
+        for target, by in direct.items():
+            # A slot's own `jmp` through a register is no caller, unless
+            # the slot stands in a routine too, which is seen below.
+            called.setdefault(routine(target), []).extend(
+                addr for addr in by if addr not in slots)
 
     # A routine is an entry or the target of a call, where an instruction
     # stands. Each reaches what it can without calling, and stops at
@@ -191,6 +248,11 @@ def walk(images, entries):
                     callers[target].add(addr)
                 else:
                     todo.append(target)
+    for addr in slots:
+        if addr in reached:
+            for target in steps[addr].calls:
+                if routine(target) in callers:
+                    callers[routine(target)].add(addr)
     # An instruction two routines reach belongs to the one it stands in:
     # the nearest entry at or below it, and failing that the nearest
     # above. A routine that jumps into the body of another does not take
@@ -200,7 +262,7 @@ def walk(images, entries):
         below = [r for r in by if r <= addr]
         owner[addr] = max(below) if below else min(by)
     return Reach(steps, owner, {r: sorted(c) for r, c in callers.items()},
-                 sorted(blind))
+                 sorted(blind), {addr: routine(addr) for addr in slots})
 
 
 def spans(reach):

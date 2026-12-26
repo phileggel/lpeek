@@ -97,6 +97,7 @@ the failure this repository exists to prevent.
 | `citeaddr_data` | `citeaddr.py` | **optional.** A campaign's data macros, added to the assembler's own `dc.` / `ds.` / `even` |
 | `entry_points` | `uncited.py` | **required by it alone.** The addresses the walk starts from, as `$`-hex: where the program starts, each interrupt handler it installs, each routine it reaches only through a table |
 | `base_register` | `uncited.py` | **optional.** The address registers the program keeps on its variables, as `["a4"]`. Without it, only the variables at an address are listed |
+| `register_values` | `uncited.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call the walk cannot follow |
 
 **A required key has no default.** A missing file, or a missing key, is a
 refusal naming what to add. A default there would name a layout *inside a
@@ -299,7 +300,13 @@ report ends with that share for each image, with the calls whose target
 the program computes, with the operands through a register that is no
 base, and with the variables it saw only stored or only read. What only
 those calls reach is missing from the list until its address is an entry
-point. It refuses images that share addresses, and an image that is
+point. A program that calls through a jump table has nearly all its calls
+there: with the table's register in `register_values`, a `jsr d16(aN)` or
+`jmp d16(aN)` through it is followed. Where it reaches a slot, a `jmp` to a
+routine, the routine is listed with the slot's callers, and the slot is
+not; a citation of the slot cites the routine. A slot that no call the walk
+followed goes through is still reached only as an entry point. The value is taken on trust,
+and the report says on how many calls. It refuses images that share addresses, and an image that is
 listed and not on disk.
 
     python3 toolkit/uncited.py [--run N]

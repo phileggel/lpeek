@@ -48,6 +48,14 @@ The campaign's `project.json` supplies what varies per game:
                    value in every image. Without it only the variables
                    at an address are listed, and the report says the
                    others were not looked for.
+    register_values
+                   optional: the value an address register holds wherever
+                   the program calls through it, as `{"a5": "$00012000"}`.
+                   Each `jsr d16(a5)` and `jmp d16(a5)` is then followed
+                   as a call. Where it reaches a `jmp` to a routine, a slot
+                   of a table, the routine is what is called, and what an
+                   entry point or a citation there names. Without it those
+                   calls are among the ones the program computes.
     rule_paths     the port, as `citecheck` and `invented` read it.
 
 **The list is of what the walk reached, never of the program.** The
@@ -184,6 +192,29 @@ def bases():
             raise SystemExit(f"base_register: {text!r} is not an address "
                              "register, a0 to a7.")
         found.add(int(text[1]))
+    return found
+
+
+def register_values(held):
+    """`register_values` as `{number: address}`, each address in an image
+    or near enough for a displacement to reach one."""
+    found = {}
+    for name, text in state.optional("register_values", dict).items():
+        if not re.fullmatch("[aA][0-7]", name):
+            raise SystemExit(f"register_values: {name!r} is not an address "
+                             "register, a0 to a7.")
+        try:
+            value = parse_addr(text)
+        except (AttributeError, ValueError):
+            raise SystemExit(f"register_values: {name} holds {text!r}, "
+                             "which is not an address.")
+        if int(name[1]) in found:
+            raise SystemExit(f"register_values: {name} is given twice.")
+        if not any(load - 0x7FFF <= value < load + len(data) + 0x8000
+                   for load, data in held):
+            raise SystemExit(f"register_values: from ${value:08X} in {name}, "
+                             "no displacement reaches an image.")
+        found[int(name[1])] = value
     return found
 
 
@@ -418,14 +449,25 @@ def main():
     programs = [(load, data) for load, data, _ in held]
     starts = entries(programs)
     based = bases()
+    values = register_values(programs)
     left = classes()
-    walked = reach.walk(programs, starts)
+    walked = reach.walk(programs, starts, values)
     held_by = reach.spans(walked)
     addresses, displacements = citations(based)
     quoted = set().union(*(held_by.get(addr, ()) for addr in addresses))
     sizes, covered = Counter(), Counter()
     for byte, routines in held_by.items():
         sizes.update(routines)
+        covered[reach.image_of(programs, byte)[0]] += 1
+    # A slot is walked, and in no routine: it adds nothing to the size of
+    # the one behind it, and its address is another name of it.
+    apart = set()
+    for slot, routine in walked.slots.items():
+        held_here = set(range(slot, slot + walked.steps[slot].size))
+        if held_here & addresses:
+            quoted.add(routine)
+        apart |= held_here - held_by.keys()
+    for byte in apart:
         covered[reach.image_of(programs, byte)[0]] += 1
     # What nothing cites, by section, before the campaign's classes.
     sites, unseen = operands(programs, walked, based)
@@ -485,6 +527,11 @@ def main():
           "covered:" % len(starts))
     for load, data, name in held:
         print("  %6.1f%%  %s" % (100.0 * covered[load] / len(data), name))
+    for reg, value in sorted(values.items()):
+        through = [here for here in walked.steps.values()
+                   if here.through == reg]
+        print("  %d call(s) or jump(s) go through a%d, taken to hold "
+              "$%08X at each." % (len(through), reg, value))
     computed = Counter(why for _, why in walked.blind
                        if why.startswith(COMPUTED))
     if computed:

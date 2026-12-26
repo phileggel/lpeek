@@ -119,13 +119,16 @@ def _document():
         raise SystemExit(f"cannot read {where}:\n  {why}")
 
 
-def _as_list(doc, key, where):
-    # Every key here is a list. A scalar written by hand is the silent
-    # shape: a string iterates into characters, so the tool reading it
-    # gets nine entries that match nothing rather than an error.
-    if not isinstance(doc[key], list):
+SHAPES = {list: "a list", dict: "an object"}
+
+
+def _shaped(doc, key, where, shape=list):
+    # A scalar written by hand is the silent shape: a string iterates into
+    # characters, so the tool reading it gets nine entries that match
+    # nothing rather than an error.
+    if not isinstance(doc[key], shape):
         raise SystemExit(
-            f"{where}: {key!r} must be a list, not a "
+            f"{where}: {key!r} must be {SHAPES[shape]}, not a "
             f"{type(doc[key]).__name__}.\n"
             "  See the toolkit README, `The campaign's project.json`."
         )
@@ -161,11 +164,12 @@ def config(key):
             f"{where} has no {key!r}.\n"
             "  See the toolkit README, `The campaign's project.json`."
         )
-    return _as_list(doc, key, where)
+    return _shaped(doc, key, where)
 
 
-def optional(key):
+def optional(key, shape=list):
     """A key the format leaves optional: its list, or `[]` where it is absent.
+    One the format makes an object is asked for with `shape=dict`.
 
     Absent is an answer here rather than a refusal, and that is what
     separates this door from `config`. The distinction is the *format's*,
@@ -179,8 +183,8 @@ def optional(key):
     """
     doc, where = _document()
     if doc is None or key not in doc:
-        return []
-    return _as_list(doc, key, where)
+        return shape()
+    return _shaped(doc, key, where, shape)
 
 
 def require(name):

@@ -850,6 +850,170 @@ class TestRunsAndClasses(Walked):
                      "must be an object", {"routines": ["$4001A"]})
 
 
+# A program that calls through a table, a5 holding $40040.
+# $40000  jsr 0(a5)           a slot, to $40020
+# $40004  jsr 6(a5)           a slot, to $40028
+# $40008  jsr -$10(a5)        a routine, with no slot
+# $4000C  jsr (a5)            not of the form that is followed
+# $4000E  jsr $FFE(a5)        in no image
+# $40012  jsr 7(a5)           odd
+# $40016  jmp $C(a5)          a slot, to $4002C, and does not come back
+# $4001A  dc.w $FFFF, three times
+# $40020  nop, rts
+# $40028  rts
+# $4002C  rts
+# $40030  nop, rts
+# $40040  jmp $40020.l
+# $40046  jmp $40028(pc)
+# $4004C  jmp -$14(a5)
+TABLE = bytes.fromhex("4EAD0000" "4EAD0006" "4EADFFF0" "4E95" "4EAD0FFE"
+                      "4EAD0007" "4EED000C" "FFFFFFFFFFFF"
+                      "4E714E75" "FFFFFFFF" "4E75FFFF" "4E75FFFF"
+                      "4E714E75" "FFFFFFFFFFFFFFFFFFFFFFFF"
+                      "4EF900040020" "4EFAFFE0" "FFFF" "4EEDFFEC")
+WITHOUT = """\
+uncited: 0 of 1 routine(s) and 0 of 0 variable(s) the walk reached are cited nowhere
+  under rule_paths, and 0 run(s) of 32 instructions or more hold no citation in a cited
+  routine, over 26 of 80 bytes of the images (32.5%)
+
+What this cannot see:
+  Whatever the walk did not reach, from 1 entry point(s). It covered:
+    32.5%  table.bin
+  7 call(s) or jump(s) whose target the program computes. What only they reach is
+  not in the list above, cited or not, until its address is an entry point:
+        1  jmp d16(a5)
+        1  jsr (a5)
+        5  jsr d16(a5)
+  project.json has no base_register: a variable through a register was not looked for.
+  Half a variable: 0 stored and never read, 0 read and never stored. The other
+  half may stand in code the walk did not reach.
+  A variable reached through (an), an index, or a register its base was copied to.
+  A trap is taken to come back and a return to go to its caller, which no byte says.
+"""
+
+
+class TestRegisterValues(Walked):
+
+    def table(self, mount="flat", rules="main = 1  # $40000\n",
+              entry_points=("$40000",), **keys):
+        camp = self.built(mount, images={"table.bin": (0x40000, TABLE)},
+                          rules=rules, entry_points=list(entry_points),
+                          **keys)
+        return camp.tool("uncited.py")
+
+    def test_it_lists_the_routine_and_not_the_slot(self):
+        for mount in ("flat", "nested"):
+            got, out = self.table(mount, register_values={"a5": "$40040"})
+            self.check(f"uncited lists the routines behind a table ({mount})",
+                       "LISTED $00040020 $00040028 $0004002C $00040030 END",
+                       "LISTED " + " ".join(self.listed(out)) + " END",
+                       got.returncode)
+        for routine, size, caller in (
+                ("$00040020", 4, "$00040000"), ("$00040028", 2, "$00040004"),
+                ("$0004002C", 2, "$00040016"), ("$00040030", 4, "$00040008")):
+            row = self.row(out, routine)
+            self.check(f"...{routine} with its caller and its own size",
+                       f"{size} bytes  called from {caller} END", row + " END")
+
+    def test_what_it_covered_and_what_it_could_not_follow(self):
+        got, out = self.table(register_values={"A5": "0x40040"})
+        self.check("uncited counts the slots among the bytes it walked",
+                   "over 52 of 80 bytes", out, got.returncode)
+        self.check("uncited says what it took a register to hold",
+                   "7 call(s) or jump(s) go through a5, taken to hold "
+                   "$00040040 at each", out)
+        self.check("...and counts as computed only the others",
+                   "  1 call(s) or jump(s) whose target the program "
+                   "computes. What only they reach is\n  not in the list "
+                   "above, cited or not, until its address is an entry "
+                   "point:\n        1  jsr (a5)\n", out)
+        self.check("...and says which left the images",
+                   "STOPS $0004000E leads to an address outside every image "
+                   "| $00040012 leads to an odd address END",
+                   "STOPS " + " | ".join(self.stops(out)) + " END")
+
+    def test_a_slot_is_another_name_of_its_routine(self):
+        got, out = self.table(rules="main = 1  # $40000\nslot = 2  # $40046\n",
+                              register_values={"a5": "$40040"})
+        self.check("a citation of a slot cites the routine behind it",
+                   "LISTED $00040020 $0004002C $00040030 END",
+                   "LISTED " + " ".join(self.listed(out)) + " END",
+                   got.returncode)
+        got, out = self.table(entry_points=["$40000", "$40040"],
+                              register_values={"a5": "$40040"})
+        self.check("an entry point that is a slot is the routine behind it",
+                   "LISTED $00040020 $00040028 $0004002C $00040030 END",
+                   "LISTED " + " ".join(self.listed(out)) + " END",
+                   got.returncode)
+
+    def shape(self, name, pieces, *rows):
+        """`pieces` {offset: code} at $40000, a5 holding $40080: each row,
+        and no routine but theirs."""
+        code = bytearray(b"\xff" * 0x90)
+        for at, text in pieces.items():
+            held = bytes.fromhex(text.replace(" ", ""))
+            code[at:at + len(held)] = held
+        got, out = self.built(
+            images={"t.bin": (0x40000, bytes(code))}, rules="",
+            entry_points=["$40000"],
+            register_values={"a5": "$40080"}).tool("uncited.py")
+        said = [line.strip() for line in out.splitlines() if " bytes  " in line]
+        self.check(name, "THESE-ROWS", "THESE-ROWS" if [
+            " ".join(line.split()) for line in said[1:]] == list(rows)
+            else out, got.returncode)
+        return out
+
+    def test_a_slot_that_a_branch_reaches_calls_its_routine(self):
+        out = self.shape(
+            "a slot that stands in a routine is a caller too",
+            {0: "4EAD0000 4EB900040020 4E75", 0x20: "4E71 605C",
+             0x40: "4E75", 0x80: "4EEDFFC0"},
+            "$00040020 8 bytes called from $00040004",
+            "$00040040 2 bytes called from $00040000, $00040080")
+        self.check("...and its bytes are counted once", "over 22 of 144 bytes",
+                   out)
+
+    def test_a_slot_that_leads_to_another(self):
+        for how, first in (("a plain jmp", "4EF900040088"),
+                           ("the register", "4EED0008")):
+            self.shape(f"a slot that leads to another by {how} is followed "
+                       "to the routine",
+                       {0: "4EAD0000 4E75", 0x40: "4E71 4E75", 0x80: first,
+                        0x88: "4EF900040040"},
+                       "$00040040 4 bytes called from $00040000")
+
+    def test_slots_that_lead_round(self):
+        self.shape("slots that lead round to each other are one routine",
+                   {0: "4EAD0000 4E75", 0x80: "4EED0008", 0x88: "4EED0000"},
+                   "$00040080 4 bytes called from $00040000, $00040080")
+
+    def test_slots_that_share_bytes(self):
+        """The second slot's opcode is the first one's operand."""
+        _, out = self.built(
+            images={"low.bin": (0x4EFA, bytes.fromhex("4E75")),
+                    "t.bin": (0x40000, bytes.fromhex(
+                        "4EADFF8C 4EADFF90 4E75 4E71 4EF900004EFA FFF6"
+                        .replace(" ", "")))},
+            rules="", entry_points=["$40000"],
+            register_values={"a5": "$40080"}).tool("uncited.py")
+        self.check("a byte that two slots share is counted once",
+                   "over 20 of 22 bytes", out)
+
+    def test_another_register(self):
+        got, out = self.table(register_values={"a4": "$40040"})
+        self.check("a value is of its own register",
+                   "0 call(s) or jump(s) go through a4", out,
+                   got.returncode)
+        self.check("...and the calls through the others are not followed",
+                   "5  jsr d16(a5)", out)
+
+    def test_without_a_value_nothing_changes(self):
+        got, out = self.table()
+        self.check("uncited without a value says what it did", "AS-BEFORE",
+                   "AS-BEFORE" if got.stdout == WITHOUT else out,
+                   got.returncode)
+
+
 class TestRefusals(Walked):
 
     def refusal(self, name, want, **keys):
@@ -903,6 +1067,25 @@ class TestRefusals(Walked):
         self.check("uncited refuses to walk part of the program",
                    "lists 4 image(s) and 3 could be read", out,
                    0 if got.returncode else 1)
+
+    def test_a_register_value_that_is_none(self):
+        for what, given, want in (
+                ("for no address register", {"d5": "$40000"},
+                 "register_values: 'd5' is not an address register"),
+                ("for a register there is not", {"a8": "$40000"},
+                 "register_values: 'a8' is not an address register"),
+                ("that is no address", {"a5": "table"},
+                 "register_values: a5 holds 'table', which is not an"),
+                ("that is a number", {"a5": 262144},
+                 "register_values: a5 holds 262144, which is not an"),
+                ("given twice", {"a5": "$40000", "A5": "$50000"},
+                 "register_values: A5 is given twice"),
+                ("far from every image", {"a5": "$200000"},
+                 "no displacement reaches an image"),
+                ("in a list", ["a5=$40000"],
+                 "'register_values' must be an object, not a list")):
+            self.refusal(f"uncited refuses a register value {what}", want,
+                         register_values=given)
 
     def test_rule_paths_that_are_not_there(self):
         self.refusal("uncited refuses rule_paths that are not there",
