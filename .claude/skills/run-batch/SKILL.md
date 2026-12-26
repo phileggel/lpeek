@@ -27,8 +27,9 @@ owner's. `{flow}` is the `installPath` of `flow@daneel` for this project in the
    it, and a red one is that issue's to fix.
    - An issue whose report does not hold against the campaigns is named and left, with
      what was run in a comment.
-   - An issue that waits for the owner is named and left, its question in a comment,
-     with the label `needs-owner`; the next one is taken, unless that one needs it.
+   - An issue that waits for the owner, for a clause or for a finding of its review too,
+     is named and left, its question in a comment, with the label `needs-owner` and its
+     pull request open; the next one is taken, unless that one needs it.
    - The same check that fails three times on one issue stops the batch: say where, and
      what was tried.
 4. **End it**, once every issue is Done or left:

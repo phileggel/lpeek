@@ -22,24 +22,27 @@ issue. `{flow}` is the `installPath` of `flow@daneel` for this project in the
    report that does not hold ends here: one comment on the issue with what was run, and
    the owner decides what becomes of it.
 3. **Prove the gap.** Write the check that will hold the change, and see it red. A
-   change touching git, paths or files is proven in both mounts.
+   change touching git, paths or files is proven from the plugin's folder and in both
+   mounts.
 4. **Build** the least that turns it green, with what its files owe: the `README.md`
    entry of an instrument, and the `CHANGELOG.md` line when a campaign must act. A change
    in what a tool reports is said in the commit's subject too.
 5. **Review.** Commit, so that new files are read too. Then the pass the change earns:
    `python-reviewer` for an instrument, a gate, a test or a hook, and `toolkit-reviewer`
    as well when the change alters what a tool reports, or touches `templates/`,
-   `state.py` or genericity. One or two sharp questions each. One pass: each finding is
-   fixed and proven by a test, or put to the owner. A change that touches none of them
-   owes no review.
+   `state.py` or genericity. One or two sharp questions each. One pass. A finding that
+   the change causes, or that contradicts a clause of *Done when*, is fixed and proven by
+   a test, or put to the owner, whose answer is written on the issue. One that was there
+   before the change gets an issue of its own on the owner's yes, named in the pull
+   request, or their no, written there. A change that touches none of them owes no review.
 6. **Land.** Push the branch, where the hook runs the gate: a red gate is fixed, never
    gone round. Open the pull request under the commit's subject, with `Closes #<n>` and
    one line per finding of the review with what became of it, or that no review was
    owed. Then compare each clause of the issue's *Done when* with what was built: tick
    on the issue the one that was verified, and put to the owner the one that is not met
    as written, before any squash. Once `Quality` is green on the pull request
-   (`gh pr checks <pr> --watch`) and every clause is ticked or answered, and not before,
-   squash it:
+   (`gh pr checks <pr> --watch`), every clause is ticked or answered, and every finding
+   is fixed or has its answer or its issue, and not before, squash it:
    `gh pr merge <pr> --squash --delete-branch --subject "<subject>" --body ""`.
 7. **Close.** Once `gh pr view <pr> --json state` reads `MERGED`, and not before: one
    comment on the issue saying what was verified, and on how many campaigns: never on

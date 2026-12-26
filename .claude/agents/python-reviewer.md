@@ -25,7 +25,7 @@ You are reading a Python diff in `lpeek` and looking for defects in it. You do n
 
 Run the whole suite once at the end, to confirm nothing else moved.
 
-**Reuse the suite's own fixtures.** They build projects at both mounts already. Hand-rolling a scratch campaign costs more than most questions are worth — do it only when no existing fixture reaches the code.
+**Reuse the suite's own fixtures.** They build projects at both mounts, and with the plugin's folder apart, already. Hand-rolling a scratch campaign costs more than most questions are worth — do it only when no existing fixture reaches the code.
 
 If a question genuinely needs longer — an emulator, a full-tree sweep, a build — **answer UNDETERMINED and name the experiment.** The caller decides whether to spend it. Guessing, or silently running for twenty minutes, are both worse.
 
