@@ -17,5 +17,9 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+Nothing a consumer must act on.
+
+## v0.1.0 — 2026-12-26
+
 - **The first version.** Act: mount this repository at `toolkit/`, at this version's tag,
   and run the campaign's own checks against it. `README.md` says how, under *Install*.
