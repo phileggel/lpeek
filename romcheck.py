@@ -117,16 +117,21 @@ def numbers(version):
 
 def hatari(recorded):
     """The line for the build of Hatari, and whether it is a problem."""
-    ran = os.environ.get("HATARI") or "hatari"
+    ran = os.environ.get("HATARI", "hatari")
+    # Not installed: nothing names it, and no folder of the PATH holds it.
+    # A file that is there and does not start is another answer.
+    if "HATARI" not in os.environ and not any(
+            os.path.lexists(os.path.join(folder, ran))
+            for folder in os.get_exec_path()):
+        return ("  unchecked hatari is not installed here: the build was "
+                f"not compared with {recorded}"), 0
     try:
         done = subprocess.run([ran, "--version"], stdin=subprocess.DEVNULL,
                               capture_output=True, text=True,
                               errors="replace")
     except (OSError, ValueError) as why:
-        if ran == "hatari" and isinstance(why, FileNotFoundError):
-            return ("  unchecked hatari is not installed here: the build "
-                    f"was not compared with {recorded}"), 0
-        return f"  HATARI    {ran} does not start: {why}", 1
+        return (f"  HATARI    {ran or 'the empty $HATARI'} does not start: "
+                f"{why}"), 1
     found = re.search(r"\bHatari v(\S+)", done.stdout)
     if not found:
         return f"  HATARI    {ran} --version gives no version to read", 1

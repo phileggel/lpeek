@@ -67,7 +67,8 @@ class Machine(Suite):
         return str(exe)
 
     def romcheck(self, camp, *args, hatari=None, cwd=None):
-        env = dict(os.environ, HATARI=hatari or self.hatari())
+        env = dict(os.environ,
+                   HATARI=self.hatari() if hatari is None else hatari)
         if cwd is None:
             return camp.tool("romcheck.py", *args, env=env)
         camp.root, root = cwd, camp.root
@@ -141,8 +142,11 @@ class TestAnotherMachine(Machine):
 
     def test_a_rom_that_is_missing(self):
         camp = self.machine(disk={"re/roms/tos.img": None})
-        self.problem("romcheck names a ROM that is missing",
-                     "  MISSING   re/roms/tos.img: No such file", camp)
+        self.problem("romcheck names a ROM that is missing, and the folder "
+                     "it was looked for from",
+                     "  MISSING   re/roms/tos.img: No such file or "
+                     f"directory, from {os.path.realpath(str(camp.root))}\n",
+                     camp)
 
     def test_a_rom_whose_name_no_file_can_have(self):
         roms = [dict(entry("re/roms/tos.img", image()), file="re/\0.img")]
@@ -193,6 +197,9 @@ class TestAnotherMachine(Machine):
                      "for that release",
                      "2.6.1-devel is installed, another build than 2.6.1",
                      self.machine(), hatari=self.hatari("2.6.1-devel"))
+        self.problem("...nor for a newer one",
+                     "2.7.0-devel is installed, another build than 2.6.1",
+                     self.machine(), hatari=self.hatari("2.7.0-devel"))
 
     def test_a_release_written_with_fewer_numbers(self):
         self.problem("romcheck calls neither newer nor older a release "
@@ -220,17 +227,28 @@ class TestAnotherMachine(Machine):
                      hatari=exe)
 
     def test_a_hatari_on_the_path_that_cannot_start(self):
-        camp = self.machine()
-        folder = self.tmp()
-        (folder / "hatari").write_text("no program")
-        (folder / "hatari").chmod(0o755)
-        env = dict(os.environ, PATH=str(folder))
-        env.pop("HATARI", None)
-        got, out = camp.tool("romcheck.py", env=env)
-        self.check("romcheck does not call a hatari that cannot start one "
-                   "that is not installed",
-                   "  HATARI    hatari does not start", out,
-                   0 if got.returncode == 1 else 1)
+        # The second is a file that is there, and the system says of it
+        # what it says of one that is not.
+        for what, text in (("that is no program", "no program"),
+                           ("whose interpreter is not there",
+                            "#!/no/such/interpreter\n")):
+            camp = self.machine()
+            folder = self.tmp()
+            (folder / "hatari").write_text(text)
+            (folder / "hatari").chmod(0o755)
+            env = dict(os.environ, PATH=str(folder))
+            env.pop("HATARI", None)
+            got, out = camp.tool("romcheck.py", env=env)
+            self.check(f"romcheck does not call a hatari {what} one that "
+                       "is not installed",
+                       "  HATARI    hatari does not start", out,
+                       0 if got.returncode == 1 else 1)
+
+    def test_a_variable_that_is_empty(self):
+        self.problem("romcheck takes an empty $HATARI as it is, and not "
+                     "the hatari of the PATH",
+                     "  HATARI    the empty $HATARI does not start",
+                     self.machine(), hatari="")
 
 
 class TestHatariIsNotInstalled(Machine):
