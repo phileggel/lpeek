@@ -17,6 +17,17 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+- **`asmdecode` writes a region of `dc.b` as source that assembles to the same bytes.**
+  Act, if your campaign has a tool of its own that does it. Say in `asmdecode` of
+  `re/project.json` what yours wrote your way: `label`, if a label carries its address,
+  and `names`, the equates that name a variable. Then call
+  `asmdecode asm/MODULE.s '$START' '$END' Name` where you called yours, and delete yours.
+  It differs from a tool that picks the regions itself: it takes one region and one name
+  from you. A place inside the region is labelled `Name`, `At` and its address, and an
+  instruction that the assembler would write in another way is a `dc.w` line with the
+  instruction in its comment. A region that holds a line of yours, a comment too, is
+  refused as not `dc.b` from end to end.
+  A campaign with no `asm/` does nothing.
 - **`romcheck` holds the ROMs and the build of Hatari to `machine` in `re/project.json`.**
   Act, if your campaign has a `romcheck.py` of its own. Move what your `re/machine.json`
   holds under a key `machine` of `re/project.json`, and write each `file`, and `oracle`,

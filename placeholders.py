@@ -43,7 +43,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import state  # noqa: E402,F401 — refuses a version the campaign does not pin
 
 MARKER = re.compile(
-    r"^\tdc\.b\t((?:\$[0-9A-F]{2})(?:,\$[0-9A-F]{2})*)\s+; \+?\$[0-9A-F]+$")
+    r"^\tdc\.b\t((?:\$[0-9A-F]{2})(?:,\$[0-9A-F]{2})*)\s+; (\+?)\$([0-9A-F]+)$")
 # Deliberately wider than the rule above, so a line it declines is reported
 # rather than counted as decoded: a label ahead of the directive, the
 # address ahead of the bytes, capitals, alignment whitespace, lowercase hex

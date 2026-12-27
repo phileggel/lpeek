@@ -111,10 +111,10 @@ def differences(want, got):
     return found
 
 
-def assemble(vasm, src, out):
+def assemble(vasm, src, out, *more):
     """(ok, the assembler's own words when it is not)."""
     done = subprocess.run([vasm, "-Fbin", "-m68000", "-no-opt", "-quiet",
-                           "-o", str(out), str(src)],
+                           *more, "-o", str(out), str(src)],
                           capture_output=True, text=True)
     return done.returncode == 0, done.stderr + done.stdout
 
