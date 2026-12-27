@@ -17,8 +17,8 @@ owner's. `{flow}` is the `installPath` of `flow@daneel` for this project in the
    issue of that name, only the audit and what follows it are left; with both, there is
    no batch to run: say so, and offer `/flow:plan-batch`. Else show the list and start:
    the owner's word was the yes.
-2. **Ask first.** Read every issue left and the code it names, and ask once where the
-   campaigns are checked out. What only the owner can answer is asked now, one question
+2. **Ask first.** Read every issue left, as `/run-entry` does, and the code it names,
+   and ask once where the campaigns are checked out. What only the owner can answer is asked now, one question
    at a time, and each answer is recorded on its issue. After that, a question is asked
    only for what the reading could not show.
 3. **Run them.** `/run-entry` for each, in order; one that has a branch or a pull
