@@ -21,50 +21,32 @@ Nothing a consumer must act on.
 
 ## v0.4.0 — 2026-12-27
 
-- **Three instructions are read as a 68000 has them.** `sbcd -(Ay),-(Ax)` has two
-  bytes: it was given four, the word after it as a third operand, or taken in silence
-  where that word is zero. `btst Dn,#imm` has four: it was given six. `roxr.b Dn,Dm` was
-  written `roxr.l #n,Dm`, which is another word.
-  After the first two, the next instruction was lost. Where that one is longer than a
-  word, what followed was read a word late: a walk stopped there at a word that is no
-  instruction, or read a return as an operand and ran on past it.
-  Act, if a program of yours may hold one. Run `callpath`, `callargs` and `uncited`
-  again and compare with what you recorded: a routine, a call or a caller can appear,
-  and one that no path reaches can go. In a listing or a note made with the decoder,
-  run `m68dis --at` again at each `sbcd` on two `-(aN)`, each `btst` of a register on
-  an immediate and each `roxr.l` with a count. Where the line now reads otherwise, read
-  again what follows it, up to the next return of your listing.
+- **`sbcd -(Ay),-(Ax)`, `btst Dn,#imm` and `roxr.b Dn,Dm` are read as a 68000 has them.**
+  The first two took the word after them, so the next instruction was lost and a walk
+  went on from the wrong word; the third was written `roxr.l #n,Dm`.
+  Act, if a program of yours may hold one: run `callpath`, `callargs` and `uncited`
+  again and compare. In a listing, run `m68dis --at` again at each `sbcd`, each `btst` of
+  a register on an immediate and each `roxr.l` with a count, and read on to the next
+  return where the line changed.
 - **`asmdecode` writes a region of `dc.b` as source that assembles to the same bytes.**
-  Act, if your campaign has a tool of its own that does it. Say in `asmdecode` of
-  `re/project.json` what yours wrote your way: `label`, if a label carries its address,
-  and `names`, the equates that name a variable. Then call
+  Act, if your campaign has a tool of its own that does it: say in `asmdecode` of
+  `re/project.json` what yours wrote your way (`label`, `names`), call
   `asmdecode asm/MODULE.s '$START' '$END' Name` where you called yours, and delete yours.
-  What it does not do, where yours did:
-  - it picks no region and takes no name from the port: both come from you;
-  - it writes no heading over the region and no line that names the port's function,
-    which step 6 of `asm-analysis` leaves to you;
-  - it rewrites no line written before: an address that gets its label later stays an
-    address there;
-  - it gives a label to no number: a long immediate takes a name from `names`, or stays
-    as it is.
-
-  What it writes in another way: a place inside the region is labelled `Name`, `At` and
-  its address, and an instruction that the assembler would write in another way stays a
-  `dc.b` line with its address, under a comment that gives the instruction. `placeholders`
-  and `asmbuild` count those bytes as placeholder, where a `dc.w` line counted them as
-  decoded, and `citeaddr` takes the line as any `dc.b` line with an address. A region
-  that holds a line of yours, a comment too, is refused as not `dc.b` from end to end.
-  A campaign with no `asm/` does nothing.
+  It leaves to you what yours may have done: it picks no region, takes no name from the
+  port, writes no heading and no line that names the port's function, rewrites no line
+  written before, and gives a label to no number.
+  A place inside the region is labelled `Name`, `At` and its address. An instruction
+  that the assembler would write in another way stays a `dc.b` line under a comment,
+  which `placeholders` and `asmbuild` count as placeholder. A region that holds a line
+  of yours, a comment too, is refused.
 - **`romcheck` holds the ROMs and the build of Hatari to `machine` in `re/project.json`.**
-  Act, if your campaign has a `romcheck.py` of its own. Move what your `re/machine.json`
-  holds under a key `machine` of `re/project.json`, and write each `file`, and `oracle`,
-  relative to the campaign's folder: `re/hatari/…` where it was `hatari/…`. Call
-  `re/lpeek romcheck` where you called yours, then delete yours and `re/machine.json`.
-  It answers as your copy did, but for these: with no `machine`, or with no `emulator` in
-  it, it refuses; Hatari is the file that `$HATARI` names, before the one on the `PATH`;
-  with no Hatari installed, it says that the build was not checked and exits 0, whatever
-  `CI` is; and a build named otherwise than the one recorded, `2.6.1-devel` for `2.6.1`,
-  is a problem.
+  Act, if your campaign has a `romcheck.py` of its own: move what `re/machine.json` holds
+  under a key `machine` of `re/project.json`, each `file`, and `oracle`, relative to the
+  campaign's folder (`re/hatari/…` where it was `hatari/…`), call `re/lpeek romcheck`
+  where you called yours, and delete yours and `re/machine.json`.
+  It differs from your copy in four answers: it refuses with no `machine` or no
+  `emulator`; Hatari is the file that `$HATARI` names; with no Hatari it exits 0,
+  whatever `CI` is; and a build named otherwise, `2.6.1-devel` for `2.6.1`, is a problem.
 - **`citecheck` and `invented` exit 0 for a campaign that declares it has no port yet.**
   Act, if your commit hook looks for the port's folder before it calls one of them: put
   `"no_port_yet": true` in `re/project.json`, with `rule_paths` naming where the port will
