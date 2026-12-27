@@ -9,7 +9,9 @@ The region is the instructions from START up to END, which is the address
 after the last one. `Name` goes on the entry, and `Name` with its address
 on each place inside that an instruction of the region goes to or takes.
 An address outside takes the label that the source has for it, or stays an
-address. The partial `dc.b` line at each end is kept, with its own address.
+address. A number is never given a label: a long that has the value of
+one is as readily a count. The partial `dc.b` line at each end is kept,
+with its own address, and each line ends as the source ends its own.
 
 **It chooses no region.** That an extent is code, and where it ends, is
 what the analysis established: a linear decode of data gives instructions
@@ -17,18 +19,24 @@ too.
 
 **Every instruction is held to its own bytes.** The source is assembled as
 it was and as it would be, and one that the assembler refuses or writes
-in another way is kept as `dc.w`, with the instruction in its comment: a
-byte immediate whose unused byte is set, which no source can say. The
-report counts them.
+in another way stays a `dc.b` line with its address, under a comment that
+gives the instruction: a byte immediate whose unused byte is set, which no
+source can say. The report counts them, and `placeholders` goes on
+counting their bytes.
 
 **Nothing is written** where the region ends inside an instruction, holds
 a word that is no instruction, is not `dc.b` from end to end, or would not
-assemble to the bytes that the source gives today. `--print` writes the
+assemble to the bytes that the source gives today. Nor where the source
+does not assemble with a table of its labels after it, which is how each
+is measured: a label in a conditional that is not taken, or an `end`
+ahead of the last line, is a refusal. `--print` writes the
 lines to standard output and leaves the file alone.
 
 What a campaign writes its own way is asked of `asmdecode` in
 `re/project.json`: the line that opens a label, and the equates that name
-a variable.
+a variable. A variable is named where an instruction takes its address,
+as an operand or as a long immediate, and off the register that the
+equates are counted from.
 """
 
 import re
@@ -49,7 +57,7 @@ README = "  See lpeek's README, `asmdecode` in `The campaign's project.json`."
 LABEL = re.compile(r"^([A-Za-z_]\w*):", re.M)
 # No name of a campaign's: it closes the table that measures the labels.
 END = "lpeek_asmdecode_end"
-ERROR = re.compile(r'^(?:fatal )?error \d+ in line (\d+) of "([^"]+)"', re.M)
+ERROR = re.compile(r"^error \d+ in line (\d+) of ", re.M)
 REGISTERS = ["a%d" % n for n in range(8)]
 
 HEX = re.compile(r"\$[0-9a-f]+")
@@ -77,7 +85,10 @@ def layout(source, text):
     table = "".join(f"\tdc.l\t{name}\n" for name in names)
     made = built(source, f"{text}\n{END}:\n{table}\tdc.l\t{END}\n")
     if isinstance(made, str):
-        refuse(f"{source} does not assemble as it is:\n{made}")
+        refuse(f"{source} does not assemble with the table of its labels "
+               f"after it:\n{made.rstrip()}\n  Where it assembles without "
+               "that table, it holds a label that the assembler passes "
+               "over, in a conditional that is not taken.")
     size = len(made) - 4 * (len(names) + 1)
     values = [int.from_bytes(made[at:at + 4], "big")
               for at in range(size, len(made), 4)]
@@ -124,9 +135,12 @@ def held(source, lines, start, end):
     first, last = holder(start), holder(end - 1)
     at, tokens = seeded[first][0], []
     for n in range(first, last + 1):
-        if n not in seeded or seeded[n][0] != at + len(tokens):
+        if n not in seeded:
             refuse(f"{source}:{n + 1}: ${start:X}-${end - 1:X} is not dc.b "
                    f"from end to end: {lines[n].strip()!r}")
+        if seeded[n][0] != at + len(tokens):
+            refuse(f"{source}:{n + 1}: the dc.b line says ${seeded[n][0]:X} "
+                   f"where the lines before it end at ${at + len(tokens):X}.")
         tokens += seeded[n][1]
     return first, last, at, tokens, seeded[first][2]
 
@@ -158,38 +172,35 @@ def setup():
     label = asked.get("label", "{name}:")
     names = asked.get("names", [])
     if not isinstance(label, str) or not label.startswith("{name}:"):
-        raise SystemExit(f"{where}: 'label' of 'asmdecode' must be a line "
-                         "that opens with {name}:\n" + README)
+        refuse(f"{where}: 'label' of 'asmdecode' must be a line that opens "
+               "with {name}:\n" + README)
     if not isinstance(names, list):
-        raise SystemExit(f"{where}: 'names' of 'asmdecode' must be a list.\n"
-                         + README)
+        refuse(f"{where}: 'names' of 'asmdecode' must be a list.\n" + README)
     given = {}
     for entry in names:
         try:
             path, base, pattern = entry
             pattern = re.compile(pattern, re.M)
-            if (base not in REGISTERS + ["absolute"]
+            if (not isinstance(path, str)
+                    or base not in REGISTERS + ["absolute"]
                     or not {"name", "value"} <= set(pattern.groupindex)):
                 raise ValueError
         except (TypeError, ValueError, re.error):
-            raise SystemExit(
-                f"{where}: {entry!r} of 'names' of 'asmdecode' is not "
-                "[path, base, regex], the base an address register or "
-                "\"absolute\",\n  the regex naming (?P<name>...) and "
-                "(?P<value>...).\n" + README)
+            refuse(f"{where}: {entry!r} of 'names' of 'asmdecode' is not "
+                   "[path, base, regex], the base an address register or "
+                   "\"absolute\",\n  the regex naming (?P<name>...) and "
+                   "(?P<value>...).\n" + README)
         try:
             text = (state.root() / path).read_text(encoding="utf-8")
-        except OSError as why:
-            raise SystemExit(f"{where}: 'names' of 'asmdecode' gives {path}:"
-                             f"\n  {why}")
+        except (OSError, UnicodeDecodeError) as why:
+            refuse(f"{where}: 'names' of 'asmdecode' gives {path}:\n  {why}")
         for found in pattern.finditer(text):
             value = found.group("value").replace("$", "0x")
             try:
                 value = int(value, 0)
             except ValueError:
-                raise SystemExit(f"{path}: {found.group('value')!r}, the "
-                                 f"value of {found.group('name')}, is no "
-                                 "number.")
+                refuse(f"{path}: {found.group('value')!r}, the value of "
+                       f"{found.group('name')}, is no number.")
             given.setdefault(base, {}).setdefault(value, found.group("name"))
     return label, given
 
@@ -200,10 +211,12 @@ def spelled(i, raw, label, names):
     def place(addr):
         return label(addr) or f"${addr:X}"
 
+    def variable(found):
+        return names.get("absolute", {}).get(int(found.group(1), 16),
+                                             found.group(0))
+
     def held_at(found):
-        name = label(int(found.group(1), 16)) or names.get(
-            "absolute", {}).get(int(found.group(1), 16))
-        return name or found.group(0)
+        return label(int(found.group(1), 16)) or variable(found)
 
     def off(found):
         value = int(found.group(2), 16) * (-1 if found.group(1) else 1)
@@ -219,11 +232,18 @@ def spelled(i, raw, label, names):
     if word & 0xF000 == 0x6000 or word & 0xF0F8 == 0x50C8:
         head, comma, target = op.rpartition(",")
         return f"\t{mnemonic}\t{head}{comma}{place(int(target[1:], 16))}"
-    op = PC.sub(lambda m: place(int(m.group(1), 16)), op)
+    # The decoder counts a displacement from the second word. It stands in
+    # the third where a list of registers or the number of a bit comes
+    # first: `movem` from memory, `btst #`.
+    late = 2 if word & 0xFFBE == 0x4CBA or word & 0xFFFE == 0x083A else 0
+    op = PC.sub(lambda m: place(int(m.group(1), 16) + late), op)
     op = LONG.sub(held_at, op)
     op = D16.sub(off, op)
-    if mnemonic.endswith(".l"):
-        op = IMMEDIATE.sub(held_at, op)
+    # A long that has the value of a variable's address is that address. One
+    # that has the value of a label's is as readily a number, and so is the
+    # count that a quick instruction or a shift holds in its first word.
+    if mnemonic.endswith(".l") and word >> 12 not in (0x5, 0xE):
+        op = IMMEDIATE.sub(variable, op)
     op = SHORT.sub(r"$FFFF\1.w", op)
     return f"\t{mnemonic}\t{op}"
 
@@ -237,12 +257,15 @@ def decoded(source, text, start, end, name):
     lines = text.split("\n")
     first, last, at, tokens, digits = held(source, lines, start, end)
     image, base, labels = layout(source, text)
-    code = image[start - base:end - base + PAD]
+    # Past the end of the image, the decoder makes up the words that an
+    # instruction lacks, and says that it is shorter: zeroes are given, so
+    # that one cut by the end is seen to pass it.
+    code = image[start - base:end - base + PAD] + bytes(PAD)
     written = bytes(int(t[1:], 16) for t in tokens[start - at:end - at])
     if code[:end - start] != written:
         refuse(f"the dc.b lines of ${start:X}-${end - 1:X} do not hold what "
                f"{source} assembles to there: their addresses are not the "
-               "module's.")
+               "module's, or the source ends before its last line.")
     found = instructions(code, start, end)
     opens, names = setup()
     # Every address that a line of the region would name, where one of its
@@ -275,17 +298,16 @@ def decoded(source, text, start, end, name):
             line_of[first + (head is not None) + len(body) + 1] = n
             said = spelled(i, raw, label, names)
             if n in data:
-                said = f"\t; {' '.join(said.split())}"
-                words = ",".join(f"${raw[b:b + 2].hex().upper()}"
-                                 for b in range(0, i.size, 2))
-                said = f"\tdc.w\t{words}{said}"
+                body.append(f"; {' '.join(said.split())}, which the "
+                            "assembler does not write as these bytes")
+                said = row(i.address, [f"${b:02X}" for b in raw])
             body.append(said)
         new = lines[:first] + [r for r in (head,) if r] + body + [
             r for r in (tail,) if r] + lines[last + 1:]
         made = built(source, "\n".join(new))
         if isinstance(made, str):
-            bad = {line_of[int(n)] for n, path in ERROR.findall(made)
-                   if path.endswith(source.name) and int(n) in line_of}
+            bad = {line_of[int(n)] for n in ERROR.findall(made)
+                   if int(n) in line_of}
         elif made == image:
             return "\n".join(new), body, len(data)
         else:
@@ -311,29 +333,33 @@ def main(argv):
     if state.AROUND is None:
         raise SystemExit(state.nowhere())
     if state.AROUND not in source.resolve().parents:
-        raise SystemExit(f"{source} is not in {state.AROUND}, the campaign "
-                         "that holds the working directory.")
+        refuse(f"{source} is not in {state.AROUND}, the campaign that holds "
+               "the working directory.")
     try:
-        text = source.read_text(encoding="utf-8")
-    except OSError as why:
-        raise SystemExit(f"cannot read {source}:\n  {why}")
+        with open(source, encoding="utf-8", newline="") as held_open:
+            text = held_open.read()
+    except (OSError, UnicodeDecodeError) as why:
+        refuse(f"cannot read {source}:\n  {why}")
+    ends = "\r\n" if "\r\n" in text else "\n"
     try:
         start, end, name = parse_addr(args[1]), parse_addr(args[2]), args[3]
     except ValueError:
-        raise SystemExit(f"{args[1]} up to {args[2]}: an address is written "
-                         "$1A2B or 0x1A2B.")
+        refuse(f"{args[1]} up to {args[2]}: an address is written $1A2B or "
+               "0x1A2B.")
     if not LABEL.fullmatch(name + ":"):
-        raise SystemExit(f"{name!r} is no name for a label.")
+        refuse(f"{name!r} is no name for a label.")
     if shutil.which(VASM) is None:
         refuse(f"{VASM} not found: without the assembler, nothing says that "
                "the region is written as its bytes.")
-    new, body, data = decoded(source, text, start, end, name)
+    new, body, data = decoded(source, text.replace(ends, "\n"), start, end,
+                              name)
     if show:
         print("\n".join(body))
         return 0
-    source.write_text(new, encoding="utf-8")
+    with open(source, "w", encoding="utf-8", newline="") as held_open:
+        held_open.write(new.replace("\n", ends))
     print(f"{name}: {len(body)} lines at ${start:X}-${end - 1:X}"
-          + (f", {data} instruction(s) kept as dc.w" if data else ""))
+          + (f", {data} instruction(s) kept as dc.b" if data else ""))
     return 0
 
 

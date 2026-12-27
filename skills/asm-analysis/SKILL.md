@@ -125,9 +125,9 @@ for a change that touches no asm.
    Name`, the second address being the one after the last instruction. A region rarely
    starts on a sixteen-byte boundary, so the partial line at each end stays `dc.b`, with
    its own marker. It holds each instruction to its own bytes, and one that the
-   assembler would write in another way stays `dc.w`, the instruction in its comment.
-   It refuses a region that ends inside an instruction or holds a word that is none:
-   then the extent is not what step 5 wrote, and that is the finding.
+   assembler would write in another way stays a `dc.b` line under a comment that gives
+   the instruction. It refuses a region that ends inside an instruction or holds a word
+   that is none: then the extent is not what step 5 wrote, and that is the finding.
 3. Add to the project's equates the names that this analysis established, **namespaced
    by record**.
 4. Carry the citations that the port carries, and name the symbol that ports the

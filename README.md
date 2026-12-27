@@ -92,7 +92,7 @@ the failure this repository exists to prevent.
 | `entry_points` | `uncited.py`, `callpath.py` | **required by the first alone.** The addresses the walk starts from, as `$`-hex: where the program starts, each interrupt handler it installs, each routine it reaches only through a table |
 | `base_register` | `uncited.py` | **optional.** The address registers the program keeps on its variables, as `["a4"]`. Without it, only the variables at an address are listed |
 | `register_values` | `uncited.py`, `callargs.py`, `callpath.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call that none can follow |
-| `asmdecode` | `asmdecode.py` | **optional.** What a campaign's `asm/` writes its own way, as an object. `label`: the line that opens a label, where `{name}` is its name and `{addr}` its address, as `"{name}:\t\t; ${addr}"`; `{name}:` when left out. `names`: the equates that name a variable, as `[path, base, regex]` triples: the base is an address register, for a displacement off it, or `"absolute"`, for an address; the regex matches a line of the file, with the name in `(?P<name>...)` and the value in `(?P<value>...)`, written as the assembler reads it, `$` before hexadecimal. Left out, an operand stays as it is |
+| `asmdecode` | `asmdecode.py` | **optional.** What a campaign's `asm/` writes its own way, as an object. `label`: the line that opens a label, where `{name}` is its name and `{addr}` its address, as `"{name}:\t\t; ${addr}"`; `{name}:` when left out. `names`: the equates that name a variable, as `[path, base, regex]` triples: the base is an address register, for a displacement off it, or `"absolute"`, for an address; the regex matches a line of the file, with the name in `(?P<name>...)` and the value in `(?P<value>...)`, written as the assembler reads it, `$` before hexadecimal. An absolute name is written where an instruction takes its address, as an operand or as a long immediate: a pattern that takes a small constant names every long of that value. Left out, an operand stays as it is |
 | `machine` | `romcheck.py` | **required by it alone.** The machine that the findings are made on, as an object: `roms`, an entry for each ROM image the campaign keeps, with its `file`, relative to the campaign root, its `sha256` and `bytes`, its size, which `romcheck --show IMAGE` prints; `emulator`, as `{"version": "2.6.1"}`, the build of Hatari; and `oracle`, the `file` of the ROM that the captures are made on, which may be left out or `null`. Any other key inside is the campaign's own, and is not read |
 
 **A required key has no default.** A missing file, or a missing key, is a
@@ -288,13 +288,16 @@ that assembles to the same bytes: a label on the entry and on each place
 inside that the region goes to or takes, the label that the source has
 for an address outside, a variable under the name that the campaign's
 equates give it, and the partial `dc.b` line at each end kept with its
-own address. Each instruction is held to its own bytes: one that the
-assembler refuses or writes in another way is kept as `dc.w`, with the
-instruction in its comment, and the report counts them. It writes nothing
-where the region ends inside an instruction, holds a word that is no
-instruction, or is not `dc.b` from end to end, nor where the result would
-not assemble to the bytes that the source gives today. It chooses no
-region: that an extent is code is the analysis's to establish.
+own address. A number is never given a label. Each instruction is held to
+its own bytes: one that the assembler refuses or writes in another way
+stays a `dc.b` line with its address, under a comment that gives the
+instruction, and the report counts them. It writes nothing where the
+region ends inside an instruction, holds a word that is no instruction,
+or is not `dc.b` from end to end, nor where the result would not assemble
+to the bytes that the source gives today. The source is assembled with a
+table of its labels after it, which is how each is measured: one that
+does not assemble so is refused. It chooses no region: that an extent is
+code is the analysis's to establish.
 
     asmdecode asm/MODULE.s '$START' '$END' Name
     asmdecode --print asm/MODULE.s '$START' '$END' Name
