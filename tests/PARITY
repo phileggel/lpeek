@@ -162,6 +162,7 @@
 ...and names the registers the negative is over
 ...and names what it cannot follow
 ...and never at the working tree's
+...and never says that the machine is right
 ...and no does-not-sum caveat where there is no such column
 ...and no seed names a build system or a language
 ...and no shared address where it lists a call
@@ -210,6 +211,8 @@
 ...and refuses an unreadable image
 ...and refuses where no instruction stands
 ...and refuses with an image that is not there
+...and romcheck names the pinned one
+...and romcheck says how to install it
 ...and runs when one glob matches, empty siblings and all
 ...and says a call it cannot follow
 ...and says a jump
@@ -231,6 +234,7 @@
 ...and says so, after nothing
 ...and says the sources are not known
 ...and says the stride rather than a solid span
+...and says which ROM is there, from its header
 ...and says which left the images
 ...and says which line
 ...and screen names the pinned one
@@ -242,10 +246,12 @@
 ...and statediff names the pinned one
 ...and statediff says how to install it
 ...and stays quiet where no escape is near
+...and still checks the ROMs
 ...and stops nowhere
 ...and stx2img names the pinned one
 ...and stx2img says how to install it
 ...and survives fd 1 being closed
+...and that an image is EmuTOS, whatever version it reports
 ...and that one further up may be missing
 ...and the calls through the others are not followed
 ...and the class it left is named
@@ -817,6 +823,7 @@ import gitscope
 import invented
 import placeholders
 import reach
+import romcheck
 import screen
 import state
 import statediff
@@ -989,6 +996,29 @@ release.py says that the draft failed
 release.py tags the commit of main and drafts the release
 release.py tags the last landing of a version
 requirements.txt declares the Capstone of pylib/ alone
+romcheck --show prints the digest to record
+romcheck --show refuses an image that is not there
+romcheck names a $HATARI that does not start
+romcheck names a Hatari that gives no version
+romcheck names a ROM of another content
+romcheck names a ROM of another size
+romcheck names a ROM that is missing
+romcheck names a set ROM that is not listed
+romcheck names each ROM from its own header
+romcheck passes the build of Hatari that is recorded
+romcheck reads the same record from a folder below the root
+romcheck refuses a campaign with no re/machine.json, with what to write
+romcheck refuses a record that lists no ROM
+romcheck refuses a record with no build of Hatari
+romcheck refuses a size written as text
+romcheck refuses a version that is not pinned
+romcheck refuses where there is no campaign
+romcheck says that a file is too short for a header
+romcheck says that no ROM is set for the captures
+romcheck says that the build was not checked where Hatari is not installed
+romcheck says which ROM the captures are made on
+romcheck tells a newer build of Hatari
+romcheck tells an older build of Hatari
 ruff finds no errors
 rule_paths as a string refuses
 screen refuses a version that is not pinned

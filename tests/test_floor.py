@@ -19,7 +19,7 @@ MODULES = (
     "state", "gitscope", "screen",
     "framediff", "statediff", "xrefs", "citeaddr", "citecheck",
     "commentlint", "invented", "placeholders", "asmbuild",
-    "fat12x", "stx2img", "reach", "uncited",
+    "fat12x", "stx2img", "reach", "uncited", "romcheck",
 )
 
 # The oldest interpreter these tools run on. Measured rather than assumed:

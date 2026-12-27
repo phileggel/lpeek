@@ -17,6 +17,12 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+- **`romcheck` holds the ROMs and the build of Hatari to `re/machine.json`.** Act, if your
+  campaign has a `romcheck.py` of its own: call `re/lpeek romcheck` where your test command
+  calls it, and delete yours. Your `re/machine.json` is read as it is. Two answers differ
+  from the copy you had: with no `re/machine.json`, it refuses where yours skipped; with no
+  Hatari installed, it says that the build was not checked and exits 0, whatever `CI` is.
+  A campaign with no `re/machine.json` does nothing until it calls the tool.
 - **`citecheck` and `invented` exit 0 for a campaign that declares it has no port yet.**
   Act, if your commit hook looks for the port's folder before it calls one of them: put
   `"no_port_yet": true` in `re/project.json`, with `rule_paths` naming where the port will
