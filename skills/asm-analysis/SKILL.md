@@ -143,6 +143,6 @@ guessed one is a wrong citation with a build to vouch for it.
 
 Every comment cites an address read during the analysis. What was not read in the binary
 carries `INVENTED:`, or another marker that the project declares, naming what was made up
-and why. Then have the `lpeek:reviewer-asm` agent read the commits before they are
-pushed: it exists to catch what this missed, not to do this. If the request to it is
-about to ask it to derive something, that belongs here instead.
+and why. How a port is reviewed against the binary is `lpeek:asm-review`: a review
+exists to catch what this missed, not to do this. A request to a reviewer that asks it
+to derive something belongs here instead.

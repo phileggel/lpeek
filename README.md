@@ -382,13 +382,29 @@ have no entry above; `docs/agentic-setup.md` says what each is for.
 |---|---|
 | `/lpeek:init` | sets up the machine and the project of a port |
 | `/lpeek:asm-analysis` | reads the original's code for a feature before a line of it is ported, and writes the analysis that the port and its comments come from |
-| the agent `lpeek:reviewer-asm` | reads the commits before they are pushed, and opens each cited address in the binary. It changes nothing |
+| `/lpeek:asm-review` | holds what a reviewer of a port knows: what counts as evidence, how a cited address is checked in the binary, and the defects ranked by how often they fire |
 | `/lpeek:file-issue` | files here what the port met, with the evidence kept in the project, nothing of the game in the text, and a yes to that text first |
 
 They know no game. What they need of this one is in `re/project.json` and
-`re/images.json`, and, where a project writes it, in `re/ANALYSIS.md`, which both read
-first: what no instrument can tell, in prose, with no form to follow. When a check runs
-and what stops a commit are the project's own: its hook calls the instruments.
+`re/images.json`, and, where a project writes it, in `re/ANALYSIS.md`, which
+`asm-analysis` and `asm-review` read first: what no instrument can tell, in prose, with
+no form to follow. When a check runs and what stops a commit are the project's own: its
+hook calls the instruments.
+
+**The agent that reviews a port is the project's own**, a file of its `.claude/agents/`.
+It names the skill in its `skills` field, and starts with the whole of it:
+
+    ---
+    name: port-reviewer
+    description: Reviews the port against the binary. It changes nothing.
+    tools: Bash, Read, Glob
+    skills:
+      - lpeek:asm-review
+    ---
+
+Its body says what it reads, how it reports, and what belongs to this game. The skill is
+given to the agent that a session delegates to, and not to a session started as that
+agent, with `claude --agent`.
 
 ### Run the instruments
 

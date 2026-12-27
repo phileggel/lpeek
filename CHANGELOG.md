@@ -17,7 +17,11 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-Nothing a consumer must act on.
+- **The agent `lpeek:reviewer-asm` is gone, and what it knew is the skill
+  `lpeek:asm-review`.** Act, if your project calls it: write an agent of your own in
+  `.claude/agents/`, as `README.md` shows, with `lpeek:asm-review` in its `skills`, and
+  call that one. Its body says what it reads and how it reports, which
+  `agents/reviewer-asm.md` at v0.4.0 held, and what is your game's.
 
 ## v0.4.0 — 2026-12-27
 

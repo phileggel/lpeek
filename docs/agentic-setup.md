@@ -48,10 +48,11 @@ its one rule, the gates of its inventory.
   and the project. Never: a step without the owner's yes, nor a file written twice.
 - `skills/asm-analysis/` — the plugin's skill that reads the original's code before a rule
   is ported. Never: what only one game needs, nor an address of one.
+- `skills/asm-review/` — the plugin's skill that holds what a reviewer of a port knows:
+  the evidence, the check of a cited address, the defects. Never: what is reviewed, when,
+  on what budget or in what report, nor what only one game needs.
 - `skills/file-issue/` — the plugin's skill that files here what a campaign met. Never:
   files without a yes to the text, nor passes a draft that `checkdraft` refuses.
-- `agents/reviewer-asm.md` — the plugin's reviewer, which opens each address that a
-  commit cites. Never: fixes, nor what only one game needs.
 - `.claude/skills/run-entry/` — takes one issue from Queued to closed. Never: a second
   issue in the same call, nor a guess where a question is owed.
 - `.claude/skills/run-batch/` — runs the batch the owner approved, then ends it with its
