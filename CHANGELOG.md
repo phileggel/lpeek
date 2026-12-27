@@ -17,6 +17,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+Nothing a consumer must act on.
+
+## v0.4.0 — 2026-12-27
+
 - **Three instructions are read as a 68000 has them.** `sbcd -(Ay),-(Ax)` has two
   bytes: it was given four, the word after it as a third operand, or taken in silence
   where that word is zero. `btst Dn,#imm` has four: it was given six. `roxr.b Dn,Dm` was
