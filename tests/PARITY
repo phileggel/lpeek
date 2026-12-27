@@ -503,18 +503,22 @@ asmdecode --print writes the lines to standard output
 asmdecode ends each line as the source ends its own
 asmdecode gives an address its label ahead of the name that the equates have for it
 asmdecode gives an address the label that the source has for it
+asmdecode gives no name to a list of registers
 asmdecode keeps as bytes the instruction that the assembler ends the module short of
+asmdecode keeps each instruction that the assembler refuses, whichever it names first
 asmdecode keeps the partial dc.b line at each end, with its own address
 asmdecode labels the place that an instruction takes from the program counter, behind a word of its own
 asmdecode leaves as a number a long that has the value of a label
-asmdecode leaves as a number the count that a quick instruction holds, and names the long beside it
+asmdecode leaves as a number the count that a quick instruction or a shift holds, and names the long beside them
 asmdecode leaves as it is a number that is no long, whatever the equates name
+asmdecode leaves each line that it does not replace with the end it has
 asmdecode leaves no empty dc.b line ahead of a region that starts a line
 asmdecode names a variable at an address as the equates do
 asmdecode names a variable off a register as the equates do
 asmdecode names the place a counted branch goes to
 asmdecode prints how it is called, and writes nothing, for a call it does not know
 asmdecode reads the equates from the campaign's root, from a folder below it
+asmdecode refuses a configuration that is no object
 asmdecode refuses a configuration whose label line is no text
 asmdecode refuses a configuration whose label line opens with no name
 asmdecode refuses a configuration whose names are no list
@@ -544,8 +548,12 @@ asmdecode refuses a source that is not UTF-8
 asmdecode refuses a source that is not there
 asmdecode refuses a version that is not pinned
 asmdecode refuses an address that is none
+asmdecode refuses dc.b lines at an address before the module
+asmdecode refuses dc.b lines of zeroes at an address past the module
 asmdecode refuses dc.b lines that do not follow each other, and names the line
 asmdecode refuses dc.b lines whose addresses are not the module's
+asmdecode refuses equates that are not UTF-8
+asmdecode refuses outside a campaign, and says that it wrote nothing
 asmdecode refuses with no assembler, and does not skip
 asmdecode refuses, and ends, where no instruction kept as data gives the bytes back
 asmdecode says nothing of data where it kept none

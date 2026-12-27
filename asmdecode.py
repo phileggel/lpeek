@@ -11,7 +11,7 @@ on each place inside that an instruction of the region goes to or takes.
 An address outside takes the label that the source has for it, or stays an
 address. A number is never given a label: a long that has the value of
 one is as readily a count. The partial `dc.b` line at each end is kept,
-with its own address, and each line ends as the source ends its own.
+with its own address, and a new line ends as the line it replaces.
 
 **It chooses no region.** That an extent is code, and where it ends, is
 what the analysis established: a linear decode of data gives instructions
@@ -57,7 +57,7 @@ README = "  See lpeek's README, `asmdecode` in `The campaign's project.json`."
 LABEL = re.compile(r"^([A-Za-z_]\w*):", re.M)
 # No name of a campaign's: it closes the table that measures the labels.
 END = "lpeek_asmdecode_end"
-ERROR = re.compile(r"^error \d+ in line (\d+) of ", re.M)
+ERROR = re.compile(r'^error \d+ in line (\d+) of "([^"]+)"', re.M)
 REGISTERS = ["a%d" % n for n in range(8)]
 
 HEX = re.compile(r"\$[0-9a-f]+")
@@ -113,7 +113,7 @@ def rows(lines):
     `dc.b` line that nobody has decoded and that says where it is."""
     found = {}
     for n, line in enumerate(lines):
-        row = MARKER.match(line)
+        row = MARKER.match(line.rstrip("\r"))
         if row and not row.group(2):
             found[n] = (int(row.group(3), 16), row.group(1).split(","),
                         len(row.group(3)))
@@ -167,7 +167,10 @@ def instructions(code, start, end):
 def setup():
     """What the campaign's `asmdecode` asks: `(label line, {base: {value:
     name}})`."""
-    asked = state.optional("asmdecode", dict)
+    try:
+        asked = state.optional("asmdecode", dict)
+    except SystemExit as why:
+        refuse(str(why))
     where = state.path("project.json")
     label = asked.get("label", "{name}:")
     names = asked.get("names", [])
@@ -242,7 +245,8 @@ def spelled(i, raw, label, names):
     # A long that has the value of a variable's address is that address. One
     # that has the value of a label's is as readily a number, and so is the
     # count that a quick instruction or a shift holds in its first word.
-    if mnemonic.endswith(".l") and word >> 12 not in (0x5, 0xE):
+    if (mnemonic.endswith(".l") and word >> 12 not in (0x5, 0xE)
+            and not mnemonic.startswith("movem")):
         op = IMMEDIATE.sub(variable, op)
     op = SHORT.sub(r"$FFFF\1.w", op)
     return f"\t{mnemonic}\t{op}"
@@ -262,7 +266,7 @@ def decoded(source, text, start, end, name):
     # that one cut by the end is seen to pass it.
     code = image[start - base:end - base + PAD] + bytes(PAD)
     written = bytes(int(t[1:], 16) for t in tokens[start - at:end - at])
-    if code[:end - start] != written:
+    if start < base or image[start - base:end - base] != written:
         refuse(f"the dc.b lines of ${start:X}-${end - 1:X} do not hold what "
                f"{source} assembles to there: their addresses are not the "
                "module's, or the source ends before its last line.")
@@ -288,6 +292,8 @@ def decoded(source, text, start, end, name):
 
     head = row(at, tokens[:start - at])
     tail = row(end, tokens[end - at:])
+    # A new line ends as the first of those it replaces.
+    cr = "\r" if lines[first].endswith("\r") else ""
     data = set()
     while True:
         body, line_of = [], {}
@@ -302,12 +308,12 @@ def decoded(source, text, start, end, name):
                             "assembler does not write as these bytes")
                 said = row(i.address, [f"${b:02X}" for b in raw])
             body.append(said)
-        new = lines[:first] + [r for r in (head,) if r] + body + [
-            r for r in (tail,) if r] + lines[last + 1:]
+        new = lines[:first] + [r + cr for r in [head] + body + [tail]
+                               if r is not None] + lines[last + 1:]
         made = built(source, "\n".join(new))
         if isinstance(made, str):
-            bad = {line_of[int(n)] for n in ERROR.findall(made)
-                   if int(n) in line_of}
+            bad = {line_of[int(n)] for n, path in ERROR.findall(made)
+                   if Path(path).name == source.name and int(n) in line_of}
         elif made == image:
             return "\n".join(new), body, len(data)
         else:
@@ -331,7 +337,7 @@ def main(argv):
         return 2
     source = Path(args[0])
     if state.AROUND is None:
-        raise SystemExit(state.nowhere())
+        refuse(state.nowhere())
     if state.AROUND not in source.resolve().parents:
         refuse(f"{source} is not in {state.AROUND}, the campaign that holds "
                "the working directory.")
@@ -340,7 +346,6 @@ def main(argv):
             text = held_open.read()
     except (OSError, UnicodeDecodeError) as why:
         refuse(f"cannot read {source}:\n  {why}")
-    ends = "\r\n" if "\r\n" in text else "\n"
     try:
         start, end, name = parse_addr(args[1]), parse_addr(args[2]), args[3]
     except ValueError:
@@ -351,13 +356,12 @@ def main(argv):
     if shutil.which(VASM) is None:
         refuse(f"{VASM} not found: without the assembler, nothing says that "
                "the region is written as its bytes.")
-    new, body, data = decoded(source, text.replace(ends, "\n"), start, end,
-                              name)
+    new, body, data = decoded(source, text, start, end, name)
     if show:
         print("\n".join(body))
         return 0
     with open(source, "w", encoding="utf-8", newline="") as held_open:
-        held_open.write(new.replace("\n", ends))
+        held_open.write(new)
     print(f"{name}: {len(body)} lines at ${start:X}-${end - 1:X}"
           + (f", {data} instruction(s) kept as dc.b" if data else ""))
     return 0

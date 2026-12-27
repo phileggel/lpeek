@@ -16,7 +16,8 @@ import unittest
 from support import KIT, Suite
 
 # Enough of vasm for the module below: two passes, the instructions that
-# the module holds but `swap`, and an error that names its line. A bit
+# the module holds but `swap`, and the first error alone, with its line:
+# vasm too stops before it has given them all. A bit
 # instruction takes no size, and a short address is written in full, as
 # for vasm. `tst.w` is written twice and `reset` as nothing: an
 # assembler that makes an instruction longer than it was, or shorter.
@@ -70,10 +71,16 @@ FORMS = [
      lambda m, pc: b"\x51\xC8" + be(value(m[1]) - pc - 2, 2)),
     (r"movem\.l\t(\S+)\(pc\),d0-d1$", 6,
      lambda m, pc: b"\x4C\xFA\x00\x03" + be(value(m[1]) - pc - 4, 2)),
+    (r"movem\.w\t(\S+)\(pc,d0\.w\),d0-d1$", 6,
+     lambda m, pc: b"\x4C\xBB\x00\x03\x00" + be(value(m[1]) - pc - 4, 1)),
     (r"btst\t#(\S+),(\S+)\(pc\)$", 6,
      lambda m, pc: b"\x08\x3A\x00" + be(value(m[1]), 1)
      + be(value(m[2]) - pc - 4, 2)),
+    (r"btst\t#(\S+),(\S+)\(pc,d0\.w\)$", 6,
+     lambda m, pc: b"\x08\x3B\x00" + be(value(m[1]), 1) + b"\x00"
+     + be(value(m[2]) - pc - 4, 1)),
     (r"addq\.l\t#\$8,a7$", 2, lambda m, pc: b"\x50\x8F"),
+    (r"asl\.l\t#\$8,d0$", 2, lambda m, pc: b"\xE1\x80"),
     (r"dc\.b\t(\S+)$", 1, None), (r"dc\.w\t(\S+)$", 2, None),
     (r"dc\.l\t(\S+)$", 4, None),
 ]
@@ -138,7 +145,7 @@ except KeyError as why:
     errors.append((src, 1, f"undefined symbol <{why.args[0]}>"))
 if errors:
     sys.exit("\n".join(f'error 2 in line {n} of "{path}": {why}'
-                       for path, n, why in errors))
+                       for path, n, why in errors[:1]))
 out.write_bytes(image)
 '''
 
@@ -316,13 +323,16 @@ class TestItWritesTheRegion(Decoded):
     def test_a_place_behind_a_word_of_the_instruction(self):
         # The displacement is the third word of each: a list of registers
         # or the number of a bit stands before it.
-        camp = self.small("4E714E714E714CFA0003FFFA083A0003FFF44E75")
-        got, out = self.decode(camp, "asm/m.s", "$1000", "$1014", "Take")
+        camp = self.small("4E714E71" "4CFA0003FFFA" "4CBB000300F4"
+                          "083A0003FFEE" "083B000300E8" "4E75")
+        got, out = self.decode(camp, "asm/m.s", "$1000", "$101E", "Take")
         self.check("asmdecode labels the place that an instruction takes "
                    "from the program counter, behind a word of its own",
-                   "\tnop\nTakeAt01004:\n\tnop\n"
-                   "\tmovem.l\tTakeAt01004(pc),d0-d1\n"
-                   "\tbtst\t#$3,TakeAt01004(pc)\n\trts\n",
+                   "\tnop\nTakeAt01002:\n\tnop\n"
+                   "\tmovem.l\tTakeAt01002(pc),d0-d1\n"
+                   "\tmovem.w\tTakeAt01002(pc,d0.w),d0-d1\n"
+                   "\tbtst\t#$3,TakeAt01002(pc)\n"
+                   "\tbtst\t#$3,TakeAt01002(pc,d0.w)\n\trts\n",
                    self.source(camp), got.returncode)
 
     def test_rows_with_another_count_of_digits(self):
@@ -344,6 +354,29 @@ class TestItWritesTheRegion(Decoded):
                    "Take:\n\tnop\n; reset, which the assembler does not "
                    "write as these bytes\n\tdc.b\t$4E,$70\t; $01002\n",
                    self.source(camp), got.returncode)
+
+    def test_two_instructions_that_the_assembler_refuses(self):
+        # It names one at a time, and the second stands a line lower once
+        # the first is kept under its comment.
+        camp = self.small("48404E7148404E75")
+        got, out = self.decode(camp, "asm/m.s", "$1000", "$1008", "Take")
+        self.check("asmdecode keeps each instruction that the assembler "
+                   "refuses, whichever it names first",
+                   "\tdc.b\t$48,$40\t; $01000\n\tnop\n; swap d0, which the "
+                   "assembler does not write as these bytes\n"
+                   "\tdc.b\t$48,$40\t; $01004\n\trts\n", self.source(camp),
+                   got.returncode)
+
+    def test_a_line_end_of_two_bytes_on_one_line(self):
+        module = MODULE.replace("Before:\n", "Before:\r\n")
+        camp = self.seeded()
+        (camp.root / "asm" / "m.s").write_bytes(module.encode())
+        got, out = self.decode(camp)
+        self.check("asmdecode leaves each line that it does not replace "
+                   "with the end it has", "as expected",
+                   "as expected" if self.source(camp)
+                   == WRITTEN.replace("Before:\n", "Before:\r\n")
+                   else self.source(camp), got.returncode)
 
     def test_line_ends_of_two_bytes(self):
         camp = self.seeded(module=MODULE.replace("\n", "\r\n"))
@@ -445,12 +478,28 @@ class TestWhatTheCampaignAsks(Decoded):
     def test_a_count_that_has_the_value_of_a_name(self):
         names = [["asm/equates.i", "absolute",
                   r"^(?P<name>Eight)\s+equ\s+(?P<value>\$[0-9A-F]+)"]]
-        camp = self.small("508F203C000000084E75", asked={"names": names})
-        got, out = self.decode(camp, "asm/m.s", "$1000", "$100A", "Take")
+        camp = self.small("508FE180203C000000084E75",
+                          asked={"names": names})
+        got, out = self.decode(camp, "asm/m.s", "$1000", "$100C", "Take")
         self.check("asmdecode leaves as a number the count that a quick "
-                   "instruction holds, and names the long beside it",
-                   "\taddq.l\t#$8,a7\n\tmove.l\t#Eight,d0\n",
-                   self.source(camp), got.returncode)
+                   "instruction or a shift holds, and names the long beside "
+                   "them", "\taddq.l\t#$8,a7\n\tasl.l\t#$8,d0\n"
+                   "\tmove.l\t#Eight,d0\n", self.source(camp),
+                   got.returncode)
+
+    def test_a_list_of_no_register(self):
+        camp = self.small("48E700004E75", asked={"names": NAMES})
+        got, out = self.decode(camp, "asm/m.s", "$1000", "$1006", "Take")
+        self.check("asmdecode gives no name to a list of registers",
+                   "; movem.l #$0,-(a7), which", self.source(camp),
+                   got.returncode)
+
+    def test_equates_that_are_no_text(self):
+        camp = self.seeded(asked={"names": [["asm/latin.i", "a4",
+                                             NAMES[1][2]]]})
+        (camp.root / "asm" / "latin.i").write_bytes(b"; d\xE9cod\xE9\n")
+        self.refusal("asmdecode refuses equates that are not UTF-8",
+                     "'names' of 'asmdecode' gives asm/latin.i", camp)
 
     def test_an_equate_that_the_pattern_leaves_out(self):
         # SIZE has the value of Slot and is written after it: a pattern
@@ -468,6 +517,7 @@ class TestWhatTheCampaignAsks(Decoded):
         for what, asked, want in (
                 ("whose label line opens with no name", {"label": "; {addr}"},
                  "must be a line that opens with {name}:"),
+                ("that is no object", [], "'asmdecode' must be"),
                 ("whose label line is no text", {"label": 5},
                  "must be a line that opens with {name}:"),
                 ("with a name that is no list", {"names": [5]},
@@ -525,6 +575,35 @@ class TestItRefuses(Decoded):
                      "the region ends at $1004, inside the instruction at "
                      "$1002", self.small("4E716000"), "asm/m.s", "$1000",
                      "$1004", "Take")
+
+    def test_rows_of_zeroes_past_the_module(self):
+        module = ("\torg\t$1000\n\tdc.b\t$4E,$71,$4E,$75\t; $01000\n"
+                  "\tdc.b\t$00,$00,$00,$00\t; $02000\n")
+        self.refusal("asmdecode refuses dc.b lines of zeroes at an address "
+                     "past the module", "do not hold what asm/m.s assembles "
+                     "to there", self.seeded(module=module), "asm/m.s",
+                     "$2000", "$2004", "Take")
+
+    def test_rows_at_an_address_before_the_module(self):
+        module = ("\torg\t$1010\n\tdc.b\t$4E,$71,$4E,$71,$4E,$75,$4E,$71,"
+                  "$4E,$71,$4E,$71,$4E,$71,$4E,$71\t; $01000\n")
+        self.refusal("asmdecode refuses dc.b lines at an address before "
+                     "the module", "do not hold what asm/m.s assembles to "
+                     "there", self.seeded(module=module), "asm/m.s", "$1000",
+                     "$1006", "Take")
+
+    def test_no_campaign(self):
+        camp = self.seeded()
+        source = camp.root / "asm" / "m.s"
+        camp.root, root = self.tmp(), camp.root
+        got, out = self.decode(camp, source, *REGION[1:],
+                               vasm=str(root / "vasmstub"))
+        camp.root = root
+        self.check("asmdecode refuses outside a campaign, and says that "
+                   "it wrote nothing", "\n  Nothing was written.", out,
+                   0 if self.refused(got) == "refused"
+                   and "Traceback" not in out
+                   and self.source(camp) == MODULE else 1)
 
     def test_rows_that_do_not_follow_each_other(self):
         module = MODULE.replace("; $01012", "; $01014")
