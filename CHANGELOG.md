@@ -17,6 +17,27 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+- **`asmdecode` writes a region of `dc.b` as source that assembles to the same bytes.**
+  Act, if your campaign has a tool of its own that does it. Say in `asmdecode` of
+  `re/project.json` what yours wrote your way: `label`, if a label carries its address,
+  and `names`, the equates that name a variable. Then call
+  `asmdecode asm/MODULE.s '$START' '$END' Name` where you called yours, and delete yours.
+  What it does not do, where yours did:
+  - it picks no region and takes no name from the port: both come from you;
+  - it writes no heading over the region and no line that names the port's function,
+    which step 6 of `asm-analysis` leaves to you;
+  - it rewrites no line written before: an address that gets its label later stays an
+    address there;
+  - it gives a label to no number: a long immediate takes a name from `names`, or stays
+    as it is.
+
+  What it writes in another way: a place inside the region is labelled `Name`, `At` and
+  its address, and an instruction that the assembler would write in another way stays a
+  `dc.b` line with its address, under a comment that gives the instruction. `placeholders`
+  and `asmbuild` count those bytes as placeholder, where a `dc.w` line counted them as
+  decoded, and `citeaddr` takes the line as any `dc.b` line with an address. A region
+  that holds a line of yours, a comment too, is refused as not `dc.b` from end to end.
+  A campaign with no `asm/` does nothing.
 - **`romcheck` holds the ROMs and the build of Hatari to `machine` in `re/project.json`.**
   Act, if your campaign has a `romcheck.py` of its own. Move what your `re/machine.json`
   holds under a key `machine` of `re/project.json`, and write each `file`, and `oracle`,

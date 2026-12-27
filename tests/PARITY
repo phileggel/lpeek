@@ -67,9 +67,12 @@
 ...and an underlined heading is a boundary too
 ...and an unreadable template names itself
 ...and appears beside real findings
+...and asmbuild finds the module identical
 ...and asmbuild names the pinned one
 ...and asmbuild says how to install it
 ...and asmbuild.py has something to say
+...and asmdecode names the pinned one
+...and asmdecode says how to install it
 ...and at an odd last byte
 ...and banked nothing
 ...and banked the real ones
@@ -130,6 +133,7 @@
 ...and leaves a complete reading uncaptioned
 ...and leaves out what the submodule ignores
 ...and leaves the committed line alone
+...and leaves the file alone
 ...and leaves the record, on a check that is lost
 ...and leaves the record, on a check that is renamed
 ...and leaves the record, on a module by another name
@@ -282,6 +286,7 @@
 ...and what a slot calls, itself too
 ...and what is no address
 ...and what runs into a routine with no call to it
+...and where its address is taken
 ...and who enters there
 ...and with no --base it says it did not look
 ...and with no title it says that GAME was not checked
@@ -324,6 +329,7 @@
 ...nor says a title on the line of another hit
 ...nor says a title on two lines
 ...nor the last ones under a short address
+...on a label inside the region too
 ...on either side
 ...opening each where it is the nearest
 ...or from one
@@ -473,6 +479,7 @@ and counts it as a reference
 and says which address the offset really is
 and still reports the honest zero
 and that run had findings to report
+asmbuild finds the module identical once a region is written, and still counts the bytes of what is kept
 asmbuild names a module nobody has seeded
 asmbuild names a size mismatch as a size mismatch
 asmbuild names an original the tree does not hold
@@ -492,6 +499,73 @@ asmbuild resolves each original against the repository root
 asmbuild skips green with no assembler
 asmbuild skips green with no module list
 asmbuild.py reads its campaign, whatever GIT_DIR names
+asmdecode --print writes the lines to standard output
+asmdecode ends each line as the source ends its own
+asmdecode gives an address its label ahead of the name that the equates have for it
+asmdecode gives an address the label that the source has for it
+asmdecode gives no name to a list of registers
+asmdecode keeps as bytes the instruction that the assembler ends the module short of
+asmdecode keeps each instruction that the assembler refuses, whichever it names first
+asmdecode keeps the partial dc.b line at each end, with its own address
+asmdecode labels the place that an instruction takes from the program counter, behind a word of its own
+asmdecode leaves as a number a long that has the value of a label
+asmdecode leaves as a number the count that a quick instruction or a shift holds, and names the long beside them
+asmdecode leaves as it is a number that is no long, whatever the equates name
+asmdecode leaves each line that it does not replace with the end it has
+asmdecode leaves no empty dc.b line ahead of a region that starts a line
+asmdecode names a variable at an address as the equates do
+asmdecode names a variable off a register as the equates do
+asmdecode names the place a counted branch goes to
+asmdecode prints how it is called, and writes nothing, for a call it does not know
+asmdecode reads the equates from the campaign's root, from a folder below it
+asmdecode refuses a configuration that is no object
+asmdecode refuses a configuration whose label line is no text
+asmdecode refuses a configuration whose label line opens with no name
+asmdecode refuses a configuration whose names are no list
+asmdecode refuses a configuration with a base that is no register
+asmdecode refuses a configuration with a name of two parts
+asmdecode refuses a configuration with a name that is no list
+asmdecode refuses a configuration with a path that is no text
+asmdecode refuses a configuration with a pattern that is none
+asmdecode refuses a configuration with a pattern that names no value
+asmdecode refuses a configuration with a value that is no number
+asmdecode refuses a configuration with equates that are not there
+asmdecode refuses a name that is no label
+asmdecode refuses a region at an odd address
+asmdecode refuses a region of no byte
+asmdecode refuses a region that ends at an odd address
+asmdecode refuses a region that ends before it starts
+asmdecode refuses a region that ends inside an instruction
+asmdecode refuses a region that holds a word that is no instruction
+asmdecode refuses a region that holds an instruction kept as bytes, and names its comment
+asmdecode refuses a region that is not dc.b from end to end, and names the line
+asmdecode refuses a region that no dc.b line holds
+asmdecode refuses a region whose last instruction the module ends inside
+asmdecode refuses a result that does not assemble, with the assembler's words
+asmdecode refuses a source outside the campaign
+asmdecode refuses a source that does not assemble with the table of its labels
+asmdecode refuses a source that is not UTF-8
+asmdecode refuses a source that is not there
+asmdecode refuses a version that is not pinned
+asmdecode refuses an address that is none
+asmdecode refuses dc.b lines at an address before the module
+asmdecode refuses dc.b lines of zeroes at an address past the module
+asmdecode refuses dc.b lines that do not follow each other, and names the line
+asmdecode refuses dc.b lines whose addresses are not the module's
+asmdecode refuses equates that are not UTF-8
+asmdecode refuses outside a campaign, and says that it wrote nothing
+asmdecode refuses with no assembler, and does not skip
+asmdecode refuses, and ends, where no instruction kept as data gives the bytes back
+asmdecode says nothing of data where it kept none
+asmdecode says what it wrote, and what it kept as data
+asmdecode takes a name from the equates that the pattern matches, and from no other
+asmdecode takes no dc.b line that gives an offset and no address
+asmdecode takes the first label that the source has for an address
+asmdecode takes the first name that the equates have for a value
+asmdecode writes an address with the digits that the dc.b lines give theirs
+asmdecode writes the address beside a label where the campaign asks for it
+asmdecode writes the region, a label on its entry and on the place a branch goes to
+asmdecode writes the same lines from a folder below the root
 callargs counts the calls
 callargs names a jump that is run into, and branched to
 callargs reads each image as its own
@@ -1064,6 +1138,7 @@ the root shim fails only rev-parse
 the seed config refuses until a campaign edits it
 the seed names no campaign's layout
 the staged fixture reached the staged state
+the stand-in for the assembler gives the module's bytes
 the tools import each other flat
 the unreadable ledger was left alone
 two base registers are both looked for

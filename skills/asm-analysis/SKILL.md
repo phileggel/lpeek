@@ -121,15 +121,19 @@ The extent is known exactly once: now. Skip this step for a routine already deco
 for a change that touches no asm.
 
 1. Find the region: a placeholder line is a `dc.b` tagged with the address it starts at.
-2. Replace the lines that the region covers, with the project's own tool if it has one.
-   A region rarely starts on a sixteen-byte boundary, so the partial line at each end
-   stays `dc.b`, with its own marker.
+2. Replace the lines that the region covers: `asmdecode asm/MODULE.s '$41A20' '$41AE2'
+   Name`, the second address being the one after the last instruction. A region rarely
+   starts on a sixteen-byte boundary, so the partial line at each end stays `dc.b`, with
+   its own marker. It holds each instruction to its own bytes, and one that the
+   assembler would write in another way stays a `dc.b` line under a comment that gives
+   the instruction. It refuses a region that ends inside an instruction or holds a word
+   that is none: then the extent is not what step 5 wrote, and that is the finding.
 3. Add to the project's equates the names that this analysis established, **namespaced
    by record**.
 4. Carry the citations that the port carries, and name the symbol that ports the
    routine. That link back exists nowhere else.
-5. Build it, and compare: `asmbuild`. Not identical, and the splice is wrong, or the
-   assembler chose an encoding that the original did not.
+5. Build it, and compare: `asmbuild`. Not identical, and a name or a citation added
+   since changed a byte.
 
 **Leave it `dc.b` when the extent is not established, when the bytes might be data, or
 when the module has no known load address.** An undecoded region still assembles; a
