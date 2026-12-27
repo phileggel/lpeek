@@ -10,7 +10,7 @@ import ast
 import shutil
 import unittest
 
-from support import GATES, KIT, Suite, python, run
+from support import GATES, KIT, TOOLS, Suite, python, run
 
 # Every instrument a campaign runs. Named rather than globbed: a file that
 # stops importing should fail here, and a glob would simply stop listing
@@ -36,7 +36,7 @@ class TestImports(Suite):
             # The module prints its own success: a traceback then fails the
             # substring as well as the status, so neither alone is
             # load-bearing.
-            got = python("-c", f"import sys; sys.path.insert(0, {str(KIT)!r})\n"
+            got = python("-c", f"import sys; sys.path.insert(0, {str(TOOLS)!r})\n"
                                f"import importlib\n"
                                f"importlib.import_module({name!r})\n"
                                f"print('imported')")
@@ -51,10 +51,10 @@ class TestPythonFloor(Suite):
         later would parse fine here and fail on a 3.7 interpreter. `vermin`
         is the tool that catches that, and is not worth a dependency until
         something needs it."""
-        files = sorted(list(KIT.glob("*.py")) + list(GATES.glob("*.py"))
-                       + list((KIT / "tests").glob("*.py")))
-        self.assertGreater(len(files), 15,
-                           f"only found {len(files)} files to check")
+        found = {d: sorted(d.glob("*.py")) for d in (TOOLS, GATES, KIT / "tests")}
+        for folder, some in found.items():
+            self.assertTrue(some, f"found no file to check in {folder}")
+        files = sorted(f for some in found.values() for f in some)
         newer = []
         for f in files:
             try:

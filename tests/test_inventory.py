@@ -13,7 +13,7 @@ did find, and `complete` is what a passing run looks like.
 
 import shutil
 
-from support import GATES, KIT, Suite, python
+from support import GATES, TOOLS, Suite, python
 
 LIBRARY = '"""A library nobody runs."""\n'
 RUNNABLE = ('"""Something to run."""\n\n\n'
@@ -42,8 +42,9 @@ class Inventory(Suite):
         plant = base / "plant"
         plant.mkdir()
         shutil.copy(str(GATES / "checkinventory.py"), str(plant))
-        (base / "lib.py").write_text(LIBRARY)
-        (base / "run.py").write_text(RUNNABLE)
+        (base / "instruments").mkdir()
+        (base / "instruments" / "lib.py").write_text(LIBRARY)
+        (base / "instruments" / "run.py").write_text(RUNNABLE)
         (base / "README.md").write_text(readme)
         (base / "bin").mkdir()
         self.command(base, "run")
@@ -71,8 +72,8 @@ class TestTheGateItself(Inventory):
         out = got.stdout + got.stderr
         # Counted here rather than believed: a gate rooted one directory
         # too deep finds fewer files and calls that list complete.
-        want = len(list(KIT.glob("*.py")))
-        runnable = len([p for p in KIT.glob("*.py")
+        want = len(list(TOOLS.glob("*.py")))
+        runnable = len([p for p in TOOLS.glob("*.py")
                         if "__main__" in p.read_text(errors="replace")])
         self.check("checkinventory covers every instrument",
                    f"{want} instrument(s), {runnable} runnable", out,
@@ -179,10 +180,18 @@ class TestItRefusesRatherThanReportingClean(Inventory):
         self.check("checkinventory refuses with no README to read",
                    "refusing", out, 0 if got.returncode else 1)
 
+    def test_a_file_at_the_root_is_not_passed_over(self):
+        base = self.planted()
+        (base / "stray.py").write_text(RUNNABLE)
+        got, out = self.scan(base)
+        self.check("checkinventory fails over a .py at the root, which no "
+                   "command would find", "AT ROOT   stray.py", out,
+                   0 if got.returncode else 1)
+
     def test_no_instruments_is_a_refusal(self):
         base = self.planted()
-        (base / "lib.py").unlink()
-        (base / "run.py").unlink()
+        (base / "instruments" / "lib.py").unlink()
+        (base / "instruments" / "run.py").unlink()
         got, out = self.scan(base)
         self.check("checkinventory refuses over a tree with no instruments",
                    "refusing", out, 0 if got.returncode else 1)

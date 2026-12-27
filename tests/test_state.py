@@ -11,7 +11,7 @@ import shutil
 import sys
 import unittest
 
-from support import KIT, Suite, python, run
+from support import KIT, TOOLS, Suite, python, run
 
 FAILING_GIT = ("#!/bin/sh\n"
                'echo "fatal: simulated git failure" >&2\nexit 128\n')
@@ -23,12 +23,12 @@ class TestNoCampaign(Suite):
 
     def test_state_stays_beside_the_instruments(self):
         away = self.tmp()
-        got = python("-c", f"import sys; sys.path.insert(0, {str(KIT)!r})\n"
+        got = python("-c", f"import sys; sys.path.insert(0, {str(TOOLS)!r})\n"
                            "import state; print(state.DIR, state.FOUND)", cwd=away)
         self.check("with no campaign, a read is made beside the instruments",
-                   f"{KIT} False",
+                   f"{TOOLS} False",
                    got.stdout + got.stderr, got.returncode)
-        got = python("-c", f"import sys; sys.path.insert(0, {str(KIT)!r})\n"
+        got = python("-c", f"import sys; sys.path.insert(0, {str(TOOLS)!r})\n"
                            "import state\n"
                            "try:\n"
                            "    state.require('verified.json')\n"
@@ -60,7 +60,7 @@ class TestThePlugin(Suite):
         return camp
 
     def count(self, camp, cwd):
-        got = python(camp.kit / "invented.py", "--count", cwd=cwd)
+        got = python(camp.tools / "invented.py", "--count", cwd=cwd)
         return got, got.stdout + got.stderr
 
     def test_from_a_folder_below(self):
@@ -73,7 +73,7 @@ class TestThePlugin(Suite):
     def test_a_campaign_imports_from_the_plugin(self):
         camp = self.built()
         camp.write("re/tools/own.py",
-                   f"import sys\nsys.path.insert(0, {str(camp.kit)!r})\n"
+                   f"import sys\nsys.path.insert(0, {str(camp.tools)!r})\n"
                    "from ostraps import capstone, stream\n"
                    "import xrefs\n"
                    "print(xrefs.MANIFEST, capstone.__name__, stream.__name__)")
@@ -87,13 +87,13 @@ class TestThePlugin(Suite):
         away = self.tmp()
         run("git", "init", "-q", away)
         (away / "re").mkdir()
-        before = sorted(away.rglob("*.*")) + sorted(camp.kit.glob("*.json"))
+        before = sorted(away.rglob("*.*")) + sorted(camp.tools.glob("*.json"))
         for name, *args in self.ASKS:
-            got = python(camp.kit / name, *args, cwd=away)
+            got = python(camp.tools / name, *args, cwd=away)
             self.check(f"with no campaign, {' '.join([name, *args])} refuses",
                        "no campaign found from", got.stdout + got.stderr,
                        0 if got.returncode else 1)
-        after = sorted(away.rglob("*.*")) + sorted(camp.kit.glob("*.json"))
+        after = sorted(away.rglob("*.*")) + sorted(camp.tools.glob("*.json"))
         self.check("...and nothing is written", "NOTHING-WRITTEN",
                    "NOTHING-WRITTEN" if before == after else f"{after}")
         # Only what needs a campaign refuses.
@@ -102,7 +102,7 @@ class TestThePlugin(Suite):
                 ("commentlint.py", "usage:", "--help"),
                 ("xrefs.py", "reference(s) to $01000", "$1000", "--images",
                  f"{away / 'a.bin'}@0x1000")):
-            got = python(camp.kit / name, *args, cwd=away)
+            got = python(camp.tools / name, *args, cwd=away)
             self.check(f"...while {name} {args[0]} still answers", want,
                        got.stdout + got.stderr, got.returncode)
 
@@ -119,9 +119,9 @@ class TestThePlugin(Suite):
         camp = self.built()
         self.pin(camp.root, "v0.0.1")
         both = f"this is lpeek v{self.version()}, and "
-        for tool in sorted(camp.kit.glob("*.py")):
+        for tool in sorted(camp.tools.glob("*.py")):
             got = python("-c", f"import sys; sys.path.insert(0, "
-                               f"{str(camp.kit)!r}); import {tool.stem}",
+                               f"{str(camp.tools)!r}); import {tool.stem}",
                          cwd=camp.root)
             out = got.stdout + got.stderr
             self.check(f"{tool.stem} refuses a version that is not pinned",
@@ -152,7 +152,7 @@ class TestThePlugin(Suite):
 
     def test_a_command_reports_what_the_path_does(self):
         camp = self.built()
-        by_path = python(camp.kit / "invented.py", "--count", cwd=camp.root)
+        by_path = python(camp.tools / "invented.py", "--count", cwd=camp.root)
         env = dict(os.environ,
                    PATH=f"{camp.kit / 'bin'}{os.pathsep}{os.environ['PATH']}")
         link = self.tmp() / "linked"
@@ -185,7 +185,7 @@ class TestFromAFolderBelow(Suite):
         camp.write("src/game/newrule.py", "n = 1  # $9999, from the listing\n")
         camp.append("src/game/seed.py", "s = 2  # $7777, from the listing\n")
         camp.git("add", "src/game/seed.py")
-        got = python(camp.kit / "citecheck.py", cwd=cwd)
+        got = python(camp.tools / "citecheck.py", cwd=cwd)
         out = got.stdout + got.stderr
         # Only the untracked case exercises the root read: `git diff` is
         # cwd-indifferent.
@@ -336,7 +336,7 @@ class TestTheEnvironmentOfGit(Suite):
         hook = camp.root / ".git/hooks/pre-commit"
         hook.parent.mkdir(exist_ok=True)
         hook.write_text(f"#!/bin/sh\n{sys.executable} "
-                        f"{camp.kit / 'citecheck.py'}\n")
+                        f"{camp.tools / 'citecheck.py'}\n")
         hook.chmod(0o755)
         for how, args in (("whole", ["-a"]), ("of a named file",
                                               ["src/a.py"])):

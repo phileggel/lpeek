@@ -4,7 +4,8 @@ paths: "**/*.py"
 
 # Writing an instrument, a gate or a test
 
-**It runs from the installed plugin's folder**, which stands in no campaign:
+**An instrument is a file of `instruments/`, and runs from the installed plugin**, which
+stands in no campaign:
 
 - The campaign is the one that holds the working directory, at its root or in a folder
   below it, up to a repository nested there. A path in the config is relative to

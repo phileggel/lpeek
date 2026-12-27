@@ -9,7 +9,7 @@ import os
 import shutil
 import unittest
 
-from support import GATES, KIT, Suite, python, run
+from support import GATES, TOOLS, Suite, python, run
 
 CHANGELOG = """# Changelog
 
@@ -46,7 +46,7 @@ class Released(Suite):
         r = self.tmp()
         (r / "gates").mkdir(parents=True)
         shutil.copy(str(GATES / "release.py"), str(r / "gates"))
-        shutil.copy(str(KIT / "state.py"), str(r))
+        shutil.copy(str(TOOLS / "state.py"), str(r))
         (r / "CHANGELOG.md").write_text(CHANGELOG)
         (r / ".claude-plugin").mkdir()
         (r / ".claude-plugin" / "plugin.json").write_text(

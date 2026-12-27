@@ -7,7 +7,7 @@ complete.
 
 import unittest
 
-from support import KIT, Suite, python
+from support import TOOLS, Suite, python
 
 BASE = 0x10000
 # Each form that gives an address, and the address it gives.
@@ -69,7 +69,7 @@ class Symbols(Suite):
             args += ["--symbols", d / "names"]
         # An image list of its own: the manifest is a campaign's.
         args += ["--images", f"{d / 'code.bin'}@{BASE:#x}"]
-        got = python(KIT / "m68dis.py", *args)
+        got = python(TOOLS / "m68dis.py", *args)
         return got.returncode, got.stdout, got.stderr
 
 
@@ -127,7 +127,7 @@ class TestSymbolsRead(Symbols):
         d = self.tmp()
         (d / "code.bin").write_bytes(CODE)
         (d / "names").write_text("10008 T wait_here\n")
-        got = python(KIT / "m68dis.py", "--at", "$10000", "--symbols",
+        got = python(TOOLS / "m68dis.py", "--at", "$10000", "--symbols",
                      d / "names", "--images", f"{d / 'code.bin'}@$10000")
         self.check("m68dis --at takes --symbols", "$10008.l ; wait_here",
                    got.stdout + got.stderr, got.returncode)

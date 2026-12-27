@@ -10,9 +10,9 @@ import sys
 import unittest
 import zlib
 
-from support import KIT, Suite, python
+from support import TOOLS, Suite, python
 
-sys.path.insert(0, str(KIT))
+sys.path.insert(0, str(TOOLS))
 import framediff  # noqa: E402
 import screen  # noqa: E402
 
@@ -120,7 +120,7 @@ class TestFramediffPng(Suite):
         out = self.d / "out.png"
         if out.exists():
             out.unlink()
-        got = python(KIT / "framediff.py", self.d / a, self.d / b, out, *masks)
+        got = python(TOOLS / "framediff.py", self.d / a, self.d / b, out, *masks)
         return got, out.read_bytes() if out.exists() else None
 
     def test_a_png_says_what_its_idx_says(self):

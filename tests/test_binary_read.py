@@ -6,7 +6,7 @@ to see is written where the assertion is.
 
 import unittest
 
-from support import KIT, Suite, python
+from support import TOOLS, Suite, python
 
 #   $31C00  jmp    $31C10        4E F9 0003 1C10
 #   $31C06  move.w #5,$12000     33 FC 0005 0001 2000
@@ -33,7 +33,7 @@ class TestM68dis(Suite):
         self.spec = f"{self.bin}@0x31C00"
 
     def dis(self, *args):
-        got = python(KIT / "m68dis.py", *args)
+        got = python(TOOLS / "m68dis.py", *args)
         return got, got.stdout + got.stderr
 
     def test_decodes(self):
@@ -63,7 +63,7 @@ class TestM68dis(Suite):
                        f"00031c00 {word} 00031c02",
                        " ".join(out[out.find("00031c00"):].split()),
                        got.returncode)
-            got = python("-c", ask, KIT, blob.hex())
+            got = python("-c", ask, TOOLS, blob.hex())
             self.check(f"...and the other two readers agree on {name}",
                        f"[0, 2] {word}", got.stdout + got.stderr,
                        got.returncode)
@@ -91,7 +91,7 @@ class TestM68dis(Suite):
                "                        or len(got) != 3:\n"
                "                    wrong.append(got)\n"
                "print('wrong:', len(wrong), 'of 272', wrong[:1])")
-        got = python("-c", ask, KIT)
+        got = python("-c", ask, TOOLS)
         self.check("the decoder gives sbcd -(Ay),-(Ax), roxr.b Dn,Dm and "
                    "btst Dn,#imm as a 68000 has them, whatever follows",
                    "wrong: 0 of 272", got.stdout + got.stderr,
@@ -104,7 +104,7 @@ class TestM68dis(Suite):
                "got = {w for w in range(0x10000)\n"
                "       if misread(w.to_bytes(2, 'big') + bytes(8), 0)}\n"
                "print('caught:', len(got), 'others:', len(got ^ want))")
-        got = python("-c", ask, KIT)
+        got = python("-c", ask, TOOLS)
         self.check("...and gives no other first word a reading of its own",
                    "caught: 136 others: 0", got.stdout + got.stderr,
                    got.returncode)
@@ -127,7 +127,7 @@ class TestM68dis(Suite):
                "for code in ('4E71033C', '4E71E2304E71033C00054E75'):\n"
                "    print([(i.address, i.size) for i in decode(\n"
                "        _CS, bytes.fromhex(code), 0x100)])")
-        got = python("-c", ask, KIT)
+        got = python("-c", ask, TOOLS)
         self.check("the decoder gives an instruction that the bytes end "
                    "inside the bytes that are left, and no more",
                    "[(256, 2), (258, 2)]\n", got.stdout + got.stderr,
@@ -219,7 +219,7 @@ class TestOstraps(Suite):
         self.traps.write_bytes(TRAPS)
 
     def test_names_calls_and_refuses_to_cross_a_boundary(self):
-        got = python(KIT / "ostraps.py", "--images",
+        got = python(TOOLS / "ostraps.py", "--images",
                      f"{self.traps}@0x30000")
         out = got.stdout + got.stderr
         self.check("ostraps names a direct XBIOS call", "XBIOS  Floprd",
@@ -243,11 +243,11 @@ class TestOstraps(Suite):
             blob = self.tmp() / "data.bin"
             code = bytes.fromhex("3F3C0008" + word + "4E714E4E4E71")
             blob.write_bytes(code)
-            got = python(KIT / "ostraps.py", "--images", f"{blob}@0x30000")
+            got = python(TOOLS / "ostraps.py", "--images", f"{blob}@0x30000")
             self.check(f"ostraps judges a push behind {name}",
                        "Floprd" if named else "THUNKED",
                        got.stdout + got.stderr, got.returncode)
-            got = python(KIT / "m68dis.py", blob, 0, len(code), "0x30000")
+            got = python(TOOLS / "m68dis.py", blob, 0, len(code), "0x30000")
             self.check(f"...and m68dis agrees behind {name}",
                        "; Floprd" if named else "; XBIOS",
                        got.stdout + got.stderr, got.returncode)
@@ -260,7 +260,7 @@ class TestOstraps(Suite):
         omission."""
         got = python("-c", f"""
 import sys
-sys.path.insert(0, {str(KIT)!r})
+sys.path.insert(0, {str(TOOLS)!r})
 import ostraps
 ST = [0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A,
       0x0B, 0x0E, 0x10, 0x11, 0x12, 0x13, 0x14, 0x19, 0x1A, 0x20, 0x2A,
@@ -292,7 +292,7 @@ print("later=%s" % ([ostraps.named("GEMDOS", n) for n in (0x15, 0x44, 0x60)]
         """`--callers` is the half that emits citations. The entry IS found
         — the instruction after the rts — and nothing reaches it, so it
         must report an absence rather than invent a caller."""
-        got = python(KIT / "ostraps.py", "--images",
+        got = python(TOOLS / "ostraps.py", "--images",
                      f"{self.traps}@0x30000", "--callers")
         out = got.stdout + got.stderr
         self.check("ostraps finds the stub entry after a boundary",
@@ -306,7 +306,7 @@ print("later=%s" % ([ostraps.named("GEMDOS", n) for n in (0x15, 0x44, 0x60)]
         trap minus the lookback, never a routine start."""
         nopad = self.dir / "nopad.bin"
         nopad.write_bytes(bytes.fromhex("4E71") * 40 + bytes.fromhex("4E41"))
-        got = python(KIT / "ostraps.py", "--images", f"{nopad}@0x40000",
+        got = python(TOOLS / "ostraps.py", "--images", f"{nopad}@0x40000",
                      "--callers")
         self.check("ostraps admits when a stub entry is unknown",
                    "not identified", got.stdout + got.stderr, got.returncode)

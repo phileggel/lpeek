@@ -8,7 +8,7 @@ it, and whether it says so *well* is a reviewer's judgement — the same
 split `checkgeneric` keeps with `generic-reviewer`, and a gate that
 graded prose would be the second half done badly.
 
-Five failures. Three are the ways the list stops being a list:
+Six failures. Three are the ways the list stops being a list:
 
 - an instrument with no entry, which is how a new file's commit prefix
   becomes a guess;
@@ -22,6 +22,9 @@ session calls one by its name in `bin/`:
 
 - a runnable instrument with no command there that can be run;
 - a command there that is no runnable instrument.
+
+And one is the way an instrument stops being found: a `.py` at the root,
+where no command and no campaign looks for it.
 
 The root is this file's grandparent, not its own directory. Rooted at
 `gates/` the scan finds three files, calls the list complete, and reports
@@ -45,12 +48,12 @@ COMMAND = re.compile(r"^ {4,}(\S.*)$")
 def instruments():
     """The `.py` files a campaign runs or imports, and which are runnable.
 
-    The top level only. `gates/` and `tests/` are this repository's own
+    `instruments/` only. `gates/` and `tests/` are this repository's own
     and no campaign sees them, so an inventory of them would describe
     tools nobody can call.
     """
     found = {}
-    for path in sorted(ROOT.glob("*.py")):
+    for path in sorted(ROOT.glob("instruments/*.py")):
         found[path.name] = "__main__" in path.read_text(errors="replace")
     return found
 
@@ -138,9 +141,12 @@ def main():
               % (name, name))
     for name in sorted(commands - wanted):
         print("  NO TOOL   bin/%s runs no instrument" % name)
+    stray = sorted(p.name for p in ROOT.glob("*.py"))
+    for name in stray:
+        print("  AT ROOT   %s is not in instruments/" % name)
 
     bad = (len(missing) + len(unknown) + len(silent)
-           + len(wanted ^ commands))
+           + len(wanted ^ commands) + len(stray))
     runnable = sum(1 for r in have.values() if r)
     print("%s: %d instrument(s), %d runnable, %d entr(ies)"
           % ("FAILED" if bad else "complete", len(have), runnable,

@@ -45,7 +45,7 @@ class TestTheEntryPoint(Suite):
                    got.stdout if "src/a.py" in got.stdout else "NO-LINE")
         got = run(camp.state / "lpeek", cwd=self.tmp(), env=env)
         self.check("re/lpeek alone prints the folder, from anywhere",
-                   f"{camp.kit}\n", got.stdout, got.returncode)
+                   f"{camp.tools}\n", got.stdout, got.returncode)
 
     def test_it_fails_where_the_pinned_version_is_not_installed(self):
         camp, env = self.built("v0.0.1", self.version())
@@ -57,7 +57,7 @@ class TestTheEntryPoint(Suite):
 
     def test_a_folder_given_is_held_to_the_pin(self):
         camp, env = self.built("v0.0.1", self.version())
-        env["LPEEK"] = str(camp.kit)
+        env["LPEEK"] = str(camp.tools)
         got = run(camp.state / "lpeek", cwd=camp.root, env=env)
         self.check("re/lpeek alone refuses a folder of another version",
                    "pins v0.0.1.", got.stderr,
@@ -86,16 +86,45 @@ class TestTheEntryPoint(Suite):
         env["LPEEK"] = "/nowhere"
         got = run(camp.state / "lpeek", cwd=camp.root, env=env)
         self.check("re/lpeek names an LPEEK that holds no instrument",
-                   "/nowhere holds no lpeek", got.stderr,
+                   "/nowhere holds no instrument", got.stderr,
                    0 if got.returncode and not got.stdout else 1)
+
+    def test_the_root_of_lpeek_is_not_the_folder_of_its_instruments(self):
+        now = self.version()
+        camp, env = self.built(f"v{now}", now)
+        env["LPEEK"] = str(camp.kit)
+        got = run(camp.state / "lpeek", "invented", "--count", cwd=camp.root,
+                  env=env)
+        self.check("re/lpeek refuses an LPEEK that is the root of a clone",
+                   f"{camp.kit} holds no instrument", got.stderr,
+                   0 if got.returncode and not got.stdout else 1)
+
+    def test_a_plugin_with_its_instruments_at_its_root_is_refused(self):
+        now = self.version()
+        camp, env = self.built(f"v{now}", now)
+        for f in camp.tools.iterdir():
+            f.rename(camp.kit / f.name)
+        camp.tools.rmdir()
+        got = run(camp.state / "lpeek", "invented", "--count", cwd=camp.root,
+                  env=env)
+        self.check("re/lpeek refuses a plugin laid out before instruments/",
+                   f"{camp.tools} holds no instrument", got.stderr,
+                   0 if got.returncode and not got.stdout else 1)
+        env["LPEEK"] = str(camp.kit)
+        for args in ((), ("invented", "--count")):
+            got = run(camp.state / "lpeek", *args, cwd=camp.root, env=env)
+            self.check(f"...and its root given as LPEEK, with {len(args)} "
+                       "argument(s)", f"{camp.kit} holds no instrument",
+                       got.stderr,
+                       0 if got.returncode and not got.stdout else 1)
 
     def test_a_folder_given_is_taken_with_no_claude(self):
         now = self.version()
         camp, env = self.built(f"v{now}", now)
-        env.update(LPEEK=str(camp.kit), PATH=os.environ["PATH"])
+        env.update(LPEEK=str(camp.tools), PATH=os.environ["PATH"])
         got = run(camp.state / "lpeek", cwd=camp.root, env=env)
         self.check("re/lpeek takes the folder that LPEEK gives",
-                   str(camp.kit), got.stdout, got.returncode)
+                   f"{camp.tools}\n", got.stdout, got.returncode)
 
 
 class TestCapstone(Suite):
@@ -114,7 +143,7 @@ class TestCapstone(Suite):
         for version in versions:
             (own / f"capstone-{version}.dist-info").mkdir()
         for tool in ("m68dis.py", "ostraps.py"):
-            got = run(sys.executable, camp.kit / tool, "--help",
+            got = run(sys.executable, camp.tools / tool, "--help",
                       cwd=camp.root, env=dict(os.environ, HOME=str(home)))
             yield tool, own, got.stdout + got.stderr, got.returncode
 
