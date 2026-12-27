@@ -68,6 +68,75 @@ class TestM68dis(Suite):
                        f"[0, 2] {word}", got.stdout + got.stderr,
                        got.returncode)
 
+    def test_what_capstone_reads_as_something_else(self):
+        """Each form with two words after it, so that a reading taken from
+        what follows shows."""
+        ask = ("import sys; sys.path.insert(0, sys.argv[1])\n"
+               "from m68dis import _CS\nfrom ostraps import decode\n"
+               "forms = ((0x8108, 8, 2, 'sbcd.b', '-(a{y}), -(a{x})'),\n"
+               "         (0xE030, 8, 2, 'roxr.b', 'd{x}, d{y}'),\n"
+               "         (0x013C, 1, 4, 'btst.b', 'd{x}, #$5'))\n"
+               "wrong = []\n"
+               "for first, low, size, name, ops in forms:\n"
+               "    for x in range(8):\n"
+               "        for y in range(low):\n"
+               "            for after in ('7000', '00000005'):\n"
+               "                code = ((first | x << 9 | y).to_bytes(2, 'big')\n"
+               "                        + bytes.fromhex('0005' * (size == 4)\n"
+               "                                        + after + '4E75'))\n"
+               "                got = [(i.size, i.mnemonic, i.op_str)\n"
+               "                       for i in decode(_CS, code, 0)]\n"
+               "                want = (size, name, ops.format(x=x, y=y))\n"
+               "                if got[0] != want or got[-1][1] != 'rts' \\\n"
+               "                        or len(got) != 3:\n"
+               "                    wrong.append(got)\n"
+               "print('wrong:', len(wrong), 'of 272', wrong[:1])")
+        got = python("-c", ask, KIT)
+        self.check("the decoder gives sbcd -(Ay),-(Ax), roxr.b Dn,Dm and "
+                   "btst Dn,#imm as a 68000 has them, whatever follows",
+                   "wrong: 0 of 272", got.stdout + got.stderr,
+                   got.returncode)
+        ask = ("import sys; sys.path.insert(0, sys.argv[1])\n"
+               "from ostraps import misread\n"
+               "want = {f | x << 9 | y for f, low in ((0x8108, 8),\n"
+               "        (0xE030, 8), (0x013C, 1))\n"
+               "        for x in range(8) for y in range(low)}\n"
+               "got = {w for w in range(0x10000)\n"
+               "       if misread(w.to_bytes(2, 'big') + bytes(8), 0)}\n"
+               "print('caught:', len(got), 'others:', len(got ^ want))")
+        got = python("-c", ask, KIT)
+        self.check("...and gives no other first word a reading of its own",
+                   "caught: 136 others: 0", got.stdout + got.stderr,
+                   got.returncode)
+        self.bin.write_bytes(bytes.fromhex(
+            "870A7000" "C30A" "8300" "E230" "E290" "033CFF1F" "03380040"
+            "4E75" "033C"))
+        got, out = self.dis(self.bin, 0, 24, "0x31C00")
+        self.check("m68dis lists each so, at its address, and leaves the "
+                   "forms beside them as they are",
+                   "00031c00 sbcd.b -(a2), -(a3) / 00031c02 moveq #$0, d0 / "
+                   "00031c04 abcd.b -(a2), -(a1) / 00031c06 sbcd.b d0, d1 / "
+                   "00031c08 roxr.b d1, d0 / 00031c0a roxr.l #$1, d0 / "
+                   "00031c0c btst.b d1, #$1f / 00031c10 btst.l d1, $40.w / "
+                   "00031c14 rts / 00031c16 btst.b d1, #$0",
+                   " / ".join(" ".join(line.split())
+                              for line in out.split("\n")
+                              if line.startswith("00031c")), got.returncode)
+        ask = ("import sys; sys.path.insert(0, sys.argv[1])\n"
+               "from m68dis import _CS\nfrom ostraps import decode\n"
+               "for code in ('4E71033C', '4E71E2304E71033C00054E75'):\n"
+               "    print([(i.address, i.size) for i in decode(\n"
+               "        _CS, bytes.fromhex(code), 0x100)])")
+        got = python("-c", ask, KIT)
+        self.check("the decoder gives an instruction that the bytes end "
+                   "inside the bytes that are left, and no more",
+                   "[(256, 2), (258, 2)]\n", got.stdout + got.stderr,
+                   got.returncode)
+        self.check("...and each instruction that it reads its own way the "
+                   "address it stands at",
+                   "[(256, 2), (258, 2), (260, 2), (262, 4), (266, 2)]",
+                   got.stdout + got.stderr, got.returncode)
+
     def test_a_68000_index_is_still_read(self):
         """A brief extension word keeps its size, whatever comes before."""
         self.bin.write_bytes(bytes.fromhex(

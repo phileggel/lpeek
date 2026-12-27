@@ -17,6 +17,19 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+- **Three instructions are read as a 68000 has them.** `sbcd -(Ay),-(Ax)` has two
+  bytes: it was given four, the word after it as a third operand, or taken in silence
+  where that word is zero. `btst Dn,#imm` has four: it was given six. `roxr.b Dn,Dm` was
+  written `roxr.l #n,Dm`, which is another word.
+  After the first two, the next instruction was lost. Where that one is longer than a
+  word, what followed was read a word late: a walk stopped there at a word that is no
+  instruction, or read a return as an operand and ran on past it.
+  Act, if a program of yours may hold one. Run `callpath`, `callargs` and `uncited`
+  again and compare with what you recorded: a routine, a call or a caller can appear,
+  and one that no path reaches can go. In a listing or a note made with the decoder,
+  run `m68dis --at` again at each `sbcd` on two `-(aN)`, each `btst` of a register on
+  an immediate and each `roxr.l` with a count. Where the line now reads otherwise, read
+  again what follows it, up to the next return of your listing.
 - **`asmdecode` writes a region of `dc.b` as source that assembles to the same bytes.**
   Act, if your campaign has a tool of its own that does it. Say in `asmdecode` of
   `re/project.json` what yours wrote your way: `label`, if a label carries its address,

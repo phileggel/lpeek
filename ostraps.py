@@ -178,6 +178,26 @@ def index_words(code, at):
     return found
 
 
+def misread(code, at):
+    """`(size, mnemonic, operands)` of the instruction at `at` where
+    capstone gives another, or None.
+
+    `sbcd -(Ay),-(Ax)` and `btst Dn,#imm` are given the word after them, the
+    first as an operand it does not have and the second in its immediate.
+    `roxr.b Dn,Dm` is written as `roxr.l #n,Dm`, which is another word.
+    """
+    op = int.from_bytes(code[at:at + 2], "big")
+    x, y = op >> 9 & 7, op & 7
+    if op & 0xF1F8 == 0x8108:
+        return 2, "sbcd.b", f"-(a{y}), -(a{x})"
+    if op & 0xF1F8 == 0xE030:
+        return 2, "roxr.b", f"d{x}, d{y}"
+    if op & 0xF1FF == 0x013C:
+        bit = int.from_bytes(code[at + 2:at + 4], "big") & 0xFF
+        return min(4, len(code) - at), "btst.b", f"d{x}, #${bit:x}"
+    return None
+
+
 def decode(cs, code, addr):
     """Every instruction in `code`, as a 68000 has them.
 
@@ -187,6 +207,10 @@ def decode(cs, code, addr):
     own, so everything after it starts on the wrong word. Here the first
     word comes out as `dc.w`, as capstone writes any other word it cannot
     decode, and the decode resumes at the next one.
+
+    Three instructions of the 68000 it reads as something else, and
+    `misread` says which. Here each comes out as the 68000 has it, and the
+    decode resumes after it.
     """
     def word(at):
         return Word(addr + at, 2, "dc.w", f"${code[at:at + 2].hex()}")
@@ -201,6 +225,11 @@ def decode(cs, code, addr):
             pos += 2
         for i in chunk:
             at = i.address - addr
+            right = misread(code, at)
+            if right:
+                yield Word(i.address, *right)
+                pos = at + right[0]
+                break
             if i.mnemonic.split(".")[0] in ("bftst", "cas2") or any(
                     int.from_bytes(code[w:w + 2], "big") & 0x0700
                     for w in index_words(code, at) if w + 2 <= len(code)):
