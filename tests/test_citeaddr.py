@@ -19,7 +19,7 @@ import shutil
 import sys
 import unittest
 
-from support import KIT, Suite, run
+from support import KIT, TOOLS, Suite, run
 
 # 4E71 nop; 33FC 0777 FFFF 8240 move.w #$777,$ffff8240.l (8 bytes);
 # 4E75 rts; DE AD BE EF data; 4E71 nop; 4E75 rts.
@@ -527,7 +527,7 @@ class TestSpans(Cited):
         """A mark the pattern missed would not merely go unread: the data
         line would drop its span instead of truncating it, and the lost
         coverage prints as a smaller clean tree."""
-        sys.path.insert(0, str(KIT))
+        sys.path.insert(0, str(TOOLS))
         import citeaddr
         p = self.tmp() / "lower.s"
         p.write_text("Lo:\t; $40000\n\tnop\n\tdc.b\t$ff\t; $4000a\n"

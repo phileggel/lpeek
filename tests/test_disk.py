@@ -10,7 +10,7 @@ unrecoverable, which reads as "this disk has no filesystem".
 import struct
 import unittest
 
-from support import KIT, Suite, python, run
+from support import TOOLS, Suite, python, run
 
 SEC = 512
 
@@ -88,7 +88,7 @@ class TestStx2Img(Suite):
         return out
 
     def convert(self, out, name):
-        got = python(KIT / "stx2img.py", out / f"{name}.stx",
+        got = python(TOOLS / "stx2img.py", out / f"{name}.stx",
                      "-o", out / f"{name}.img")
         return got, got.stdout + got.stderr
 
@@ -137,7 +137,7 @@ class TestStx2Img(Suite):
 
     def test_it_refuses_a_second_positional(self):
         out = self.disks()
-        got = python(KIT / "stx2img.py", out / "nobpb.stx",
+        got = python(TOOLS / "stx2img.py", out / "nobpb.stx",
                      out / "extra.stx")
         self.check("stx2img refuses a second positional", "refused",
                    self.refused(got))
@@ -149,7 +149,7 @@ class TestFlatImports(Suite):
         got = run("python3", "-c",
                   "import invented, citecheck\n"
                   "assert invented.markers is citecheck.markers\n"
-                  "print('flat sibling import ok')", cwd=KIT)
+                  "print('flat sibling import ok')", cwd=TOOLS)
         self.check("the tools import each other flat",
                    "flat sibling import ok", got.stdout + got.stderr,
                    got.returncode)

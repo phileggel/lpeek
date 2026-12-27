@@ -28,6 +28,8 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 GATES = KIT / "gates"
+# Where the instruments are, in this repository and in an installed plugin.
+TOOLS = KIT / "instruments"
 
 # Titles as the user's list gives them, and what each search for one has
 # to find.
@@ -70,6 +72,7 @@ class Campaign:
 
     def __init__(self, root, kit, state):
         self.root, self.kit, self.state = root, kit, state
+        self.tools = kit / TOOLS.name
 
     def write(self, rel, text):
         p = self.root / rel
@@ -94,7 +97,7 @@ class Campaign:
 
     def tool(self, name, *args, env=None):
         """A tool as a campaign runs it, from the campaign root."""
-        done = run(sys.executable, self.kit / name, *args, cwd=self.root,
+        done = run(sys.executable, self.tools / name, *args, cwd=self.root,
                    env=env)
         return done, done.stdout + done.stderr
 
@@ -147,9 +150,7 @@ class Suite(unittest.TestCase):
         root = at or self.tmp()
         kit = self.tmp() / "lpeek/0.0.0"
         kit.mkdir(parents=True)
-        for f in KIT.glob("*.py"):
-            shutil.copy(str(f), str(kit))
-        for folder in ("gates", ".claude-plugin", "bin"):
+        for folder in (TOOLS.name, "gates", ".claude-plugin", "bin"):
             shutil.copytree(str(KIT / folder), str(kit / folder))
         root.mkdir(exist_ok=True)
         self.pin(root, "v" + self.version())

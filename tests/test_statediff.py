@@ -5,9 +5,9 @@ import io
 import sys
 import unittest
 
-from support import KIT, Suite
+from support import TOOLS, Suite
 
-sys.path.insert(0, str(KIT))
+sys.path.insert(0, str(TOOLS))
 import statediff  # noqa: E402
 
 

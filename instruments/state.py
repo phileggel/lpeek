@@ -41,8 +41,8 @@ def pylib():
     # `expanduser` leaves the `~` where there is no home folder to give.
     own = Path(os.path.expanduser("~/.local/share/lpeek/pylib"))
     if not (own / "capstone").is_dir():
-        return str(_HERE / "pylib")
-    mine, theirs = _capstone(_HERE / "pylib"), _capstone(own)
+        return str(_HERE.parent / "pylib")
+    mine, theirs = _capstone(_HERE.parent / "pylib"), _capstone(own)
     if theirs != mine:
         raise SystemExit(
             f"Capstone in {own} is recorded as "
@@ -105,7 +105,7 @@ def _pinned(campaign):
     than the campaign's commit names is a wrong answer that reads like a
     clean one.
     """
-    manifest = _HERE / ".claude-plugin" / "plugin.json"
+    manifest = _HERE.parent / ".claude-plugin" / "plugin.json"
     mine = "v" + json.loads(manifest.read_text())["version"]
     where = campaign / ".claude" / "settings.json"
     try:

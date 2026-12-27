@@ -149,7 +149,7 @@ STATE_OK = re.compile(r"state\.(path|require|DIR)\b")
 # Keyed on the path from the repository root, not the bare filename: a
 # name-keyed exemption would excuse any file that happened to be called
 # this, anywhere in the tree.
-ALLOWED = {("STATE", "state.py"),
+ALLOWED = {("STATE", "instruments/state.py"),
            ("STATE", "gates/checkgeneric.py"),
            ("LAYOUT", "gates/checkgeneric.py")}
 # Advisory: reported for a reader, never a failure on its own. A usage line

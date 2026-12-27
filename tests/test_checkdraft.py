@@ -34,7 +34,7 @@ class TestTheDraft(Suite):
         draft.write_text(text)
         env = dict(os.environ, LPEEK_GAMES=games,
                    XDG_CONFIG_HOME=str(self.tmp()), **more)
-        got = python(camp.kit / "checkdraft.py", draft, cwd=camp.root, env=env)
+        got = python(camp.tools / "checkdraft.py", draft, cwd=camp.root, env=env)
         return got, got.stdout + got.stderr
 
     def refused(self, name, text, want, **how):
@@ -94,7 +94,7 @@ class TestTheDraft(Suite):
         camp = self.campaign(project=PROJECT, images=IMAGES)
         draft = self.tmp() / "draft.md"
         draft.write_text(CLEAN)
-        got = python(camp.kit / "checkdraft.py", draft, cwd=self.tmp(),
+        got = python(camp.tools / "checkdraft.py", draft, cwd=self.tmp(),
                      env=dict(os.environ, LPEEK_GAMES="Zog"))
         self.check("checkdraft refuses outside of a campaign",
                    "no campaign found from", got.stdout + got.stderr,

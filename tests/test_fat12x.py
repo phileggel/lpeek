@@ -10,7 +10,7 @@ import os
 import struct
 import unittest
 
-from support import KIT, Suite, python
+from support import TOOLS, Suite, python
 
 BPS, SPC, RESERVED, NFATS, ROOTENT, SPF = 512, 1, 1, 1, 16, 1
 
@@ -58,7 +58,7 @@ class Fat12(Suite):
         return d
 
     def extract(self, d, *args):
-        got = python(KIT / "fat12x.py", *args, cwd=d)
+        got = python(TOOLS / "fat12x.py", *args, cwd=d)
         return got, got.stdout + got.stderr
 
 
@@ -143,7 +143,7 @@ class TestRefusals(Fat12):
         import subprocess
         try:
             got = subprocess.run(
-                ["python3", str(KIT / "fat12x.py"), "pipe.img", "pipeout"],
+                ["python3", str(TOOLS / "fat12x.py"), "pipe.img", "pipeout"],
                 cwd=str(d), capture_output=True, text=True, timeout=10)
             out = got.stdout + got.stderr
             if got.returncode == 0:

@@ -131,6 +131,8 @@
 ...and is not named again as data
 ...and it finds no title then, rather than every line
 ...and its bytes are counted once
+...and its root given as LPEEK, with 0 argument(s)
+...and its root given as LPEEK, with 2 argument(s)
 ...and its subject carries a scope the convention allows
 ...and leaves a complete reading uncaptioned
 ...and leaves out what the submodule ignores
@@ -711,6 +713,7 @@ checkinventory covers every instrument
 checkinventory does not credit a commented-out entry
 checkinventory does not credit an entry inside a fence
 checkinventory does not credit another tool's command
+checkinventory fails over a .py at the root, which no command would find
 checkinventory is complete
 checkinventory passes a tree with every entry
 checkinventory refuses over a tree with no instruments
@@ -1047,6 +1050,8 @@ re/lpeek refuses '', which is no command
 re/lpeek refuses 'nothing', which is no command
 re/lpeek refuses 'reach', which is no command
 re/lpeek refuses 'state', which is no command
+re/lpeek refuses a plugin laid out before instruments/
+re/lpeek refuses an LPEEK that is the root of a clone
 re/lpeek refuses to report on another project
 re/lpeek runs an instrument with its arguments
 re/lpeek takes the folder that LPEEK gives

@@ -12,7 +12,7 @@ import json
 import os
 import unittest
 
-from support import KIT, Suite, python, run
+from support import TOOLS, Suite, python, run
 
 PROJECT = """{
   "rule_paths": ["src/game/"],
@@ -148,7 +148,7 @@ class TestRulePathMatching(Checked):
         directory entry a .orig really is a rule path and stays included —
         asserted so nobody "fixes" that half."""
         import sys
-        sys.path.insert(0, str(KIT))
+        sys.path.insert(0, str(TOOLS))
         import citecheck
         # The cache behind rule_paths(), because the config is read on use
         # and this probe is about the matcher.
@@ -248,7 +248,7 @@ class TestNoPortYet(Checked):
             {"rule_paths": ["camp/src/"], "no_port_yet": True}))
         (camp.root / "src").mkdir()
         for tool in ("citecheck.py", "invented.py"):
-            got = python(camp.kit / tool, cwd=camp.root)
+            got = python(camp.tools / tool, cwd=camp.root)
             self.check(f"{tool} sees a port below the top of git",
                        f"camp/src/ exists under {over}",
                        got.stdout + got.stderr, 0 if got.returncode else 1)
@@ -797,13 +797,13 @@ class TestEscapeParity(Checked):
 
     def test_the_marker_is_spelled_the_same_in_both(self):
         import ast
-        source = (KIT / "citeaddr.py").read_text()
+        source = (TOOLS / "citeaddr.py").read_text()
         escapes = None
         for node in ast.walk(ast.parse(source)):
             if (isinstance(node, ast.Assign)
                     and getattr(node.targets[0], "id", None) == "ESCAPES"):
                 escapes = ast.literal_eval(node.value)
-        check = (KIT / "citecheck.py").read_text()
+        check = (TOOLS / "citecheck.py").read_text()
         token = None
         for node in ast.walk(ast.parse(check)):
             if (isinstance(node, ast.Assign)

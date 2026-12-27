@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(1, str(Path(__file__).resolve().parent / "gates"))
+sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "gates"))
 import state  # noqa: E402
 from checkgeneric import GAMES, LISTED, plain, title  # noqa: E402
 from citecheck import MACHINE  # noqa: E402

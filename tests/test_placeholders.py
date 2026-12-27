@@ -12,7 +12,7 @@ failure and is invisible in a check that only asks for a percentage.
 
 import unittest
 
-from support import KIT, Suite, python
+from support import TOOLS, Suite, python
 
 # Line 4 is four placeholder bytes, line 5 two in the `+$` form, line 6 a
 # table somebody classified, and line 7 the alignment case — two spaces
@@ -56,7 +56,7 @@ class Placeholders(Suite):
         return d
 
     def measure(self, d, *args):
-        got = python(KIT / "placeholders.py", d / "m.s", *args)
+        got = python(TOOLS / "placeholders.py", d / "m.s", *args)
         return got, got.stdout + got.stderr
 
 
@@ -107,7 +107,7 @@ class TestTheStatedBoundary(Placeholders):
             d = self.tmp()
             (d / "m.s").write_text(seeded)
             (d / "orig.bin").write_bytes(b"12")
-            got = python(KIT / "placeholders.py", d / "m.s", d / "orig.bin")
+            got = python(TOOLS / "placeholders.py", d / "m.s", d / "orig.bin")
             out = got.stdout + got.stderr
             # Both arms of "missed", because a widening ends the silence
             # either way: the line starts being named, or it starts being
@@ -137,7 +137,7 @@ class TestTheEdges(Placeholders):
         d = self.tmp()
         (d / "m.s").write_text("")
         (d / "orig.bin").write_bytes(b"")
-        got = python(KIT / "placeholders.py", d / "m.s", d / "orig.bin")
+        got = python(TOOLS / "placeholders.py", d / "m.s", d / "orig.bin")
         self.check("placeholders survives an original of no bytes",
                    "0 of 0 bytes placeholder, 0 decoded (0.0%)",
                    got.stdout + got.stderr, got.returncode)
@@ -150,7 +150,7 @@ class TestTheEdges(Placeholders):
             d = self.tmp()
             (d / "m.s").write_text(seeded + SEEN)
             (d / "orig.bin").write_bytes(b"123456")
-            got = python(KIT / "placeholders.py", d / "m.s", d / "orig.bin")
+            got = python(TOOLS / "placeholders.py", d / "m.s", d / "orig.bin")
             # Line 1 is the one the rule cannot see; line 2 it counts. A
             # check asserting only that the note exists would pass on a
             # rule that flagged both.
@@ -166,7 +166,7 @@ class TestTheEdges(Placeholders):
         d = self.tmp()
         (d / "m.s").write_text(HEADER + "\tmove.w\t#1,d0\t\t; $001000\n")
         (d / "orig.bin").write_bytes(b"123456")
-        got = python(KIT / "placeholders.py", d / "m.s", d / "orig.bin")
+        got = python(TOOLS / "placeholders.py", d / "m.s", d / "orig.bin")
         out = got.stdout + got.stderr
         self.check("placeholders reads a dc.b in prose as prose",
                    "PROSE-IS-NOT-A-DATA-LINE",
@@ -174,7 +174,7 @@ class TestTheEdges(Placeholders):
                    else "PROSE-IS-NOT-A-DATA-LINE", got.returncode)
 
     def test_it_refuses_without_a_module(self):
-        got = python(KIT / "placeholders.py")
+        got = python(TOOLS / "placeholders.py")
         self.check("placeholders refuses without a module", "refused",
                    self.refused(got))
 

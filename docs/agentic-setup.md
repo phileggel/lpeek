@@ -63,7 +63,8 @@ its one rule, the gates of its inventory.
   invalidate what a campaign concluded. Never: a question it was not asked.
 - `gates/checkgeneric.py` — sorts what may name a game, a host path or a state file.
   Never: judges what it sorted.
-- `gates/checkinventory.py` — every instrument has a `README.md` entry, and every
-  entry an instrument. Never: grades the wording.
+- `gates/checkinventory.py` — every instrument of `instruments/` has a `README.md`
+  entry, and every entry an instrument; none stands at the root. Never: grades the
+  wording.
 - `gates/checkparity.py` — runs the suite, and no check name disappears from it. Never:
   refuses one that was added.

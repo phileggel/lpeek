@@ -152,7 +152,7 @@ also finds the token inside a longer word, which neither tool counts.
 
 ## The instruments
 
-Twenty-three files, grouped by the commit scope each belongs to — so this list
+Twenty-three files of `instruments/`, grouped by the commit scope each belongs to — so this list
 is also the answer to "what do I prefix a commit touching it with". Eighteen
 are runnable and carry the command; the other five are libraries a
 campaign's own tools import.
@@ -160,7 +160,7 @@ campaign's own tools import.
 `gates/checkinventory.py` keeps the list complete: an instrument with no
 entry here, an entry naming no file, or a runnable instrument with no
 command is a failure. It keeps the plugin's commands too: `bin/` has one for each runnable
-instrument, and no other.
+instrument, and no other. A `.py` at the root, where no command looks, is a failure as well.
 
 ### `frame:` — judging a frame
 
@@ -422,9 +422,10 @@ runs it, or prints the folder of the instruments:
     LPEEK=$(re/lpeek) && export LPEEK
 
 It is a copy of `templates/lpeek`, finds the installed plugin at the version that the
-project pins, and fails where there is none. Where `LPEEK` is set, it takes that folder: a
-machine with no Claude Code, such as one that runs the checks of a pull request, clones
-the same tag outside the project and sets it.
+project pins, and fails where there is none. The folder is `instruments/` of that plugin.
+Where `LPEEK` is set, it takes that folder: a machine with no Claude Code, such as one
+that runs the checks of a pull request, clones the same tag outside the project and sets
+it to `instruments/` of the clone.
 
 **From the project's own Python**, that folder goes on `sys.path`, and any instrument is
 imported by its name, with `capstone` from `ostraps`:

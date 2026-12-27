@@ -22,6 +22,11 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   `.claude/agents/`, as `README.md` shows, with `lpeek:asm-review` in its `skills`, and
   call that one. Its body says what it reads and how it reports, which
   `agents/reviewer-asm.md` at v0.4.0 held, and what is your game's.
+- **The instruments are in `instruments/`, and the root of lpeek holds none.** Act: copy
+  `templates/lpeek` over your `re/lpeek`, whose old copy refuses this version. Where a
+  machine sets `LPEEK` to a clone, set it to `instruments/` of the clone. A path written
+  by hand, to an instrument or for `sys.path`, takes `instruments/` too: a caller that
+  reads only what the instrument prints gets nothing, and no error.
 
 ## v0.4.0 — 2026-12-27
 

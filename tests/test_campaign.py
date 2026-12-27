@@ -44,7 +44,7 @@ class TestState(Campaigned):
     def run_state(self, camp):
         from support import python
         done = python("-c",
-                      f"import sys; sys.path.insert(0, {str(camp.kit)!r})\n"
+                      f"import sys; sys.path.insert(0, {str(camp.tools)!r})\n"
                       "import state; print(state.DIR)", cwd=camp.root)
         return done, done.stdout + done.stderr
 

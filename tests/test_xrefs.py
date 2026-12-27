@@ -13,9 +13,9 @@ of them touched would have answered zero.
 import sys
 import unittest
 
-from support import KIT, Suite, python
+from support import KIT, TOOLS, Suite, python
 
-sys.path.insert(0, str(KIT))
+sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(KIT / "pylib"))
 import xrefs  # noqa: E402
 
@@ -44,7 +44,7 @@ class Xrefs(Suite):
         return p
 
     def ask(self, target, image, *args, cwd=None):
-        got = python(KIT / "xrefs.py", target, "--images", image, *args,
+        got = python(TOOLS / "xrefs.py", target, "--images", image, *args,
                      cwd=cwd)
         return got, got.stdout + got.stderr
 
@@ -104,7 +104,7 @@ class TestPcRelative(Xrefs):
         """The two tools have to agree: disagreeing silently is what let a
         wrong negative survive a method followed correctly."""
         img = self.image("pcrel.bin", PCREL.hex())
-        got = python(KIT / "m68dis.py", img, 0, 22, "0x28000")
+        got = python(TOOLS / "m68dis.py", img, 0, 22, "0x28000")
         out = got.stdout + got.stderr
         self.check("m68dis reads the same backward call", "$28000(pc)",
                    out, got.returncode)

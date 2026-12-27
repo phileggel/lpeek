@@ -28,6 +28,7 @@
       ".claude/",
       ".githooks/",
       "gates/",
+      "instruments/",
       "skills/",
       "templates/",
       "tests/",
