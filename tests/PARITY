@@ -996,29 +996,47 @@ release.py says that the draft failed
 release.py tags the commit of main and drafts the release
 release.py tags the last landing of a version
 requirements.txt declares the Capstone of pylib/ alone
+romcheck --show does not take a TOS for an EmuTOS
 romcheck --show prints the digest to record
+romcheck --show refuses a file too short for a header
 romcheck --show refuses an image that is not there
+romcheck --show takes an image that only names EmuTOS for one
+romcheck calls neither newer nor older a release written with fewer numbers
+romcheck does not call a hatari that cannot start one that is not installed
+romcheck does not take a build named after a release for that release
 romcheck names a $HATARI that does not start
+romcheck names a Hatari that answers in no text
 romcheck names a Hatari that gives no version
 romcheck names a ROM of another content
 romcheck names a ROM of another size
 romcheck names a ROM that is missing
+romcheck names a ROM whose name no file can have
 romcheck names a set ROM that is not listed
 romcheck names each ROM from its own header
-romcheck passes the build of Hatari that is recorded
+romcheck passes the build of Hatari that is recorded, and names the file that answered
+romcheck prints how it is called, and checks nothing, for a call it does not know
+romcheck reads a digest written in capitals
 romcheck reads the same record from a folder below the root
-romcheck refuses a campaign with no re/machine.json, with what to write
+romcheck refuses a campaign that records no machine, and names the key to write
+romcheck refuses a record that is no object
 romcheck refuses a record that lists no ROM
+romcheck refuses a record whose ROM is no object
+romcheck refuses a record whose build of Hatari is a number
+romcheck refuses a record whose build of Hatari is empty
+romcheck refuses a record with a digest that is no text
+romcheck refuses a record with a file that is no text
+romcheck refuses a record with a size that is a yes
+romcheck refuses a record with a size written as text
 romcheck refuses a record with no build of Hatari
-romcheck refuses a size written as text
 romcheck refuses a version that is not pinned
 romcheck refuses where there is no campaign
 romcheck says that a file is too short for a header
 romcheck says that no ROM is set for the captures
 romcheck says that the build was not checked where Hatari is not installed
 romcheck says which ROM the captures are made on
+romcheck takes hatari on the PATH where $HATARI is not set
 romcheck tells a newer build of Hatari
-romcheck tells an older build of Hatari
+romcheck tells an older build of Hatari, and names the file that answered
 ruff finds no errors
 rule_paths as a string refuses
 screen refuses a version that is not pinned

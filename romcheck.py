@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Whether the machine is the one that the campaign recorded.
 
-    romcheck                 the ROMs and the build of Hatari, against re/machine.json
+    romcheck                 the ROMs and the build of Hatari, against the record
     romcheck --show IMAGE    what an image says of itself, to write its entry
 
 A capture proves what was on the screen of one machine. A ROM swapped for
 another under the same file name changes what the original does, and no
-other check sees it: this one compares each ROM that `re/machine.json`
-lists with the file on disk, by its size and its SHA-256, and says from
-the file's own header which ROM is there when it is another.
+other check sees it: this one compares each ROM that `machine` lists, in
+`re/project.json`, with the file on disk, by its size and its SHA-256,
+and says from the file's own header which ROM is there when it is another.
 
 The build of Hatari is part of the machine. It is the file that `$HATARI`
 names, or `hatari` on the `PATH`, as for hatarigato. A build other than
@@ -24,7 +24,6 @@ It starts no emulator.
 """
 
 import hashlib
-import json
 import os
 import re
 import struct
@@ -35,7 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import state  # noqa: E402
 
-README = "  See lpeek's README, `re/machine.json`."
+README = "  See lpeek's README, `The campaign's project.json`."
 
 # The country of a TOS, which is `os_conf` without its lowest bit.
 COUNTRY = ("USA", "Germany", "France", "UK", "Spain", "Italy", "Sweden",
@@ -46,7 +45,8 @@ COUNTRY = ("USA", "Germany", "France", "UK", "Spain", "Italy", "Sweden",
 def header(data):
     """What the system header of a TOS image says, as `{field: text}`.
 
-    EmuTOS carries the same header, and its own mark after it.
+    EmuTOS carries the same header, with its own mark after it, and its
+    name further on.
     """
     if len(data) < 0x30:
         return None
@@ -63,7 +63,8 @@ def header(data):
         "os_conf": f"0x{conf:04X}",
         "country": (COUNTRY[country] if country < len(COUNTRY)
                     else f"unknown ({country})"),
-        "emutos": "true" if data[0x2C:0x30] == b"ETOS" else "false",
+        "emutos": ("true" if data[0x2C:0x30] == b"ETOS" or b"EmuTOS" in data
+                   else "false"),
     }
 
 
@@ -108,46 +109,51 @@ def key(holder, name, shape, where):
 
 
 def numbers(version):
+    """The numbers of a release, or None for a build named in another way."""
+    if not re.fullmatch(r"\d+(\.\d+)*", version):
+        return None
     return [int(n) for n in version.split(".")]
 
 
 def hatari(recorded):
     """The line for the build of Hatari, and whether it is a problem."""
-    exe = os.environ.get("HATARI")
+    ran = os.environ.get("HATARI") or "hatari"
     try:
-        done = subprocess.run([exe or "hatari", "--version"],
-                              stdin=subprocess.DEVNULL, capture_output=True,
-                              text=True)
-    except OSError as why:
-        if exe:
-            return f"  HATARI    {exe}, which $HATARI names, does not start: {why}", 1
-        return ("  unchecked hatari is not installed here: the build was "
-                f"not compared with {recorded}"), 0
-    found = re.search(r"\bHatari v(\d+(?:\.\d+)+)", done.stdout)
+        done = subprocess.run([ran, "--version"], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True,
+                              errors="replace")
+    except (OSError, ValueError) as why:
+        if ran == "hatari" and isinstance(why, FileNotFoundError):
+            return ("  unchecked hatari is not installed here: the build "
+                    f"was not compared with {recorded}"), 0
+        return f"  HATARI    {ran} does not start: {why}", 1
+    found = re.search(r"\bHatari v(\S+)", done.stdout)
     if not found:
-        return (f"  HATARI    {exe or 'hatari'} --version gives no version "
-                "to read"), 1
+        return f"  HATARI    {ran} --version gives no version to read", 1
     build = found.group(1)
-    if numbers(build) == numbers(recorded):
-        return f"  ok        hatari {build}", 0
-    if numbers(build) > numbers(recorded):
-        return (f"  HATARI    {build} is installed, newer than {recorded}, "
-                "which is recorded.\n            Check again what the "
-                "campaign holds of the emulator, then record this build."), 1
-    return (f"  HATARI    {build} is installed, older than {recorded}, "
-            "which is recorded.\n            The findings were made on the "
-            "newer one: see which build `hatari` is here."), 1
+    if build == recorded:
+        return f"  ok        {ran}: Hatari {build}", 0
+    have, want = numbers(build), numbers(recorded)
+    if have and want:
+        size = max(len(have), len(want))
+        have, want = (n + [0] * (size - len(n)) for n in (have, want))
+    said = ("newer than" if have and want and have > want else
+            "older than" if have and want and have < want else
+            "another build than")
+    return (f"  HATARI    {ran}: {build} is installed, {said} {recorded}, "
+            "which is recorded."), 1
 
 
-def rom(entry, folder, where):
+def rom(entry, where):
     """The line for one ROM, and whether it is a problem."""
     name = key(entry, "file", str, where)
     digest = key(entry, "sha256", str, where)
     size = key(entry, "bytes", int, where)
     try:
-        data = (folder / name).read_bytes()
-    except OSError as why:
-        return f"  MISSING   {name}: {why.strerror}, {folder / name}", 1
+        data = (state.root() / name).read_bytes()
+    except (OSError, ValueError) as why:
+        return (f"  MISSING   {name}: {getattr(why, 'strerror', None) or why}"
+                f", from {state.root()}"), 1
     if len(data) != size:
         return (f"  SIZE      {name}: {size} bytes recorded, {len(data)} "
                 f"found.\n            It is {named(data)}."), 1
@@ -160,36 +166,20 @@ def rom(entry, folder, where):
 
 
 def check():
-    if not state.FOUND:
-        raise SystemExit(state.nowhere())
-    where = state.path("machine.json")
-    try:
-        manifest = json.loads(where.read_text())
-    except FileNotFoundError:
-        raise SystemExit(
-            f"no {where}: nothing says which machine the findings are made "
-            "on, and nothing was checked.\n"
-            "  It holds `roms`, an entry for each ROM with its `file`, "
-            "`sha256` and `bytes`;\n  `oracle`, the `file` of the ROM that "
-            "the captures are made on; and `emulator`,\n  with the "
-            "`version` of Hatari. `romcheck --show IMAGE` prints what an "
-            "image gives.\n" + README)
-    except (OSError, ValueError) as why:
-        raise SystemExit(f"cannot read {where}:\n  {why}")
-    if not isinstance(manifest, dict):
-        raise SystemExit(f"{where} must be an object.\n" + README)
+    manifest = state.config("machine", dict)
+    where = f"'machine' in {state.path('project.json')}"
     roms = key(manifest, "roms", list, where)
     if not roms or not all(isinstance(entry, dict) for entry in roms):
         raise SystemExit(f"{where}: 'roms' must hold an object for each "
                          "ROM, and holds none or something else.\n" + README)
     recorded = key(key(manifest, "emulator", dict, where),
                    "version", str, where)
-    if not re.fullmatch(r"\d+(\.\d+)+", recorded):
-        raise SystemExit(f"{where}: the 'version' of 'emulator' is "
-                         f"{recorded!r}, and no version of Hatari.\n" + README)
+    if not recorded:
+        raise SystemExit(f"{where}: the 'version' of 'emulator' is empty.\n"
+                         + README)
 
     results = [hatari(recorded)]
-    results += [rom(entry, where.parent, where) for entry in roms]
+    results += [rom(entry, where) for entry in roms]
     oracle = manifest.get("oracle")
     if oracle is None:
         results.append(("  oracle    not set: nothing says which ROM the "

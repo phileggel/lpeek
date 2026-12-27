@@ -17,12 +17,16 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-- **`romcheck` holds the ROMs and the build of Hatari to `re/machine.json`.** Act, if your
-  campaign has a `romcheck.py` of its own: call `re/lpeek romcheck` where your test command
-  calls it, and delete yours. Your `re/machine.json` is read as it is. Two answers differ
-  from the copy you had: with no `re/machine.json`, it refuses where yours skipped; with no
-  Hatari installed, it says that the build was not checked and exits 0, whatever `CI` is.
-  A campaign with no `re/machine.json` does nothing until it calls the tool.
+- **`romcheck` holds the ROMs and the build of Hatari to `machine` in `re/project.json`.**
+  Act, if your campaign has a `romcheck.py` of its own. Move what your `re/machine.json`
+  holds under a key `machine` of `re/project.json`, and write each `file`, and `oracle`,
+  relative to the campaign's folder: `re/hatari/…` where it was `hatari/…`. Call
+  `re/lpeek romcheck` where you called yours, then delete yours and `re/machine.json`.
+  It answers as your copy did, but for these: with no `machine`, or with no `emulator` in
+  it, it refuses; Hatari is the file that `$HATARI` names, before the one on the `PATH`;
+  with no Hatari installed, it says that the build was not checked and exits 0, whatever
+  `CI` is; and a build named otherwise than the one recorded, `2.6.1-devel` for `2.6.1`,
+  is a problem.
 - **`citecheck` and `invented` exit 0 for a campaign that declares it has no port yet.**
   Act, if your commit hook looks for the port's folder before it calls one of them: put
   `"no_port_yet": true` in `re/project.json`, with `rule_paths` naming where the port will

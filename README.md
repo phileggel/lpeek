@@ -63,7 +63,7 @@ consuming campaign owns three things this repository never sees:
 | game-specific tool | `re/tools/`, `re/verify/` | a message decoder, a capture driver |
 | produced artefact | `re/` | `verified.json`, `NOTES.md`, `ARCHITECTURE.md` |
 | the entry point outside a session | `re/lpeek` | a copy of `templates/lpeek` |
-| config artefact | `re/` | `project.json`, `images.json`, `machine.json`, `uncited.json` |
+| config artefact | `re/` | `project.json`, `images.json`, `uncited.json` |
 | what the agent must know of this game | `re/ANALYSIS.md` | what paces it, which listing misaligns, its own tools, how its `asm/` is laid out |
 
 A tool here never opens one of those by path. `state.py` locates the
@@ -92,6 +92,7 @@ the failure this repository exists to prevent.
 | `entry_points` | `uncited.py`, `callpath.py` | **required by the first alone.** The addresses the walk starts from, as `$`-hex: where the program starts, each interrupt handler it installs, each routine it reaches only through a table |
 | `base_register` | `uncited.py` | **optional.** The address registers the program keeps on its variables, as `["a4"]`. Without it, only the variables at an address are listed |
 | `register_values` | `uncited.py`, `callargs.py`, `callpath.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call that none can follow |
+| `machine` | `romcheck.py` | **required by it alone.** The machine that the findings are made on, as an object: `roms`, an entry for each ROM image the campaign keeps, with its `file`, its `sha256` and `bytes`, its size, which `romcheck --show IMAGE` prints; `emulator`, as `{"version": "2.6.1"}`, the build of Hatari; and `oracle`, the `file` of the ROM that the captures are made on, which may be left out or `null`. Any other key inside is the campaign's own, and is not read |
 
 **A required key has no default.** A missing file, or a missing key, is a
 refusal naming what to add. A default there would name a layout *inside a
@@ -124,18 +125,6 @@ fixed map (vectors, system variables, cartridge, ROM, `$FF8000`+
 hardware), which no campaign declares. With no manifest at all the report
 says so and `--record` refuses: a read may degrade with a caveat, a write
 may not.
-
-`re/machine.json` — the machine that the findings are made on, which
-`romcheck.py` holds the disk and the installed Hatari to:
-
-| key | what it is |
-|---|---|
-| `roms` | **required.** An entry for each ROM image the campaign keeps: `file`, its path relative to `re/`; `sha256`; `bytes`, its size. `romcheck --show IMAGE` prints the three, and what the image's header says |
-| `emulator` | **required.** `{"version": "2.6.1"}`, the build of Hatari that the findings were made on |
-| `oracle` | **optional.** The `file` of the ROM that the captures are made on. Absent or `null`, the report says that none is set |
-
-Any other key is the campaign's own, and is not read: where a ROM comes
-from, what its header said the day it was recorded.
 
 **The untraced vocabulary, and what lpeek knows about it.**
 `INVENTED:` is built in: it is the method's, every campaign has it, and a
@@ -190,14 +179,14 @@ when the palettes of the two frames differ.
 `statediff.py` — two snapshots of the same memory region, for rules with no
 visible effect that a pixel diff cannot reach.
 
-`romcheck.py` — whether the machine is the one that `re/machine.json`
-records: each ROM listed is on disk with its size and its SHA-256, the ROM
-that the captures are made on is one of them, and the build of Hatari is
-the one recorded, `$HATARI` or `hatari` on the `PATH` as for hatarigato.
-A ROM of another content is named from its own header, and a newer build
-is told from an older one. Where Hatari is not installed, the report says
-that the build was not checked. It refuses a campaign with no
-`re/machine.json`, and starts no emulator.
+`romcheck.py` — whether the machine is the one that `machine` records in
+`re/project.json`: each ROM listed is on disk with its size and its
+SHA-256, the ROM that the captures are made on is one of them, and the
+build of Hatari is the one recorded, `$HATARI` or `hatari` on the `PATH`
+as for hatarigato. A ROM of another content is named from its own header,
+and a newer build is told from an older one. Where Hatari is not
+installed, the report says that the build was not checked. It refuses a
+campaign that records no `machine`, and starts no emulator.
 
     romcheck
     romcheck --show IMAGE
