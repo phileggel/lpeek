@@ -108,6 +108,7 @@
 ...and does not disown the sweep it just performed
 ...and does not re-read what the ledger settled
 ...and does not split a routine where data calls into it
+...and each instruction that it reads its own way the address it stands at
 ...and every line names the source
 ...and excepts both addresses from what is not seen
 ...and exits 1 on it
@@ -120,6 +121,7 @@
 ...and from inside a routine
 ...and gitscope names the pinned one
 ...and gitscope says how to install it
+...and gives no other first word a reading of its own
 ...and goes on to its verdict
 ...and how many such operands the walk met, by register
 ...and in a commit, read at that commit
@@ -965,6 +967,7 @@ m68dis --symbols refuses two words
 m68dis --symbols says a name that begins no line
 m68dis decodes the jmp
 m68dis derives a missing base from the manifest
+m68dis lists each so, at its address, and leaves the forms beside them as they are
 m68dis reads a bftst only a 68020 has as data
 m68dis reads a full-format index only a 68020 has as data
 m68dis reads a scaled index only a 68020 has as data
@@ -1128,6 +1131,8 @@ stx2img refuses a second positional
 stx2img refuses a version that is not pinned
 the branch condition names agree with capstone
 the d16(An) tables cover every form capstone knows
+the decoder gives an instruction that the bytes end inside the bytes that are left, and no more
+the decoder gives sbcd -(Ay),-(Ax), roxr.b Dn,Dm and btst Dn,#imm as a 68000 has them, whatever follows
 the failing-git shim is the git that runs
 the hook Quality runs is in the repository
 the ledger lands in the campaign's re/
