@@ -17,6 +17,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
+Nothing a consumer must act on.
+
+## v0.4.1 — 2026-12-27
+
 - **The agent `lpeek:reviewer-asm` is gone, and what it knew is the skill
   `lpeek:asm-review`.** Act, if your project calls it: write an agent of your own in
   `.claude/agents/`, as `README.md` shows, with `lpeek:asm-review` in its `skills`, and
