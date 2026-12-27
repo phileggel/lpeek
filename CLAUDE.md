@@ -94,6 +94,9 @@ below change only by the owner's word.
 - **`CHANGELOG.md` holds only what a campaign must act on**, under *Unreleased*, in the
   commit that causes it. A change in what a tool reports is said there and in the commit
   subject: a campaign cannot detect it, and has acted on what the old reader said.
+- **An entry is its action and what differs for the campaign**, in a few lines. What the
+  tool does is `README.md`'s, and how the defect came about is the pull request's. A
+  review finding on an entry is answered by rewording it, never by adding to it.
 
 ### Working with the owner
 
