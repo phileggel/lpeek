@@ -2,7 +2,8 @@
   "plan-batch": {
     "workflow": "CLAUDE.md",
     "owner": "phileggel",
-    "number": 12
+    "number": 12,
+    "target": 30
   },
   "backlog": {
     "target": 20
