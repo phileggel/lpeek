@@ -92,6 +92,7 @@ the failure this repository exists to prevent.
 | `entry_points` | `uncited.py`, `callpath.py` | **required by the first alone.** The addresses the walk starts from, as `$`-hex: where the program starts, each interrupt handler it installs, each routine it reaches only through a table |
 | `base_register` | `uncited.py` | **optional.** The address registers the program keeps on its variables, as `["a4"]`. Without it, only the variables at an address are listed |
 | `register_values` | `uncited.py`, `callargs.py`, `callpath.py` | **optional.** The value an address register holds wherever the program calls through it, as `{"a5": "$00012000"}`. Without it, a `jsr d16(a5)` is a call that none can follow |
+| `machine` | `romcheck.py` | **required by it alone.** The machine that the findings are made on, as an object: `roms`, an entry for each ROM image the campaign keeps, with its `file`, relative to the campaign root, its `sha256` and `bytes`, its size, which `romcheck --show IMAGE` prints; `emulator`, as `{"version": "2.6.1"}`, the build of Hatari; and `oracle`, the `file` of the ROM that the captures are made on, which may be left out or `null`. Any other key inside is the campaign's own, and is not read |
 
 **A required key has no default.** A missing file, or a missing key, is a
 refusal naming what to add. A default there would name a layout *inside a
@@ -150,8 +151,8 @@ also finds the token inside a longer word, which neither tool counts.
 
 ## The instruments
 
-Eighteen files, grouped by the commit scope each belongs to — so this list
-is also the answer to "what do I prefix a commit touching it with". Thirteen
+Twenty-two files, grouped by the commit scope each belongs to — so this list
+is also the answer to "what do I prefix a commit touching it with". Seventeen
 are runnable and carry the command; the other five are libraries a
 campaign's own tools import.
 
@@ -177,6 +178,18 @@ when the palettes of the two frames differ.
 
 `statediff.py` — two snapshots of the same memory region, for rules with no
 visible effect that a pixel diff cannot reach.
+
+`romcheck.py` — whether the machine is the one that `machine` records in
+`re/project.json`: each ROM listed is on disk with its size and its
+SHA-256, the ROM that the captures are made on is one of them, and the
+build of Hatari is the one recorded, `$HATARI` or `hatari` on the `PATH`
+as for hatarigato. A ROM of another content is named from its own header,
+and a newer build is told from an older one. Where Hatari is not
+installed, the report says that the build was not checked. It refuses a
+campaign that records no `machine`, and starts no emulator.
+
+    romcheck
+    romcheck --show IMAGE
 
 ### `binary_read:` — reading the binary
 

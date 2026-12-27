@@ -187,8 +187,9 @@ def _shaped(doc, key, where, shape=list):
     return doc[key]
 
 
-def config(key):
-    """A required key from the campaign's project.json, or a refusal.
+def config(key, shape=list):
+    """A required key from the campaign's project.json, or a refusal. One
+    the format makes an object is asked for with `shape=dict`.
 
     One reader for every key: `citecheck` wants `rule_paths`,
     `commentlint` wants `comment_sources`, and two copies of this would be
@@ -218,7 +219,7 @@ def config(key):
             f"{where} has no {key!r}.\n"
             "  See lpeek's README, `The campaign's project.json`."
         )
-    return _shaped(doc, key, where)
+    return _shaped(doc, key, where, shape)
 
 
 def optional(key, shape=list):
