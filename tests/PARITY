@@ -437,6 +437,7 @@ a command called by its name reports what the path does
 a command called through a link reports what the path does
 a command refuses a version that is not pinned
 a comment or a blank line changes nothing
+a copy of the kit leaves out a file Python is writing
 a covered range sits beside an uncovered one
 a dash after a comma is a sign
 a dash after a word is not a sign

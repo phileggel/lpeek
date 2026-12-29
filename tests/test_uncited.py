@@ -7,10 +7,9 @@ that should be followed is the only way to the block it names.
 """
 
 import json
-import shutil
 import unittest
 
-from support import KIT, Suite
+from support import KIT, Suite, copied
 
 # $40000  jsr $40010.l        the entry: cited at $40002, inside it
 # $40006  jsr (a5)            a call the walk cannot follow, and comes back
@@ -81,7 +80,7 @@ class Walked(Suite):
                 "re/%s@0x%X" % (name, load)
                 for name, (load, _) in images.items()]}),
             verified=None, git=False)
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         for name, (_, data) in images.items():
             (camp.state / name).write_bytes(data)
         camp.write("src/game/rules.py", rules)

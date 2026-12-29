@@ -5,10 +5,9 @@ Its own campaign, on programs small enough to read here.
 
 import json
 import re
-import shutil
 import unittest
 
-from support import KIT, Suite
+from support import KIT, Suite, copied
 
 # $40000  jsr 4(a5)                 through the slot, with nothing pushed
 # $40004  rts
@@ -74,7 +73,7 @@ class TestCallargs(Suite):
                 {"register_values": {"a5": "$50000"}} if values else {}),
             images=json.dumps({"images": [
                 "%s@%#x" % (n, load) for n, (load, _) in IMAGES.items()]}))
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         for name, (_, data) in IMAGES.items():
             if name not in leave:
                 (camp.root / name).write_bytes(data)
@@ -162,7 +161,7 @@ class TestCallargs(Suite):
         camp = self.campaign(project="{}", images=json.dumps({"images": [
             "%d.bin@%#x" % (n, load) for n, (load, _) in
             enumerate(programs)]}))
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         for n, (_, code) in enumerate(programs):
             (camp.root / f"{n}.bin").write_bytes(bytes.fromhex(code))
         return camp.tool("callargs.py", "$41000")

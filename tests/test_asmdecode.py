@@ -10,10 +10,9 @@ campaign's own assembler says, on its own module.
 
 import json
 import os
-import shutil
 import unittest
 
-from support import KIT, Suite
+from support import KIT, Suite, copied
 
 # Enough of vasm for the module below: two passes, the instructions that
 # the module holds but `swap`, and the first error alone, with its line:
@@ -206,7 +205,7 @@ class Decoded(Suite):
         project = {} if asked is None else {"asmdecode": asked}
         camp = self.campaign(project=json.dumps(project), images=None,
                              verified=None)
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         stub = camp.root / "vasmstub"
         stub.write_text(STUB)
         stub.chmod(0o755)

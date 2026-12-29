@@ -67,6 +67,14 @@ def python(*args, **kw):
     return run(sys.executable, *args, **kw)
 
 
+def copied(folder, to):
+    """A copy of a folder of the kit, less what Python is writing there. The
+    modules run at once, and a compiled file is `<name>.pyc.<number>` until it
+    is whole: listed, then gone, it fails the copy."""
+    shutil.copytree(str(folder), str(to),
+                    ignore=shutil.ignore_patterns("*.pyc.*"))
+
+
 class Campaign:
     """A campaign checkout under test: where it is, and how to drive it."""
 
@@ -151,7 +159,7 @@ class Suite(unittest.TestCase):
         kit = self.tmp() / "lpeek/0.0.0"
         kit.mkdir(parents=True)
         for folder in (TOOLS.name, "gates", ".claude-plugin", "bin"):
-            shutil.copytree(str(KIT / folder), str(kit / folder))
+            copied(KIT / folder, kit / folder)
         root.mkdir(exist_ok=True)
         self.pin(root, "v" + self.version())
         state = root / "re"
