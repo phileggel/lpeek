@@ -7,11 +7,10 @@ rule lines` of a clean tree.
 """
 
 import os
-import shutil
 import sys
 import unittest
 
-from support import KIT, TOOLS, Suite, python, run
+from support import KIT, TOOLS, Suite, copied, python, run
 
 FAILING_GIT = ("#!/bin/sh\n"
                'echo "fatal: simulated git failure" >&2\nexit 128\n')
@@ -55,7 +54,7 @@ class TestThePlugin(Suite):
         camp = self.campaign(
             project='{"rule_paths": ["src/"]}\n',
             images='{"images": ["a.bin@0x1000"]}\n')
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         camp.write("src/deep/a.py", "x = 1  # INVENTED: a stand-in\n")
         return camp
 
@@ -236,7 +235,7 @@ class TestCiteaddrChanged(Suite):
                              images='{"images": '
                                     '["resources/code.bin@0x40000"]}\n',
                              verified=None)
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         # 4E71 nop; 33FC 0777 FFFF 8240 move.w (8 bytes); 4E75 rts.
         (camp.root / "resources").mkdir(parents=True, exist_ok=True)
         (camp.root / "resources" / "code.bin").write_bytes(
@@ -297,7 +296,7 @@ class TestTheEnvironmentOfGit(Suite):
             '[["src/*.py", ["#"]]], "citeaddr_paths": ["docs/"], '
             '"citeaddr_anchors": [["asm/m.s", "^(?P<l>\\\\w+):'
             '\\\\t; \\\\$(?P<addr>[0-9A-F]+)$"]]}')
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         (camp.root / "m.bin").write_bytes(bytes.fromhex("4E714E75"))
         camp.write("asm/m.s", "Entry:\t; $40000\n\tnop\n\trts\n"
                               "Tail:\t; $40004\n")
@@ -505,7 +504,7 @@ class TestWhatIsRead(Suite):
                     '"citeaddr_anchors":[["asm/a.s",'
                     '"^\\\\w+:\\\\s*;\\\\s*\\\\$(?P<addr>[0-9A-F]+)$"]],'
                     '"citeaddr_paths":["src/game"]}\n')
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         # $1000 jsr $1006 / $1006 rts / $1008 nop
         (camp.root / "res").mkdir()
         (camp.root / "res/a.bin").write_bytes(

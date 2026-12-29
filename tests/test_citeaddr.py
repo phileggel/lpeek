@@ -15,11 +15,10 @@ they still passed and no longer tested.
 import json
 import os
 import re
-import shutil
 import sys
 import unittest
 
-from support import KIT, TOOLS, Suite, run
+from support import KIT, TOOLS, Suite, copied, run
 
 # 4E71 nop; 33FC 0777 FFFF 8240 move.w #$777,$ffff8240.l (8 bytes);
 # 4E75 rts; DE AD BE EF data; 4E71 nop; 4E75 rts.
@@ -79,7 +78,7 @@ class Cited(Suite):
             images='{"images": ["re/code.bin@0x40000", '
                    '"re/pay.bin@0x50000"]}\n',
             verified=None, git=git)
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         (camp.state / "code.bin").write_bytes(CODE)
         (camp.state / "pay.bin").write_bytes(PAY)
         camp.write("labels.s", LABELS)

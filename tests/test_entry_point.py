@@ -10,7 +10,7 @@ import shutil
 import sys
 import unittest
 
-from support import KIT, Suite, run
+from support import KIT, Suite, copied, run
 
 
 class TestTheEntryPoint(Suite):
@@ -134,7 +134,7 @@ class TestCapstone(Suite):
     def asked(self, *versions):
         """What each reader of Capstone does with a copy of the user's own."""
         camp = self.campaign(project="{}")
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         home = self.tmp() / "a home"
         own = home / ".local/share/lpeek/pylib"
         (own / "capstone").mkdir(parents=True)
@@ -203,7 +203,7 @@ class TestCapstone(Suite):
                    "none", "none" if "__pycache__" not in tracked.stdout
                    else tracked.stdout, tracked.returncode)
         copy = self.tmp() / "pylib"
-        shutil.copytree(str(KIT / "pylib"), str(copy))
+        copied(KIT / "pylib", copy)
         with (copy / "capstone/m68k.py").open("a") as altered:
             altered.write("\n")
         (copy / "capstone/lib/libcapstone.so").unlink()
