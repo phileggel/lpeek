@@ -188,6 +188,7 @@
 ...and one bad image in a list writes nothing at all
 ...and one instruction that does both is both
 ...and one sector is unrecovered inside the filesystem
+...and one that rule_paths names itself
 ...and one variable
 ...and one whose reason is no text
 ...and one written ' $4001A', not as the report prints it
@@ -215,7 +216,11 @@
 ...and reads markdown outside templates too
 ...and reads nothing of them
 ...and reads past a line shaped like a diff header
+...and reads src/game/contests.rs
+...and reads src/game/tests/rules.py
+...and reads src/game/tests_of_will.rs
 ...and reads the decoder's own longest instruction whole
+...and reads the rules under a folder of that name
 ...and reads tst as a read
 ...and refuses a listing with nothing in it
 ...and refuses a missing image before writing
@@ -227,6 +232,7 @@
 ...and runs when one glob matches, empty siblings and all
 ...and says a call it cannot follow
 ...and says a jump
+...and says how many files of tests it left out
 ...and says how many it did not read
 ...and says how many it left out
 ...and says it could not ask git
@@ -812,6 +818,7 @@ citecheck does not list a marker on a MARKED line
 citecheck exempts a marked value, a real address first
 citecheck exempts a marked value, an immediate
 citecheck exempts a marked value, the value first
+citecheck finds no rule line in a Rust file of tests
 citecheck honours the markers
 citecheck keeps an ambiguous marker's token, a noun sits between
 citecheck keeps an ambiguous marker's token, the token is a real address

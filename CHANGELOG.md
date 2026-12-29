@@ -27,6 +27,10 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   mistyped one included. Act, if you list the files of `asm/` one by one in
   `citeaddr_paths` to go round it: name the folder again. Where the comment of a data row
   is a target and nothing else, put a word beside the address, and it is judged.
+- **`citecheck` reads no rule line in a Rust file of tests**, `tests.rs` or any file under a
+  folder `tests/`, and says how many it left out. Act, if a file of rules has such a name:
+  name it in `rule_paths`. An address banked from a commit where a rule and such a file both
+  cite it comes back CHANGED: bank that commit again with `--record`.
 
 ## v0.4.1 — 2026-12-27
 
