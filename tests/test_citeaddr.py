@@ -176,6 +176,64 @@ class TestFlagging(Cited):
                    else "READ-ONLY-THE-COMMENTS")
 
 
+class TestTags(Cited):
+    """The address mark that ends a data row says where the row's own bytes
+    are, in its own module."""
+
+    def loader(self, row):
+        """A second listing, that no anchor names, at addresses the first
+        one takes over later."""
+        camp = self.built()
+        camp.write("asm/loader.s", row)
+        d = dict(PROJECT, citeaddr_paths=["asm"])
+        (camp.state / "project.json").write_text(json.dumps(d))
+        return camp.tool("citeaddr.py")[1]
+
+    def test_a_row_of_another_module_makes_no_claim(self):
+        self.check("citeaddr takes the mark of a data row for no citation of "
+                   "another module", "citeaddr: 0 citation(s)",
+                   self.loader("\tdc.b\t$60,$1A\t; $40004\n"))
+
+    def test_a_comment_of_that_listing_is_still_read(self):
+        rows = {"a comment": "; it jumps to $40004 and stays\n",
+                "a comment that ends on the address": "\tnop\t; $40004\n",
+                "words beside a data row": "\tdc.b\t$60\t; read at $40004\n",
+                "a citation before the mark":
+                    "\tdc.b\t$60\t; see $40004 ; $40004\n"}
+        for what, row in rows.items():
+            self.check(f"...and still reads {what}",
+                       "loader.s:1: $00040004 is not an instruction start",
+                       self.loader(row))
+
+    def test_naming_what_is_there_still_reads_the_next_listing(self):
+        camp = self.built()
+        camp.write("asm/first.s", "\tnop\t; from $40002\n")
+        camp.write("asm/loader.s", "\tdc.b\t$60\t; $40004\n"
+                                   "\tnop\t; to $40004\n")
+        _, out = camp.tool("citeaddr.py", "--disasm", "asm")
+        self.check("...and --disasm names what a citation lands on",
+                   "first.s:1: $00040002  move.w", out)
+        self.check("...and goes on to the next listing",
+                   "loader.s:2: $00040004 is not an instruction start", out)
+
+    def test_a_mark_inside_its_own_module_is_still_judged(self):
+        camp = self.built()
+        camp.append("labels.s", "\tdc.b\t$FF\t; $40014\n"
+                                "\tdc.b\t$FF\t; $40004\n")
+        _, out = camp.tool("citeaddr.py")
+        self.check("...and a mark inside a span of its own listing is judged",
+                   "labels.s:12: $00040004 is not an instruction start", out)
+        self.anchors(camp, ANCHORS + [
+            ["labels.s", "^(After|Tail):\\t; \\$(?P<addr>[0-9A-F]+)$"]])
+        _, out = camp.tool("citeaddr.py")
+        self.check("...where two entries anchor that listing too",
+                   "labels.s:12: $00040004 is not an instruction start", out)
+        (camp.root / "linked.s").symlink_to(camp.root / "labels.s")
+        _, out = camp.tool("citeaddr.py", "linked.s")
+        self.check("...and where it is reached through a link",
+                   "linked.s:12: $00040004 is not an instruction start", out)
+
+
 class TestSummary(Cited):
     """The default line is the verdict. How far the tool reaches is a
     different quantity from a campaign's coverage measure — classified
