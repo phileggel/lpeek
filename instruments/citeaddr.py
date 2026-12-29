@@ -49,6 +49,11 @@ The campaign's `project.json` supplies what varies per game:
                        — a campaign's data macro reads as an instruction
                        otherwise, and its bytes would be decoded as code.
 
+The mark that ends a data row, a line that opens on one of those
+prefixes as they are spelled, is judged against the spans of its own
+listing alone: it says where the row's bytes are, and is no citation of
+another module that loads there too.
+
 A span runs from one anchor to the next. A data statement carrying its
 own address mark truncates the span there — the instructions before it
 are still decodable — and one carrying no mark drops the span, because
@@ -337,13 +342,23 @@ def encloses(a, ordered, known):
     return (start, said) if said else None
 
 
-def claims(path, text):
-    """(line number, line, address) per citation the file makes."""
+def claims(path, text, data, own):
+    """(line number, line, address) per citation the file makes.
+
+    The mark that ends a data row says where the row's own bytes are, so
+    it is a claim about `own`, the spans of this listing, and about no
+    other module that loads there too.
+    """
     opener = COMMENT_ONLY.get(path.suffix.lower())
+    los = [lo for lo, _ in own]
     for n, line in enumerate(text.splitlines(), 1):
         if any(esc in line for esc in ESCAPES):
             continue
         claim = line.partition(opener)[2] if opener else line
+        if opener and line.lstrip().startswith(data):
+            mark = TAIL_MARK.search(line)
+            if mark and not inside(int(mark.group(1), 16), own, los):
+                claim = line[:mark.start()].partition(opener)[2]
         for tok in CITE.findall(claim):
             yield n, line, int(tok, 16)
 
@@ -403,7 +418,7 @@ def main():
                    - {os.path.realpath(str(f)) for f in files})
 
     data = data_prefixes()
-    ranges = []
+    ranges, listed = [], {}
     for path, rx in anchor_sources():
         if not path.is_file():
             raise SystemExit(f"citeaddr_anchors names {path}, which is not "
@@ -420,6 +435,7 @@ def main():
                 "span — one mark\n  bounds nothing, so there is nothing "
                 "here to check either.")
         ranges.extend(found)
+        listed.setdefault(os.path.realpath(str(path)), []).extend(found)
 
     images = load_images(None)
     both = shared((load, blob, path.name) for path, load, blob in images)
@@ -448,7 +464,8 @@ def main():
         except (UnicodeDecodeError, OSError):
             continue  # a binary or unreadable asset claims nothing
         lines = text.splitlines()
-        for n, line, a in claims(f, text):
+        own = union(listed.get(os.path.realpath(str(f)), []))
+        for n, line, a in claims(f, text, data, own):
             if not inside(a, decoded, dec_los):
                 continue  # undecoded here, or not an address at all
             if inside(a, undecoded, und_los):
@@ -463,8 +480,8 @@ def main():
                     name = git_name(f, top)
                     if name is None or n not in added.get(name, ()):
                         continue
-                load, data = known[a]
-                said = instruction_from(data, load, a)
+                load, blob = known[a]
+                said = instruction_from(blob, load, a)
                 if said:
                     print(f"  {f.relative_to(state.root())}:{n}: "
                           f"${a:08X}  {said}")

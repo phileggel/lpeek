@@ -22,6 +22,11 @@ A version is a tag on `main`, and a campaign pins the commit it names.
   Act, if your `re/images.json` holds two such images: list them once where they hold the
   same bytes, else give one a base of its own, as `README.md` says under
   `re/images.json`. Then check again what the old report said of either.
+- **`citeaddr` takes the address mark that ends a data row for no citation of another
+  module.** Such a mark outside the spans of its own listing is no longer reported, a
+  mistyped one included. Act, if you list the files of `asm/` one by one in
+  `citeaddr_paths` to go round it: name the folder again. Where the comment of a data row
+  is a target and nothing else, put a word beside the address, and it is judged.
 
 ## v0.4.1 — 2026-12-27
 
