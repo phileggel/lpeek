@@ -1174,6 +1174,48 @@ class TestATestBodyIsFoundFromTheWholeFile(Checked):
                    "gone.rs: cannot read", report,
                    0 if got.returncode else 1)
 
+    TEST_FILE = ("#[test]\nfn one() {\n    let in_test = rule() + 1;\n}\n\n"
+                 "fn helper() -> u8 {\n    let in_helper = 7 + 1;\n}\n")
+
+    def files(self, *names, rules='["src/game/"]'):
+        """Each file added beside a rule file, and what is reported of it."""
+        camp = self.seeded(project='{"rule_paths": %s, "comment_sources": '
+                                   '[["src/game/*.py", ["#"]]]}\n' % rules)
+        camp.write("src/game/screen.rs",
+                   "pub fn rule() -> u8 {\n    let outside = 2 + 2;\n}\n")
+        for name in names:
+            camp.write(name, self.TEST_FILE)
+        camp.git("add", "-A")
+        return camp.tool("citecheck.py")
+
+    def test_a_rust_file_of_tests_holds_no_rule_line(self):
+        got, report = self.files("src/game/map/tests.rs",
+                                 "src/game/tests/map.rs")
+        self.check("citecheck finds no rule line in a Rust file of tests",
+                   "ONLY-THE-RULE-LINE", self.verdict(report), got.returncode)
+        self.check("...and says how many files of tests it left out",
+                   "2 changed Rust file(s) of tests", report)
+
+    def test_a_rust_file_that_is_no_file_of_tests_is_read(self):
+        for name in ("src/game/contests.rs", "src/game/tests_of_will.rs",
+                     "src/game/tests/rules.py"):
+            _, report = self.files(name)
+            self.check(f"...and reads {name}", "let in_helper", report)
+
+    def test_a_folder_of_tests_above_the_rules_hides_nothing(self):
+        """The path is the repository's, and a campaign may stand in a
+        folder of that name."""
+        _, report = self.files("src/tests/game/view.rs",
+                               rules='["src/game/", "src/tests/game/"]')
+        self.check("...and reads the rules under a folder of that name",
+                   "let in_helper", report)
+
+    def test_a_file_of_tests_named_outright_is_read(self):
+        _, report = self.files("src/game/tests.rs",
+                               rules='["src/game/", "src/game/tests.rs"]')
+        self.check("...and one that rule_paths names itself",
+                   "let in_helper", report)
+
     PAD = "".join("p%d = %d\n" % (i, i) for i in range(30))
     TESTS = ("class TestX:\n    def test_a(self):\n"
              + "".join("        assert f(%d) == %d\n" % (i, i)

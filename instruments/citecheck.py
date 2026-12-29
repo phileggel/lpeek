@@ -540,8 +540,9 @@ def markdown_window(context, body):
     return window[::-1]
 
 
-def in_rule_paths(path):
-    """Is `path` a rule file? A directory entry, or a file entry exactly.
+def below(path):
+    """What comes of `path` below each `rule_paths` entry that holds it: a
+    directory entry, or a file entry exactly, which leaves nothing.
 
     Not `startswith`, which also matches a sibling whose name merely begins
     the same way: an entry for `x.rs` claimed `x.rs.orig` and `x.rs~`, so a
@@ -549,12 +550,27 @@ def in_rule_paths(path):
     an address from a file that is not in the build.
     """
     for entry in rule_paths():
-        if entry.endswith("/"):
-            if path.startswith(entry):
-                return True
-        elif path == entry or path.startswith(entry + "/"):
-            return True
-    return False
+        folder = entry if entry.endswith("/") else entry + "/"
+        if path == entry or path.startswith(folder):
+            yield path[len(folder):]
+
+
+def in_rule_paths(path):
+    """Is `path` a rule file?"""
+    return any(True for _ in below(path))
+
+
+def test_file(path):
+    """Is `path` a Rust file of tests: `tests.rs`, or under a folder
+    `tests/`?
+
+    Asked of what comes below the `rule_paths` entry. A folder of that
+    name above it is where the campaign stands, and a file that an entry
+    names itself is a rule file whatever its name.
+    """
+    names = [rest.split("/") for rest in below(path)]
+    return path.endswith(".rs") and bool(names) and all(
+        n[-1] == "tests.rs" or "tests" in n[:-1] for n in names)
 
 
 def check_rule_paths(top):
@@ -827,6 +843,10 @@ def report_unchecked(rev):
     `comment_sources` in practice, so this class is the difference between
     them and nothing else.
     """
+    tests = [p for p in gitscope.changed_files(rev) if test_file(p)]
+    if tests:
+        print(f"\n== TESTS — {len(tests)} changed Rust file(s) of tests, which "
+              "state no rule, so their lines were not read")
     skipped = unchecked(rev)
     if not skipped:
         return
@@ -909,6 +929,8 @@ def review(rev):
         if heading:
             if line.startswith("+++ "):
                 path, context = gitscope.header_path(line), []
+                if path and test_file(path):
+                    path = None
                 # Test bodies assert rules, they do not state them.
                 tests = (test_lines(rev, path)
                          if path and in_rule_paths(path) else frozenset())

@@ -165,7 +165,8 @@ also finds the token inside a longer word, which neither tool counts.
 - **What counts as a claim-free line.** `citecheck.py` decides per
   language, from the file extension, and an extension it does not
   recognise gets the strictest treatment — reporting too much, never too
-  little.
+  little. A test states no rule: neither a test body, nor a Rust file of tests,
+  `tests.rs` or any under a folder `tests/`, unless `rule_paths` names it outright.
 
 ## The instruments
 
