@@ -84,6 +84,24 @@ def load_images(specs):
     return out
 
 
+# What a campaign does about two images that share addresses, said by
+# whatever refuses to choose between them.
+APART = ("  Where they hold the same bytes, list them once in images.json. Else "
+         "give\n  one a base of its own that no other image reaches, and write "
+         "its addresses\n  there. See lpeek's README, `re/images.json`.")
+
+
+def shared(images):
+    """The first two of `(load, bytes, name)` that share addresses, as
+    `(name, name, the first address)`, or None. An overlap of any two is
+    one of two neighbours in address order."""
+    found = sorted(image for image in images if image[1])
+    for (lo, data, a), (hi, _, b) in zip(found, found[1:]):
+        if hi < lo + len(data):
+            return a, b, hi
+    return None
+
+
 def load_ranges(manifest=None):
     """`(first, last, text)` per `ranges` entry: regions with no dumped file.
 

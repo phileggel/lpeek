@@ -17,7 +17,11 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-Nothing a consumer must act on.
+- **`citeaddr` refuses a manifest whose images share addresses, and `citecheck --disasm`
+  reads neither of two images that hold an address.** Both read the first one listed.
+  Act, if your `re/images.json` holds two such images: list them once where they hold the
+  same bytes, else give one a base of its own, as `README.md` says under
+  `re/images.json`. Then check again what the old report said of either.
 
 ## v0.4.1 — 2026-12-27
 

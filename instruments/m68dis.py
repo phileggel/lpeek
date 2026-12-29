@@ -46,7 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import state  # noqa: E402
 sys.path.insert(0, state.pylib())
 import capstone  # noqa: E402
-from xrefs import MANIFEST, load_images, parse_addr  # noqa: E402
+from xrefs import APART, MANIFEST, load_images, parse_addr  # noqa: E402
 
 # The OS call tables live in ostraps.py, which is the tool about OS
 # calls; a second copy here is how two tools come to disagree about
@@ -100,7 +100,7 @@ def window(args):
             raise SystemExit(
                 f"${target:05X} is in more than one image: {named}\n"
                 f"  ST overlays share addresses by construction, so name "
-                f"one with --images PATH@LOAD.")
+                f"one with --images PATH@LOAD.\n{APART}")
         if hits:
             path, load, _ = hits[0]
             off = target - load

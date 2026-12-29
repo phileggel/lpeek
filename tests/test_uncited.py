@@ -1043,11 +1043,15 @@ class TestRefusals(Walked):
                      "entry_points: 'main' is not an address",
                      entry_points=["main"])
 
+    SHARED = {"a.bin": (0x40000, bytes.fromhex("4E714E75")),
+              "b.bin": (0x40002, bytes.fromhex("4E75"))}
+
     def test_two_images_that_share_addresses(self):
         self.refusal("uncited refuses images that share addresses",
                      "a.bin and b.bin share addresses from $00040002",
-                     images={"a.bin": (0x40000, bytes.fromhex("4E714E75")),
-                             "b.bin": (0x40002, bytes.fromhex("4E75"))},
+                     images=self.SHARED, entry_points=["$40000"])
+        self.refusal("...and says what the campaign does about it",
+                     "a base of its own", images=self.SHARED,
                      entry_points=["$40000"])
 
     def test_an_image_that_holds_nothing(self):

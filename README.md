@@ -121,6 +121,23 @@ rule lines` or a count of 0, which is what a clean tree prints.
 | `images` | `"path@load"` per dumped image, relative to the campaign root |
 | `ranges` | `"$START..$END"` for a region the campaign **cites but has never dumped** — a live DATA or BSS segment. Without it those citations read as SUSPECT |
 
+**Two images that the program loads at one base, at different times**, are told apart by
+their base here, which need not be the machine's. Give one of them a base that nothing else
+in the manifest reaches, such as its real one plus `$100000`, and write its addresses there
+everywhere: its citations, its listing, its entry points. An address then names one byte of
+one file. Without it `citeaddr`, `uncited`, `callpath` and `m68dis --at` refuse, and
+`citecheck --disasm` reads neither image; an image that is not on disk is skipped with a
+note, and what it shares is not seen. Two images that hold the same bytes, such as a memory
+dump and the program in it, are listed once instead. The limits:
+
+- it holds for an image that names its own code and data relative to PC. An absolute
+  address into itself still names the real base, and a walk goes on in the other image;
+- a reference relative to PC that leaves the moved image moves with it: `xrefs`, `callpath`
+  and `callargs` find its site under the moved address, and none under the real one;
+- an address of the moved image that is written at its real base is judged against the
+  other one, and can pass. Keep the files of each image apart, and have your gate refuse
+  the real range in those of the moved one.
+
 `citecheck.py` checks every cited token against these plus the ST's own
 fixed map (vectors, system variables, cartridge, ROM, `$FF8000`+
 hardware), which no campaign declares. With no manifest at all the report

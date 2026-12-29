@@ -242,6 +242,8 @@
 ...and says so, after nothing
 ...and says the sources are not known
 ...and says the stride rather than a solid span
+...and says what a campaign does about it
+...and says what the campaign does about it
 ...and says which ROM is there, from its header
 ...and says which left the images
 ...and says which line
@@ -255,6 +257,7 @@
 ...and statediff says how to install it
 ...and stays quiet where no escape is near
 ...and still checks the ROMs
+...and still reads the address one image holds
 ...and stops nowhere
 ...and stx2img names the pinned one
 ...and stx2img says how to install it
@@ -755,6 +758,7 @@ citeaddr counts once a file two entries left out
 citeaddr does not count as left out a file it read
 citeaddr does not read a file git ignores
 citeaddr does not read an ignored file through a linked folder
+citeaddr does not take an empty image for one that shares addresses
 citeaddr flags a citation inside an instruction
 citeaddr gives git's own reason when git cannot answer
 citeaddr judges a citation
@@ -782,9 +786,11 @@ citeaddr refuses a target that is not there
 citeaddr refuses a version that is not pinned
 citeaddr refuses an anchor regex with no addr group
 citeaddr refuses anchors that run backwards
+citeaddr refuses images that share addresses
 citeaddr says nothing of ignored files when there is none
 citeaddr's default summary states the verdict alone
 citeaddr.py reads its campaign, whatever GIT_DIR names
+citecheck --disasm reads neither of two images that hold an address
 citecheck --disasm reads the instruction at a cited address
 citecheck --disasm reads the same image
 citecheck --record banks an address
@@ -937,6 +943,7 @@ invented.py sees a port below the top of git
 m68dis --at derives the offset from the load address
 m68dis --at names the image it resolved
 m68dis --at reads the manifest's image
+m68dis --at refuses an address two images hold
 m68dis --at takes --symbols
 m68dis --symbols leaves 2039 0001 2000 plain
 m68dis --symbols leaves 207C 0001 2000 plain

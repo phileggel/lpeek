@@ -77,7 +77,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gitscope  # noqa: E402
 import state  # noqa: E402
 from m68dis import instruction_from, starts_between  # noqa: E402
-from xrefs import load_images  # noqa: E402
+from xrefs import APART, load_images, shared  # noqa: E402
 
 CITE = re.compile(r"\$([0-9A-Fa-f]{4,8})\b")
 # The assembler's own data directives. A campaign adds its macros through
@@ -257,11 +257,6 @@ def starts(spans_, images):
             continue
         _, load, data = cover
         backed.append((lo, hi))
-        # The image that backed the span travels with every start it
-        # yielded. Re-finding one later by address alone admits an image
-        # this loop rejected — two images can overlap in address space,
-        # and only the one long enough to hold the whole span decoded it.
-        #
         # The bytes, not the path: a caption reads them once per run
         # rather than re-opening the image for every address.
         for start in starts_between(data, load, lo, hi):
@@ -317,10 +312,7 @@ def encloses(a, ordered, known):
 
     `a` sits in a decoded, backed span whose every start is in `known`,
     so the greatest start at or below `a` is one bisect away with nothing
-    to decode to find it. It is read from the image `starts` recorded
-    against that start, never from whichever image happens to hold the
-    address: two images can overlap, and an image too short to back the
-    span decodes different bytes there.
+    to decode to find it.
 
     Where two anchor entries attest overlapping ranges with *disagreeing*
     framings, the greatest start at or below `a` can be the other entry's.
@@ -430,6 +422,13 @@ def main():
         ranges.extend(found)
 
     images = load_images(None)
+    both = shared((load, blob, path.name) for path, load, blob in images)
+    if both:
+        raise SystemExit(
+            "%s and %s share addresses from $%08X.\n"
+            "  Refusing to judge: an address there is in two programs, and "
+            "nothing here\n  can say which one a citation means.\n%s"
+            % (*both, APART))
     known, backed, unbacked = starts(ranges, images)
     covered = sum(hi - lo for lo, hi in union(backed))
     decoded, undecoded = union(ranges), union(unbacked)
