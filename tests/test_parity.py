@@ -3,7 +3,7 @@
 import shutil
 import unittest
 
-from support import GATES, Suite, python
+from support import GATES, Suite, copied, python
 
 GREEN = """import unittest
 
@@ -12,6 +12,24 @@ class T(unittest.TestCase):
     def test_it(self):
         print("  ok    %s")
 """
+
+
+class TestTheKitIsCopied(Suite):
+
+    def test_a_file_python_is_writing_is_left_out(self):
+        """It is listed and then renamed. A link to nothing is as gone."""
+        kit = self.tmp() / "pylib"
+        (kit / "__pycache__").mkdir(parents=True)
+        (kit / "__pycache__" / "whole.cpython-314.pyc").write_text("")
+        (kit / "__pycache__" / "half.cpython-314.pyc.1406").symlink_to("gone")
+        to = self.tmp() / "copy"
+        try:
+            copied(kit, to)
+            held = sorted(p.name for p in to.rglob("*.pyc*"))
+        except shutil.Error as why:
+            held = why
+        self.check("a copy of the kit leaves out a file Python is writing",
+                   "['whole.cpython-314.pyc']", str(held))
 
 
 class TestTheRecord(Suite):

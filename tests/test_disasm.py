@@ -10,10 +10,9 @@ overrun cannot be found afterwards. A confident wrong instruction is worse
 than no instruction.
 """
 
-import shutil
 import unittest
 
-from support import KIT, Suite
+from support import KIT, Suite, copied
 
 PROJECT = ('{"rule_paths": ["src/game/"], '
            '"comment_sources": [["src/game/*.py", ["#"]]]}\n')
@@ -47,7 +46,7 @@ class Disasm(Suite):
 
     def seeded(self, manifest=MANIFEST):
         camp = self.campaign(project=PROJECT, images=manifest)
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         for name, blob in IMAGES.items():
             (camp.state / name).write_bytes(blob)
         camp.write("src/game/r.py", "x = 1\n")

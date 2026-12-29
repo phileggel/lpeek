@@ -5,10 +5,9 @@ Its own campaign, on a program small enough to read here.
 """
 
 import json
-import shutil
 import unittest
 
-from support import KIT, Suite
+from support import KIT, Suite, copied
 
 # $40000  bsr.w $40010
 # $40004  jsr 4(a5)          through the slot, to $40020
@@ -52,7 +51,7 @@ class TestCallpath(Suite):
                                       {"register_values": {"a5": "$50000"}}),
             images=json.dumps({"images": [
                 "%s@%#x" % (n, load) for n, (load, _) in IMAGES.items()]}))
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         for name, (_, data) in IMAGES.items():
             (camp.root / name).write_bytes(data)
         return camp
@@ -170,7 +169,7 @@ class TestCallpath(Suite):
         camp = self.campaign(
             project=json.dumps(project),
             images='{"images": ["a.bin@0x40000"]}')
-        shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
+        copied(KIT / "pylib", camp.kit / "pylib")
         (camp.root / "a.bin").write_bytes(bytes.fromhex(code))
         return camp.tool("callpath.py", *args)
 
