@@ -1164,16 +1164,20 @@ def disassembly(addresses):
     out = {}
     for text in addresses:
         addr = int(text[1:], 16)
-        for first, last, path, load in spans:
-            if first <= addr <= last:
-                # Covered but unreadable is not uncovered. The last byte of
-                # an image has no word to decode, and reporting that as "no
-                # image covers this" tells a reader to go looking for a
-                # manifest entry that is already there.
-                out[text] = m68dis.instruction_at(path, load, addr) or (
-                    "(%s covers this address, with too little after it to "
-                    "decode)" % path.name)
-                break
+        held = [(path, load) for first, last, path, load in spans
+                if first <= addr <= last]
+        if len(held) > 1:
+            out[text] = "(in more than one image: %s)" % ", ".join(
+                path.name for path, _ in held)
+        elif held:
+            path, load = held[0]
+            # Covered but unreadable is not uncovered. The last byte of
+            # an image has no word to decode, and reporting that as "no
+            # image covers this" tells a reader to go looking for a
+            # manifest entry that is already there.
+            out[text] = m68dis.instruction_at(path, load, addr) or (
+                "(%s covers this address, with too little after it to "
+                "decode)" % path.name)
     return out
 
 

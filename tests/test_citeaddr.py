@@ -26,11 +26,6 @@ from support import KIT, TOOLS, Suite, run
 CODE = bytes.fromhex("4E71" "33FC0777FFFF8240" "4E75" "DEADBEEF" "4E71" "4E75")
 # AA BB data; the same 8-byte move.w; 4E75 rts; CC data.
 PAY = bytes.fromhex("AABB" "33FC0777FFFF8240" "4E75" "CC")
-# The same load address as code.bin and far too short to back its span.
-# Listed first, so anything that re-finds an image by address alone
-# reaches this one and captions $40002 `rts`, where code.bin really holds
-# an 8-byte move.w.
-ALT = bytes.fromhex("4E71" "4E75" "4E71")
 
 LABELS = ("Entry:\t; $40000\n"
           "\tnop\n"
@@ -81,13 +76,12 @@ class Cited(Suite):
     def built(self, git=False):
         camp = self.campaign(
             project=json.dumps(PROJECT),
-            images='{"images": ["re/alt.bin@0x40000", '
-                   '"re/code.bin@0x40000", "re/pay.bin@0x50000"]}\n',
+            images='{"images": ["re/code.bin@0x40000", '
+                   '"re/pay.bin@0x50000"]}\n',
             verified=None, git=git)
         shutil.copytree(str(KIT / "pylib"), str(camp.kit / "pylib"))
         (camp.state / "code.bin").write_bytes(CODE)
         (camp.state / "pay.bin").write_bytes(PAY)
-        (camp.state / "alt.bin").write_bytes(ALT)
         camp.write("labels.s", LABELS)
         camp.write("seeded.s", SEEDED)
         camp.write("docs/claims.md", "\n".join(CLAIMS) + "\n")
@@ -493,6 +487,27 @@ class TestRefusals(Cited):
                              "^NOSUCH:\\t; \\$(?P<addr>[0-9A-F]+)$"]])
         self.refuses(camp, "citeaddr refuses a pattern that matches no "
                            "anchor", "no anchor")
+
+    def test_two_images_that_share_addresses(self):
+        """Read from the first that holds it, a listing of the second is
+        judged against another program's bytes, and nothing says so."""
+        camp = self.built()
+        (camp.state / "images.json").write_text(json.dumps(
+            {"images": ["re/pay.bin@0x4000A", "re/code.bin@0x40000"]}))
+        self.refuses(camp, "citeaddr refuses images that share addresses",
+                     "code.bin and pay.bin share addresses from $0004000A")
+        self.refuses(camp, "...and says what the campaign does about it",
+                     "a base of its own")
+
+    def test_an_empty_image_shares_nothing(self):
+        camp = self.built()
+        (camp.state / "e.bin").write_bytes(b"")
+        (camp.state / "images.json").write_text(json.dumps(
+            {"images": ["re/code.bin@0x40000", "re/e.bin@0x40004",
+                        "re/pay.bin@0x50000"]}))
+        _, out = camp.tool("citeaddr.py")
+        self.check("citeaddr does not take an empty image for one that "
+                   "shares addresses", f"claims.md:{MID}: $00040004", out)
 
     def test_a_payload_it_cannot_count(self):
         """Decimal bytes count zero `$`, so the span would open over the

@@ -88,7 +88,7 @@ import state  # noqa: E402
 from citecheck import check_rule_paths, cited  # noqa: E402
 from invented import sources  # noqa: E402
 from xrefs import (DATA_EA, MANIFEST, _ea_words, _forms,  # noqa: E402
-                   load_images, parse_addr)
+                   APART, load_images, parse_addr, shared)
 
 # What the walk stops at because the program computes the target, told
 # from where it stops because the bytes are wrong for it.
@@ -157,12 +157,13 @@ def images():
     addresses by construction, and an entry point in a shared range would
     be walked in whichever image came first."""
     found = listed()
-    for (lo, data, a), (hi, _, b) in zip(found, found[1:]):
-        if hi < lo + len(data):
-            raise SystemExit(
-                f"{a} and {b} share addresses from ${hi:08X}.\n"
-                "  Refusing to walk: an address there is in two programs, "
-                "and nothing here\n  can say which one an entry point means.")
+    both = shared(found)
+    if both:
+        raise SystemExit(
+            "%s and %s share addresses from $%08X.\n"
+            "  Refusing to walk: an address there is in two programs, "
+            "and nothing here\n  can say which one an entry point means.\n%s"
+            % (*both, APART))
     return found
 
 

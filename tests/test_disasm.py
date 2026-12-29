@@ -89,6 +89,20 @@ class TestDisasmReading(Disasm):
                    "DISASSEMBLED-UNASKED" if "move.w" in plain
                    else "QUIET-WITHOUT-THE-FLAG")
 
+    def test_it_reads_no_image_where_two_hold_the_address(self):
+        """The first image's instruction reads as well as the right one."""
+        camp = self.seeded('{"images": ["re/longest.bin@0x31000",\n'
+                           '  "re/img.bin@0x31000", "re/spare.bin@0x33000"]}')
+        camp.append("src/game/r.py",
+                    "y = 2  # $00031000 sets the palette\n"
+                    "z = 3  # $00033000 does nothing\n")
+        _, out = camp.tool("citecheck.py", "--disasm")
+        self.check("citecheck --disasm reads neither of two images that hold "
+                   "an address", "(in more than one image: longest.bin, "
+                   "img.bin)", self.after(out, "$00031000"))
+        self.check("...and still reads the address one image holds", "nop",
+                   self.after(out, "$00033000"))
+
     def test_the_ledger_holds_the_address_and_not_the_reading(self):
         """The text is derivable from the image and the address. A
         campaign that re-dumps its image would find a stored copy

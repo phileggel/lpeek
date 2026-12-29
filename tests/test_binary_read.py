@@ -203,6 +203,15 @@ class TestM68dis(Suite):
         self.check("m68dis --at derives the offset from the load address",
                    "00031c10  rts", out, got.returncode)
 
+    def test_refuses_an_address_two_images_hold(self):
+        got, out = self.dis("--at", "0x31C10", "--images", self.spec,
+                            self.spec)
+        self.check("m68dis --at refuses an address two images hold",
+                   "is in more than one image", out,
+                   0 if got.returncode else 1)
+        self.check("...and says what a campaign does about it",
+                   "a base of its own", out)
+
     def test_derives_a_missing_base(self):
         got, out = self.dis(self.bin, "0x10", 4, "--images", self.spec)
         self.check("m68dis derives a missing base from the manifest",
