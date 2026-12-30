@@ -717,7 +717,7 @@ WIDER_SWEPT = """\
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("address", help="$-hex (quote it), 0x-hex or decimal")
-    ap.add_argument("--images", nargs="*", default=None,
+    ap.add_argument("--images", nargs="*", action="append", default=None,
                     metavar="PATH@LOAD", help="image and its load address")
     ap.add_argument("--base", action="append", default=[],
                     metavar="aN=ADDR",
@@ -725,6 +725,7 @@ def main():
     ap.add_argument("--context", type=int, default=6,
                     help="bytes either side of a data hit (default 6)")
     args = ap.parse_args()
+    args.images = sum(args.images or [], [])
 
     target = parse_addr(args.address)
     bases = {}

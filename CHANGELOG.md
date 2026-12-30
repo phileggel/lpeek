@@ -17,7 +17,9 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 
 ## Unreleased
 
-Nothing a consumer must act on.
+- **`m68dis`, `xrefs` and `ostraps` read the images of every `--images` of a command.**
+  They read those of the last one alone. Act, if you ran one of them with `--images`
+  written more than once: run it again, and keep no negative, count or address it gave.
 
 ## v0.5.0 — 2026-12-29
 

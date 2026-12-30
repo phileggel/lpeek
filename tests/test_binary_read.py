@@ -211,6 +211,11 @@ class TestM68dis(Suite):
                    0 if got.returncode else 1)
         self.check("...and says what a campaign does about it",
                    "a base of its own", out)
+        got, out = self.dis("--at", "0x31C10", "--images", self.spec,
+                            "--images", self.spec)
+        self.check("...and where each is given by an --images of its own",
+                   "is in more than one image", out,
+                   0 if got.returncode else 1)
 
     def test_derives_a_missing_base(self):
         got, out = self.dis(self.bin, "0x10", 4, "--images", self.spec)
@@ -241,6 +246,16 @@ class TestOstraps(Suite):
         # routine above the rts.
         self.check("ostraps does not read a push across a boundary", "none",
                    "leaked" if "Mshrink" in out else "none")
+
+    def test_reads_the_image_of_every_images(self):
+        """The trap is in the first image alone: a second `--images` that
+        takes its place leaves a report with no call and no error."""
+        empty = self.dir / "empty.bin"
+        empty.write_bytes(bytes.fromhex("4E714E75"))
+        got = python(TOOLS / "ostraps.py", "--images",
+                     f"{self.traps}@0x30000", "--images", f"{empty}@0x40000")
+        self.check("ostraps reads the image of every --images",
+                   "XBIOS  Floprd", got.stdout + got.stderr, got.returncode)
 
     def test_a_push_read_through_data_names_nothing(self):
         """`move.w #8,-(a7)`, the word, a `nop`, then the trap. A line-A

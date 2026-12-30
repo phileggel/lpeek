@@ -334,11 +334,12 @@ def main():
     ap.add_argument("--at", help="an address; the image and offset follow")
     ap.add_argument("--length", type=lambda s: int(s, 0),
                     help="bytes to disassemble (default 0x200)")
-    ap.add_argument("--images", nargs="*", metavar="PATH@LOAD",
+    ap.add_argument("--images", nargs="*", action="append", metavar="PATH@LOAD",
                     help="image and its load address; the manifest otherwise")
     ap.add_argument("--symbols", metavar="FILE",
                     help="names of routines, a line each: address type name")
     args = ap.parse_args()
+    args.images = sum(args.images or [], [])
     symbols = load_symbols(args.symbols) if args.symbols is not None else {}
     path, off, length, base, note = window(args)
     if note:
