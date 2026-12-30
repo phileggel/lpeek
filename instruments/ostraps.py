@@ -349,13 +349,14 @@ def callers(images, target):
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--images", nargs="*", metavar="PATH@LOAD")
+    ap.add_argument("--images", nargs="*", action="append", metavar="PATH@LOAD")
     ap.add_argument("--kind", choices=sorted(TRAPS.values()),
                     help="only this API")
     ap.add_argument("--callers", action="store_true",
                     help="for a THUNKED site, resolve who calls the stub")
     ap.add_argument("--at", help="only the trap at this address")
     args = ap.parse_args()
+    args.images = sum(args.images or [], [])
 
     images = load_images(args.images)
     if not images:

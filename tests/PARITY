@@ -306,6 +306,7 @@
 ...and what a slot calls, itself too
 ...and what is no address
 ...and what runs into a routine with no call to it
+...and where each is given by an --images of its own
 ...and where it is reached through a link
 ...and where its address is taken
 ...and who enters there
@@ -1030,6 +1031,7 @@ ostraps judges a push behind a word nothing decodes
 ostraps leaves a stubbed or later call unnamed
 ostraps names a BIOS call
 ostraps names a direct XBIOS call
+ostraps reads the image of every --images
 ostraps refuses a version that is not pinned
 ostraps reports a trap with no push as thunked
 ostraps reports no caller rather than inventing one
@@ -1265,6 +1267,7 @@ xrefs names a .l beginning at target-2
 xrefs names a movem that spans the target
 xrefs names the movem sites it could not sweep
 xrefs reaches a movep.l six bytes past its start
+xrefs reads the image of every --images
 xrefs refuses a --base for a register with no sites
 xrefs refuses a --base value that is not an address
 xrefs refuses a malformed --base

@@ -62,6 +62,16 @@ class TestPcRelative(Xrefs):
         self.check("xrefs counts the backward call", "1 reference(s)",
                    out, got.returncode)
 
+    def test_reads_the_image_of_every_images(self):
+        """The reference is in the first image alone, and a zero from an
+        image that was not read is the negative this tool must not give."""
+        img = self.image("pcrel.bin", PCREL.hex())
+        other = self.image("other.bin", "4E714E75")
+        got, out = self.ask("$28000", f"{img}@0x28000",
+                            "--images", f"{other}@0x40000")
+        self.check("xrefs reads the image of every --images",
+                   "1 reference(s)", out, got.returncode)
+
     def test_lea_and_pea(self):
         """lea/pea are how a compiled binary reaches DATA, so they are what
         a "nothing else reaches this table" negative usually turns on."""
