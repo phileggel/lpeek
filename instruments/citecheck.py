@@ -986,11 +986,13 @@ def anchor(rev, cited):
 
     A subject names the routine the change implements. If no changed line
     cites it, the headline is not what landed — the case this catches is a
-    commit titled for the routine it *meant* to touch.
+    commit titled for the routine it *meant* to touch. Where no changed
+    rule line cites an address, there is no routine for a subject to name.
     """
     named = set(ADDRESS.findall(subject(rev)))
     if not named:
-        return "no anchor in the subject — name the routine it implements"
+        return ("no anchor in the subject — name the routine it implements"
+                if cited else None)
     loose = sorted(a for a in named if a.upper() not in {c.upper() for c in cited})
     if loose:
         return "anchor %s is cited by no changed line" % ", ".join(loose)

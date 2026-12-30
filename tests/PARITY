@@ -438,6 +438,8 @@ a command called by its name reports what the path does
 a command called through a link reports what the path does
 a command refuses a version that is not pinned
 a comment or a blank line changes nothing
+a commit that cites an address is asked for an anchor
+a commit that cites no address is asked for no anchor
 a copy of the kit leaves out a file Python is writing
 a covered range sits beside an uncovered one
 a dash after a comma is a sign
@@ -489,6 +491,8 @@ an absent untraced_markers leaves the built-in marker alone
 an address cited as a short one prints is that address
 an address classed as a routine does not class the variable there
 an address inside an instruction cites its routine, whatever starts before it
+an anchor is loose over lines that cite another address
+an anchor is loose over lines that cite no address
 an entry classed in uncited.json is not listed
 an entry point that is a slot is the routine behind it
 an exported constant is not an export statement
@@ -845,6 +849,9 @@ citecheck reads past a line shaped like a diff header
 citecheck reads past a symlink to a directory
 citecheck reads the diff whatever diff.mnemonicPrefix says
 citecheck reads the diff whatever diff.noprefix says
+citecheck reads the line under 'port a rule'
+citecheck reads the line under 'port the rule at $1300'
+citecheck reads the line under 'read a file'
 citecheck refuses a rule file it cannot read for tests
 citecheck refuses a version that is not pinned
 citecheck refuses an embedded repository it cannot diff
