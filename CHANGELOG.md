@@ -20,6 +20,8 @@ A version is a tag on `main`, and a campaign pins the commit it names.
 - **`m68dis`, `xrefs` and `ostraps` read the images of every `--images` of a command.**
   They read those of the last one alone. Act, if you ran one of them with `--images`
   written more than once: run it again, and keep no negative, count or address it gave.
+- **`citecheck REVISION` asks for no address in the subject of a commit whose rule lines
+  cite none.** Act, if your gate holds an exception for that ANCHOR: remove it.
 
 ## v0.5.0 — 2026-12-29
 

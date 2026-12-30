@@ -975,6 +975,40 @@ class TestExitStatus(Checked):
         self.check("and that run had findings to report", "rule lines,", out)
 
 
+class TestAnchor(Checked):
+    """The subject of a commit names the routine that its lines cite."""
+
+    CITED = "c = 1  # $1234, from the listing\n"
+    MARKED = "c = 1  # INVENTED: host code, with no counterpart\n"
+
+    def anchored(self, line, subject):
+        """The ANCHOR section for a commit of `line` under `subject`. The
+        line is counted, so an absent section is not an empty run."""
+        camp = self.seeded()
+        camp.write("src/game/claim.py", line)
+        camp.commit(subject)
+        got, out = camp.tool("citecheck.py", "HEAD")
+        self.check(f"citecheck reads the line under {subject!r}",
+                   "\n1 rule lines", out, got.returncode)
+        return self.section(out, "ANCHOR") or "NOT-ASKED"
+
+    def test_a_commit_that_cites_nothing_owes_no_anchor(self):
+        self.check("a commit that cites no address is asked for no anchor",
+                   "NOT-ASKED", self.anchored(self.MARKED, "read a file"))
+
+    def test_a_commit_that_cites_owes_one(self):
+        self.check("a commit that cites an address is asked for an anchor",
+                   "no anchor in the subject",
+                   self.anchored(self.CITED, "port a rule"))
+
+    def test_an_anchor_that_no_line_cites_is_loose(self):
+        for name, line in (("another address", self.CITED),
+                           ("no address", self.MARKED)):
+            self.check(f"an anchor is loose over lines that cite {name}",
+                       "anchor $1300 is cited by no changed line",
+                       self.anchored(line, "port the rule at $1300"))
+
+
 class TestConfigRefusals(Checked):
     """Config is mandatory, with no defaults: the defaults were one
     campaign's Tauri layout, a path inside a consuming project living in a
