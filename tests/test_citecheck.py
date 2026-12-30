@@ -894,6 +894,42 @@ class TestLedger(Checked):
                    "REFUSED-NAMING-THE-FILE", v)
 
 
+class TestAnchor(Checked):
+    """The subject anchor only applies when a changed line cites an address."""
+
+    def committed_rule(self, line, subject):
+        camp = self.campaign(
+            project='{"rule_paths": ["src/game/"], '
+                    '"comment_sources": [["src/game/*.py", ["#"]]], '
+                    '"untraced_markers": ["PORT:"]}\n')
+        camp.write("src/game/rule.py", "x = 1\n")
+        camp.commit("seed")
+        camp.write("src/game/rule.py", line)
+        camp.commit(subject)
+        return camp.tool("citecheck.py", "HEAD")
+
+    def test_untraced_change_without_a_citation_needs_no_anchor(self):
+        got, report = self.committed_rule(
+            "x = 1\nPORT: host-only\n", "describe host rule")
+        self.check("a commit with no cited address has no anchor warning",
+                   "no anchor warning", "no anchor warning"
+                   if "== ANCHOR" not in report else report,
+                   got.returncode)
+
+    def test_a_cited_change_still_needs_a_subject_anchor(self):
+        got, report = self.committed_rule(
+            "x = 2  # $1234, from the listing\n", "describe rule")
+        self.check("a cited change with no subject address is reported",
+                   "no anchor in the subject", report, got.returncode)
+
+    def test_an_uncited_subject_address_is_still_reported(self):
+        got, report = self.committed_rule(
+            "x = 2  # $1234, from the listing\n", "$BEEF describe rule")
+        self.check("an address absent from changed lines is reported",
+                   "anchor $BEEF is cited by no changed line", report,
+                   got.returncode)
+
+
 class TestGitFailures(Checked):
     """A failing git read gave empty stdout, which is indistinguishable
     from a clean tree — so `citecheck` answered `no changed rule lines` to

@@ -1280,7 +1280,7 @@ def main():
     report_suspect(findings)
     report_kept_markers(findings)
 
-    if rev:
+    if rev and by_address:
         loose = anchor(rev, set(by_address))
         if loose:
             print(f"\n== ANCHOR — {loose}")
